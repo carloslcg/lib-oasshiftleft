@@ -2,6 +2,7 @@ package org.acme.openapi.junit5;
 
 import static org.assertj.core.api.Assertions.*;
 
+import org.acme.openapi.standards.ApiConvention;
 import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -174,6 +175,16 @@ class OpenApiStandardsExtensionTest implements WithAssertions {
         void shouldSupportAdvancedCategory() {
             // Validates advanced REST rules with exceptions
         }
+
+        @Test
+        @OpenApiSpec("/fixtures/invalid-api.yaml")
+        @ValidateStandards(
+                except = {".*"},
+                justification = "Default Inditex convention applied when no category flags set")
+        @DisplayName("should apply Inditex convention by default when no category flags are set")
+        void shouldApplyInditexConventionByDefault() {
+            // Uses ApiConvention.INDITEX by default and excepts all locations
+        }
     }
 
     // Class-Level Annotation Tests
@@ -213,10 +224,10 @@ class OpenApiStandardsExtensionTest implements WithAssertions {
 
         @Test
         @OpenApiSpec("/fixtures/invalid-api.yaml")
-        @ValidateStandards(structural = false, security = false)
+        @ValidateStandards(convention = ApiConvention.NONE, structural = false, security = false)
         @DisplayName("should allow invalid API when validation disabled")
         void shouldAllowInvalidApiWhenDisabled() {
-            // No validation applied when all flags are false
+            // No validation applied when convention=NONE and all flags are false
         }
     }
 

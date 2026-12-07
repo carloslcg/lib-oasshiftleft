@@ -1,6 +1,7 @@
 package org.acme.openapi.junit5;
 
 import java.util.Optional;
+import org.acme.openapi.standards.ApiConvention;
 import org.acme.openapi.standards.ExceptionalRule;
 import org.acme.openapi.standards.OpenApiStandards;
 import org.acme.openapi.standards.StandardsBuilder;
@@ -111,6 +112,27 @@ public class OpenApiStandardsExtension implements BeforeAllCallback, BeforeEachC
      */
     private void configureValidationRules(StandardsBuilder builder, ValidationConfig config) {
         var standards = config.standards();
+
+        var hasExplicitCategories =
+                standards.all()
+                        || standards.structural()
+                        || standards.operational()
+                        || standards.security()
+                        || standards.documentation()
+                        || standards.advanced();
+
+        if (!hasExplicitCategories) {
+            if (standards.convention() != null && standards.convention() != ApiConvention.NONE) {
+                builder.withConvention(standards.convention());
+                if (standards.except().length > 0) {
+                    builder.except(standards.except());
+                    if (!standards.justification().isEmpty()) {
+                        builder.withJustification(standards.justification());
+                    }
+                }
+            }
+            return;
+        }
 
         if (standards.all()) {
             applyStructuralRules(builder, standards);

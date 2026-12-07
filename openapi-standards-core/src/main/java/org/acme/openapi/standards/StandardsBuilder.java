@@ -1225,6 +1225,168 @@ public final class StandardsBuilder {
     }
 
     /**
+     * Apply the specified {@link ApiConvention} profile to this builder.
+     *
+     * @param convention API convention profile (e.g., {@link ApiConvention#INDITEX})
+     * @return this builder for chaining
+     */
+    public StandardsBuilder withConvention(ApiConvention convention) {
+        if (convention == null || convention == ApiConvention.NONE) {
+            return this;
+        }
+        return switch (convention) {
+            case INDITEX -> useInditexConvention();
+            case MANIFESTO -> useManifestoConvention();
+            case NONE -> this;
+        };
+    }
+
+    /**
+     * Apply the Inditex OpenAPI REST, OWASP input-bounding, OAuth2, and documentation convention
+     * profile.
+     *
+     * @return this builder for chaining
+     */
+    public StandardsBuilder useInditexConvention() {
+        collectionsMustUsePluralNouns();
+        pathSegmentsMustUseKebabCase();
+        pathParametersUseCamelCase();
+        maximumDepth(3);
+        checkVersioning();
+        infoVersionUsesSemVer();
+        noInlineSchemas();
+        allSchemasNamed();
+        schemaPropertiesUseCamelCase();
+        schemasAvoidDtoSuffix();
+        stringsHaveMaxLength();
+        numbersHaveMinMax();
+        arraysHaveMaxItems();
+        noEmptySchemas();
+        allParametersHaveSchema();
+        responsesHaveSchema();
+        objectsDefineAdditionalProperties();
+        queryParametersUseCamelCase();
+        queryParametersHaveSchema();
+        getMustBeSafeAndIdempotent();
+        getCannotHaveRequestBody();
+        postCreationReturns201WithLocation();
+        putMustReplaceEntireResource();
+        patchMustBePartialUpdate();
+        deleteMustBeIdempotent();
+        successResponsesMustUse2xx();
+        onlyStandardHttpStatusCodes();
+        statusCodesMatchHttpMethod();
+        rateLimitMustIncludeRetryAfter();
+        serviceUnavailableMustIncludeRetryAfter();
+        allErrorResponsesUseStandardSchema();
+        validationErrorsIncludeFieldDetails();
+        allEndpointsSupportJson();
+        collectionsSupportPagination();
+        limitHasMaximumValue(100);
+        allEndpointsRequireAuthByDefault();
+        noEmptyGlobalSecurity();
+        productionServersMustUseHttps();
+        noBasicAuthOverHttp();
+        noSensitiveDataInUrls();
+        noInsecureOAuth2Flows();
+        noLegacyAuthSchemes();
+        onlyIanaAuthSchemes();
+        oauth2ScopesAreDeclared();
+        noWildcardOriginWithCredentials();
+        infoObjectComplete();
+        allOperationsHaveDescriptions();
+        allOperationsHaveOperationId();
+        allSchemaPropertiesHaveDescriptions();
+        allParametersIncludeExamples();
+        allSchemaPropertiesIncludeExamples();
+        return this;
+    }
+
+    /**
+     * Apply the baseline OpenAPI Standards Manifesto convention profile.
+     *
+     * @return this builder for chaining
+     */
+    public StandardsBuilder useManifestoConvention() {
+        collectionsMustUsePluralNouns();
+        pathSegmentsMustUseKebabCase();
+        maximumDepth(3);
+        checkVersioning();
+        noInlineSchemas();
+        allSchemasNamed();
+        queryParametersFollowNamingConvention();
+        queryParametersHaveSchema();
+        getMustBeSafeAndIdempotent();
+        getCannotHaveRequestBody();
+        postCreationReturns201WithLocation();
+        putMustReplaceEntireResource();
+        patchMustBePartialUpdate();
+        deleteMustBeIdempotent();
+        successResponsesMustUse2xx();
+        rateLimitMustIncludeRetryAfter();
+        serviceUnavailableMustIncludeRetryAfter();
+        allErrorResponsesUseStandardSchema();
+        validationErrorsIncludeFieldDetails();
+        allEndpointsSupportJson();
+        collectionsSupportPagination();
+        allEndpointsRequireAuthByDefault();
+        productionServersMustUseHttps();
+        noBasicAuthOverHttp();
+        noSensitiveDataInUrls();
+        noWildcardOriginWithCredentials();
+        infoObjectComplete();
+        allOperationsHaveDescriptions();
+        allOperationsHaveOperationId();
+        allSchemaPropertiesHaveDescriptions();
+        return this;
+    }
+
+    /**
+     * Except specific path or location patterns across all currently registered rules.
+     *
+     * @param pathPatterns Path or location patterns to except (supports * wildcard)
+     * @return this builder for chaining
+     */
+    public StandardsBuilder except(String... pathPatterns) {
+        for (var rule : context.getRules()) {
+            for (var pattern : pathPatterns) {
+                context.addException(rule, pattern);
+            }
+        }
+        return this;
+    }
+
+    /**
+     * Document a justification across all currently registered rules that have exceptions.
+     *
+     * @param justification Documented reason for the exceptions
+     * @return this builder for chaining
+     */
+    public StandardsBuilder withJustification(String justification) {
+        for (var rule : context.getRules()) {
+            context.setJustification(rule, justification);
+        }
+        return this;
+    }
+
+    /**
+     * Compute an Inditex-style {@link ValidationScore} (0–100 score and {@code A+} to {@code D}
+     * grade) across all registered rules.
+     *
+     * @return calculated {@link ValidationScore}
+     */
+    public ValidationScore score() {
+        var mustViolations = getViolations(RequirementLevel.MUST);
+        var shouldViolations = getViolations(RequirementLevel.SHOULD);
+        var allViolations = getViolations();
+        return ValidationScore.calculate(
+                mustViolations.size(),
+                shouldViolations.size(),
+                context.getRules().size(),
+                allViolations);
+    }
+
+    /**
      * Execute all registered validation rules. Throws OpenApiValidationException if violations
      * found.
      */

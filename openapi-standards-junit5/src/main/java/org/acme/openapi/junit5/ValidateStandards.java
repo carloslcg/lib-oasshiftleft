@@ -4,6 +4,7 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import org.acme.openapi.standards.ApiConvention;
 
 /**
  * Annotation to configure which OpenAPI standards to validate.
@@ -134,6 +135,17 @@ public @interface ValidateStandards {
      * @return true to validate all standards
      */
     boolean all() default false;
+
+    /**
+     * API design convention profile to apply.
+     *
+     * <p>Defaults to {@link ApiConvention#INDITEX}, which is applied automatically when no
+     * individual category flags ({@code structural}, {@code operational}, {@code security}, {@code
+     * documentation}, {@code advanced}, {@code all}) are explicitly enabled.
+     *
+     * @return API convention profile
+     */
+    ApiConvention convention() default ApiConvention.INDITEX;
 
     /**
      * Path patterns to except from validation.

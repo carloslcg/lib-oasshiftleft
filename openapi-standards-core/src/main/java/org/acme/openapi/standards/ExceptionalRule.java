@@ -96,6 +96,10 @@ public final class ExceptionalRule {
         return builder.getViolations(level);
     }
 
+    public ValidationScore score() {
+        return builder.score();
+    }
+
     public List<Violation> getViolations(OpenAPI oldSpec) {
         return builder.getViolations(oldSpec);
     }
