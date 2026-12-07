@@ -19,7 +19,7 @@
 
 ```text
 api-sdks/
-├── openapi-standards-core/      # Fluent DSL (OpenApiStandards), RuleExecutor, 59 rules
+├── openapi-standards-core/      # Fluent DSL (OpenApiStandards), ApiConvention, ValidationScore, 81 rules
 ├── openapi-standards-junit5/    # @OpenApiSpec, @ValidateStandards, OpenApiStandardsExtension
 └── openapi-standards-examples/  # Reference compliant & non-compliant specs and JUnit suites
 ```
@@ -30,7 +30,7 @@ api-sdks/
 
 ### 1. Core Validation Engine (`openapi-standards-core`)
 - **Parser (`org.acme.openapi.parser`)**: `OpenApiParser` wraps Swagger Parser v3 (`swagger-parser-v3`) with full `$ref` resolution, exposed through `OpenApiStandards.from(...)`, `fromResource(...)`, `fromUrl(...)`, and `from(OpenAPI)`.
-- **Fluent DSL (`org.acme.openapi.standards`)**: `StandardsBuilder` exposes **59 validation rules** (58 single-spec rules returning `ExceptionalRule` for `.except("/path/*").withJustification(...)`, plus `detectBreakingChanges()` for cross-version checks via `validate(oldSpec)`) and `checkCustom(...)`. See [`docs/RULES.md`](RULES.md).
+- **Fluent DSL (`org.acme.openapi.standards`)**: `StandardsBuilder` exposes **81 validation rules** (80 single-spec rules returning `ExceptionalRule` for `.except("/path/*").withJustification(...)`, plus `detectBreakingChanges()` for cross-version checks via `validate(oldSpec)`), built-in convention profiles (`ApiConvention.INDITEX` default, `MANIFESTO`, `NONE`), Inditex-style grading (`score()` → `ValidationScore` `A+`–`D`), and `checkCustom(...)`. See [`docs/RULES.md`](RULES.md).
 - **Execution & Reporting (`org.acme.openapi.engine`, `org.acme.openapi.violations`)**: `RuleExecutor` evaluates registered rules against `ValidationContext`, filters justified path exceptions, and formats grouped reports via `ViolationFormatter` and `OpenApiValidationException`.
 
 ### 2. JUnit Extension (`openapi-standards-junit5`)

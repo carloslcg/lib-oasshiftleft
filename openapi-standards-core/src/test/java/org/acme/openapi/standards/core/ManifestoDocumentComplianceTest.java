@@ -10,25 +10,37 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Verifies that {@code OPENAPI-STANDARDS-MANIFESTO.md} and {@code docs/RULES.md} stay synchronized
- * with all 60 implemented validation rules and modern OpenAPI 3.1 / RFC conventions.
+ * with all 81 implemented validation rules and modern OpenAPI 3.1 / RFC / Inditex conventions.
  */
 class ManifestoDocumentComplianceTest {
 
     private static final List<String> ALL_RULE_METHODS =
             List.of(
-                    // Structural (11)
+                    // Structural (23)
                     "collectionsMustUsePluralNouns",
                     "pathSegmentsMustUseKebabCase",
+                    "pathParametersUseCamelCase",
                     "maximumDepth",
                     "checkVersioning",
+                    "infoVersionUsesSemVer",
                     "detectBreakingChanges",
                     "noInlineSchemas",
                     "allSchemasNamed",
+                    "schemaPropertiesUseCamelCase",
+                    "schemasAvoidDtoSuffix",
+                    "stringsHaveMaxLength",
+                    "numbersHaveMinMax",
+                    "arraysHaveMaxItems",
+                    "noEmptySchemas",
+                    "allParametersHaveSchema",
+                    "responsesHaveSchema",
+                    "objectsDefineAdditionalProperties",
                     "queryParametersFollowNamingConvention",
+                    "queryParametersUseCamelCase",
                     "queryParametersHaveSchema",
                     "filteringParametersAreTyped",
                     "reservedParameterNamesFollowConvention",
-                    // Operational (24)
+                    // Operational (26)
                     "getMustBeSafeAndIdempotent",
                     "getCannotHaveRequestBody",
                     "postCreationReturns201WithLocation",
@@ -36,6 +48,8 @@ class ManifestoDocumentComplianceTest {
                     "patchMustBePartialUpdate",
                     "deleteMustBeIdempotent",
                     "successResponsesMustUse2xx",
+                    "onlyStandardHttpStatusCodes",
+                    "statusCodesMatchHttpMethod",
                     "rateLimitMustIncludeRetryAfter",
                     "serviceUnavailableMustIncludeRetryAfter",
                     "allErrorResponsesUseStandardSchema",
@@ -53,20 +67,27 @@ class ManifestoDocumentComplianceTest {
                     "deprecatedOperationsMustHaveSunsetHeader",
                     "deprecationHeaderIncluded",
                     "deprecatedOperationsShouldProvideAlternative",
-                    // Security & Rate Limiting (7)
+                    // Security & Rate Limiting (12)
                     "allEndpointsRequireAuthByDefault",
+                    "noEmptyGlobalSecurity",
                     "productionServersMustUseHttps",
                     "noBasicAuthOverHttp",
                     "noSensitiveDataInUrls",
+                    "noInsecureOAuth2Flows",
+                    "noLegacyAuthSchemes",
+                    "onlyIanaAuthSchemes",
+                    "oauth2ScopesAreDeclared",
                     "includesRateLimitHeaders",
                     "uses429OnExceeded",
                     "noWildcardOriginWithCredentials",
-                    // Documentation (6)
+                    // Documentation (8)
                     "infoObjectComplete",
                     "allOperationsHaveDescriptions",
                     "allOperationsHaveOperationId",
                     "allOperationsIncludeExamples",
                     "allSchemaPropertiesHaveDescriptions",
+                    "allParametersIncludeExamples",
+                    "allSchemaPropertiesIncludeExamples",
                     "allFilterParametersDocumented",
                     // Advanced REST (12)
                     "webhookSecurityValidation",
@@ -92,12 +113,12 @@ class ManifestoDocumentComplianceTest {
     }
 
     @Test
-    void manifestoAndRulesCatalog_shouldDocumentAll60ImplementedRulesWithRuleIds()
+    void manifestoAndRulesCatalog_shouldDocumentAll81ImplementedRulesWithRuleIds()
             throws IOException {
         var manifesto = Files.readString(resolveRepoFile("OPENAPI-STANDARDS-MANIFESTO.md"));
         var rulesDoc = Files.readString(resolveRepoFile("docs/RULES.md"));
 
-        assertThat(ALL_RULE_METHODS).hasSize(60);
+        assertThat(ALL_RULE_METHODS).hasSize(81);
 
         for (var ruleMethod : ALL_RULE_METHODS) {
             assertThat(manifesto)
@@ -131,6 +152,9 @@ class ManifestoDocumentComplianceTest {
         assertThat(manifesto)
                 .contains("validateMustOnly()")
                 .contains("ViolationFormatter.formatJson")
+                .contains("ApiConvention.INDITEX")
+                .contains("useInditexConvention()")
+                .contains("ValidationScore")
                 .contains("@OpenApiSpec")
                 .contains("@ValidateStandards")
                 .doesNotContain("ResourceNamingRule.")

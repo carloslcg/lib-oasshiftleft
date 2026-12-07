@@ -46,5 +46,5 @@ For comprehensive architectural context, module maps, as-built design decisions,
 ## 🔗 Reference Index
 - `docs/ARCHITECTURE.md`: Architecture, module map, and as-built design decisions.
 - `OPENAPI-STANDARDS-MANIFESTO.md`: The authority on API design rules.
-- `docs/RULES.md`: Complete catalog of all 60 implemented validation rules.
+- `docs/RULES.md`: Complete catalog of all 81 implemented validation rules.
 - `docs/ROADMAP.md`: Completed milestones and active priorities.
