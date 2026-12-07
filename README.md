@@ -1,421 +1,169 @@
-# OpenAPI Standards Validation Framework
+# OpenAPI Standards & SDK Framework
 
 [![Java Version](https://img.shields.io/badge/Java-25-blue.svg)](https://openjdk.java.net/)
-[![Maven Central](https://img.shields.io/badge/Maven%20Central-1.0--SNAPSHOT-green.svg)](https://search.maven.org/)
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Tests](https://img.shields.io/badge/tests-250%20passing-brightgreen.svg)]()
+[![Version](https://img.shields.io/badge/Version-1.0--SNAPSHOT-blue.svg)](pom.xml)
+[![License: Unlicense](https://img.shields.io/badge/License-Unlicense-blue.svg)](UNLICENSE)
 
-A comprehensive OpenAPI 3.x specification validation framework that enforces REST API design standards and best practices. This framework helps teams build consistent, well-designed APIs by validating against **55 industry-standard rules** across **6 categories**.
+A **TDD-driven Java 25 framework** for enforcing OpenAPI 3.x design standards and generating manifesto-compliant Java SDKs powered by **Railway-Oriented Programming (`Result<T>`)**.
+
+---
 
 ## 📋 Table of Contents
 
-- [Features](#-features)
+- [Overview](#-overview)
+- [Module Ecosystem](#-module-ecosystem)
+- [Requirements](#-requirements)
 - [Quick Start](#-quick-start)
-- [Validation Rules](#-validation-rules)
-- [Installation](#-installation)
-- [Usage](#-usage)
-- [Examples](#-examples)
-- [Documentation](#-documentation)
-- [Testing](#-testing)
-- [Contributing](#-contributing)
+- [Documentation Index](#-documentation-index)
+- [Development & Verification](#-development--verification)
+- [License](#-license)
 
-## ✨ Features
+---
 
-### 🎯 Comprehensive Validation
-- **55 validation rules** across 6 categories
-- **250+ unit tests** ensuring reliability
-- **OpenAPI 3.x** specification support
-- **Fluent API** for easy integration
+## 🎯 Overview
 
-### 🔧 Multiple Integration Options
-- **CLI Tool**: Standalone command-line validation
-- **Maven Plugin**: Integrate into Maven builds
-- **Java Library**: Programmatic API access
+This repository shifts API quality left around a single source of truth — the [OpenAPI Standards Manifesto](OPENAPI-STANDARDS-MANIFESTO.md) — across two tightly integrated capabilities:
 
-### 📊 Six Validation Phases
+1. **OpenAPI Standards Validation**: Validate OpenAPI 3.x specs against **59 implemented rules** (structural, operational, security, documentation, and advanced REST patterns including HATEOAS, idempotency, bulk operations, webhooks, and callbacks) via a fluent Java DSL, a JUnit extension, or a standalone CLI.
+2. **Manifesto-Aware SDK Generation & Runtime**: Generate Java 25 SDKs using the custom `manifesto-java` OpenAPI Generator (immutable `record` models, pattern detection for rate limits / ETags / pagination / error schemas) backed by a type-safe sealed `Result<T>` runtime with zero exceptions for domain errors.
 
-#### Phase 1: Structural Standards
-- Resource naming conventions (plural, kebab-case)
-- Resource nesting depth limits
-- Schema definitions and consistency
-- API versioning patterns
-- Query parameter conventions
+---
 
-#### Phase 2: Operational Standards
-- HTTP method semantics (GET, POST, PUT, PATCH, DELETE)
-- Status code usage (200, 201, 404, 400, etc.)
-- Error response formats (RFC 7807 Problem Details)
-- Pagination patterns (offset, cursor, link-based)
-- HTTP caching headers (Cache-Control, ETag)
-- API deprecation standards (Sunset header)
-- Content negotiation (Accept, Content-Type)
-- Rate limiting headers
+## 📦 Module Ecosystem
 
-#### Phase 3: Documentation Standards
-- Operation descriptions and summaries
-- Parameter documentation
-- Response examples
-- Schema descriptions
+| Module | Artifact | Description | Documentation |
+|--------|----------|-------------|---------------|
+| **Standards Core** | `openapi-standards-core` | Fluent validation DSL (`OpenApiStandards`), rule engine, and 59 validation rules. | [README](openapi-standards-core/README.md) |
+| **JUnit Extension** | `openapi-standards-junit5` | Annotation-driven JUnit integration (`@OpenApiSpec`, `@ValidateStandards`). | [README](openapi-standards-junit5/README.md) |
+| **CLI Tool** | `openapi-standards-cli` | Standalone shaded JAR (`openapi-standards.jar`) with Text, JSON, and HTML reports. | [README](openapi-standards-cli/README.md) |
+| **Examples** | `openapi-standards-examples` | Compliant and non-compliant OpenAPI specs with runnable test suites. | [README](openapi-standards-examples/README.md) |
+| **SDK Generator** | `openapi-sdk-generator-core` | `ManifestoJavaGenerator` (`manifesto-java`), 9 pattern detectors, and Mustache templates. | [README](openapi-sdk-generator-core/README.md) |
+| **SDK Runtime** | `openapi-sdk-runtime-java` | Sealed `Result<T>` (8 variants), `ResultParser`, `ApiClient`, retries, and rate-limit/ETag support. | [README](openapi-sdk-runtime-java/README.md) |
 
-#### Phase 4: Security Standards
-- Authentication scheme definitions
-- Security requirement documentation
-- CORS header configuration
-- OPTIONS method support
+---
 
-#### Phase 5: Advanced Standards
-- Webhook security patterns
-- Callback schema validation
-- Filter parameter documentation
+## ⚙️ Requirements
 
-#### Phase 6: Advanced REST Patterns (NEW!)
-- **HATEOAS/Hypermedia**: Link relations (RFC 8288), HAL format, pagination links
-- **Idempotency**: Idempotency-Key headers, 409 Conflict responses, operation documentation
-- **Bulk Operations**: Batch processing, request limits, 207 Multi-Status, per-item results
+- **Java 25** (with `--enable-preview`)
+- **Maven 3.9+** (or the included `./mvnw` wrapper)
+
+All dependency and plugin versions are managed centrally in the root [`pom.xml`](pom.xml).
+
+---
 
 ## 🚀 Quick Start
 
-### Using the CLI Tool
-
-```bash
-# Build the standalone JAR
-./mvnw clean package
-
-# Run validation
-java --enable-preview -jar openapi-standards.jar validate path/to/your/openapi.yaml
-```
-
-### Using Maven Plugin
-
-```xml
-<plugin>
-    <groupId>org.acme</groupId>
-    <artifactId>openapi-standards-maven-plugin</artifactId>
-    <version>1.0-SNAPSHOT</version>
-    <executions>
-        <execution>
-            <goals>
-                <goal>validate</goal>
-            </goals>
-        </execution>
-    </executions>
-    <configuration>
-        <specFile>${project.basedir}/src/main/resources/openapi.yaml</specFile>
-        <failOnWarnings>true</failOnWarnings>
-    </configuration>
-</plugin>
-```
-
-### Using Java Library
+### 1. Validate with the Java Fluent API (`openapi-standards-core`)
 
 ```java
 import org.acme.openapi.standards.OpenApiStandards;
 
 OpenApiStandards.from("path/to/openapi.yaml")
     .checkResourceNaming()
-        .usesPluralCollectionNames()
-        .usesKebabCase()
-    .checkHttpMethod()
-        .postReturns201ForCreation()
+        .collectionsMustUsePluralNouns()
+        .pathSegmentsMustUseKebabCase()
+    .checkHttpMethods()
+        .getMustBeSafeAndIdempotent()
+        .postCreationReturns201WithLocation()
+    .checkSecurity()
+        .allEndpointsRequireAuthByDefault()
+        .except("/health")
+        .withJustification("Public health check endpoint")
     .checkHateoas()
         .includesLinkRelations()
     .validate();
 ```
 
-## 📝 Validation Rules
-
-### Summary by Phase
-
-| Phase | Rules | Coverage |
-|-------|-------|----------|
-| Phase 1: Structural Standards | 15 rules | Resource naming, nesting, schemas, versioning, query params |
-| Phase 2: Operational Standards | 20 rules | HTTP methods, status codes, errors, pagination, caching, rate limits |
-| Phase 3: Documentation | 5 rules | Descriptions, examples, summaries |
-| Phase 4: Security | 5 rules | Authentication, CORS, security schemes |
-| Phase 5: Advanced | 10 rules | Webhooks, callbacks, filtering |
-| Phase 6: Advanced REST | 10 rules | HATEOAS, idempotency, bulk operations |
-
-### Key Rules Reference
-
-| Rule | Description | Severity |
-|------|-------------|----------|
-| `usesPluralCollectionNames` | Collection endpoints use plural names | SHOULD |
-| `usesKebabCase` | Resource paths use kebab-case | SHOULD |
-| `postReturns201ForCreation` | POST returns 201 Created | SHOULD |
-| `uses404ForNotFound` | 404 for missing resources | MUST |
-| `errorResponsesFollowProblemDetails` | RFC 7807 error format | SHOULD |
-| `includesLinkRelations` | Responses include HATEOAS links | SHOULD |
-| `mutationOperationsIncludeIdempotencyKey` | Mutations support idempotency | SHOULD |
-| `bulkOperationsSupported` | Collections support bulk operations | SHOULD |
-
-**[See complete rule list →](docs/RULES.md)**
-
-## 📦 Installation
-
-### Requirements
-
-- **Java 25** or later (with preview features enabled)
-- **Maven 3.9+**
-
-### Maven Dependency
-
-```xml
-<dependency>
-    <groupId>org.acme</groupId>
-    <artifactId>openapi-standards-core</artifactId>
-    <version>1.0-SNAPSHOT</version>
-</dependency>
-```
-
-## 💻 Usage
-
-### CLI Tool
-
-#### Basic Validation
-
-```bash
-java --enable-preview -jar openapi-standards.jar validate api-spec.yaml
-```
-
-#### With Custom Configuration
-
-```bash
-java --enable-preview -jar openapi-standards.jar validate \
-    --spec api-spec.yaml \
-    --disable resourceNaming,httpMethod \
-    --max-nesting-depth 5 \
-    --format json
-```
-
-### Maven Plugin
-
-```xml
-<configuration>
-    <specFile>${project.basedir}/src/main/resources/openapi.yaml</specFile>
-    <failOnWarnings>true</failOnWarnings>
-    <disabledRules>
-        <rule>resourceNaming</rule>
-    </disabledRules>
-    <maxNestingDepth>3</maxNestingDepth>
-</configuration>
-```
-
-**[Maven Plugin Guide →](openapi-standards-maven-plugin/README.md)**
-
-### Java Library API
-
-#### Fluent API
+### 2. Validate with JUnit Annotations (`openapi-standards-junit5`)
 
 ```java
-OpenApiStandards.from("api-spec.yaml")
-    // Structural standards
-    .checkResourceNaming()
-        .usesPluralCollectionNames()
-        .usesKebabCase()
+import org.acme.openapi.junit5.OpenApiSpec;
+import org.acme.openapi.junit5.ValidateStandards;
+import org.junit.jupiter.api.Test;
 
-    // Operational standards
-    .checkHttpMethod()
-        .postReturns201ForCreation()
-        .getIsSafeAndIdempotent()
+@OpenApiSpec("/petstore-api.yaml")
+@ValidateStandards(structural = true, operational = true, security = true)
+class ApiStandardsTest {
 
-    .checkStatusCode()
-        .uses404ForNotFound()
-
-    // Advanced REST patterns
-    .checkHateoas()
-        .includesLinkRelations()
-        .linksFollowRFC8288()
-
-    .checkIdempotency()
-        .mutationOperationsIncludeIdempotencyKey()
-
-    .checkBulkOperations()
-        .bulkOperationsSupported()
-
-    .validate();
-```
-
-#### Exception Handling
-
-```java
-try {
-    OpenApiStandards.from("api-spec.yaml")
-        .checkResourceNaming()
-        .usesPluralCollectionNames()
-        .validate();
-} catch (OpenApiValidationException e) {
-    e.getViolations().forEach(violation -> {
-        System.out.println("Rule: " + violation.ruleName());
-        System.out.println("Location: " + violation.location());
-        System.out.println("Problem: " + violation.actualValue());
-        System.out.println("Expected: " + violation.expectedValue());
-        System.out.println("Suggestion: " + violation.suggestion());
-    });
+    @Test
+    void apiConformsToManifesto() {
+        // Validation executes automatically via OpenApiStandardsExtension
+    }
 }
 ```
 
-#### Custom Rules
+### 3. Validate with the CLI (`openapi-standards-cli`)
+
+```bash
+# Build the standalone shaded JAR
+./mvnw clean package -pl openapi-standards-cli -am
+
+# Run validation (text, json, or html)
+java --enable-preview -jar openapi-standards-cli/target/openapi-standards.jar \
+    validate path/to/openapi.yaml --format json --output report.json
+```
+
+### 4. Consume a Generated SDK (`openapi-sdk-runtime-java`)
+
+Generated SDK methods return a sealed `Result<T>` instead of throwing domain exceptions:
 
 ```java
-OpenApiStandards.from("api-spec.yaml")
-    .checkCustom("myCustomRule", openApi -> {
-        List<Violation> violations = new ArrayList<>();
-        // Your validation logic
-        return violations;
-    })
-    .validate();
+Result<User> result = usersApi.getUserById(userId);
+
+String response = switch (result) {
+    case Success(var user) -> "Found: " + user.email();
+    case ValidationError err -> "Validation failed: " + err.fieldErrors();
+    case AuthenticationError err -> "Unauthenticated: " + err.detail();
+    case AuthorizationError err -> "Forbidden: " + err.detail();
+    case NotFound err -> "Not found: " + err.detail();
+    case RateLimitExceeded err -> "Rate limited, retry after: " + err.calculateWaitTime();
+    case ServerError err -> "Server error (" + err.statusCode() + "): " + err.detail();
+    case ClientError err -> "Client error (" + err.statusCode() + "): " + err.detail();
+};
 ```
 
-## 📚 Examples
-
-### Example 1: E-Commerce API with HATEOAS
-
-```yaml
-paths:
-  /products:
-    get:
-      summary: List products with pagination
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Product'
-                  links:
-                    type: object
-                    properties:
-                      self:
-                        $ref: '#/components/schemas/Link'
-                      next:
-                        $ref: '#/components/schemas/Link'
-
-components:
-  schemas:
-    Link:
-      type: object
-      properties:
-        rel:
-          type: string
-        href:
-          type: string
-          format: uri
-```
-
-### Example 2: Idempotent POST with Bulk Operations
-
-```yaml
-paths:
-  /orders:
-    post:
-      summary: Create orders in bulk
-      parameters:
-        - name: Idempotency-Key
-          in: header
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: array
-              maxItems: 100
-              items:
-                $ref: '#/components/schemas/OrderRequest'
-      responses:
-        '201':
-          description: All orders created
-        '207':
-          description: Partial success
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  results:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/OrderResult'
-        '409':
-          description: Duplicate idempotency key
-        '413':
-          description: Too many orders
-```
-
-**[More examples →](openapi-standards-examples/)**
-
-## 🧪 Testing
-
-### Run All Tests
-
-```bash
-./mvnw clean test
-```
-
-### Test Coverage
-
-- **250+ unit tests** covering all validation rules
-- **67 test OpenAPI specifications** for comprehensive scenarios
-- **100% rule coverage** with positive and negative test cases
-
-### Test Results
-
-```
-Tests run: 250, Failures: 0, Errors: 0, Skipped: 0
-✅ Phase 1-5: 219 tests passing
-✅ Phase 6: 31 tests passing
-  - HATEOAS: 10 tests
-  - Idempotency: 10 tests
-  - Bulk Operations: 11 tests
-```
-
-## 📖 Documentation
-
-- [Complete Rule Reference](docs/RULES.md) - All 55 validation rules documented
-- [Maven Plugin Guide](openapi-standards-maven-plugin/README.md) - Maven integration
-- [CLI Tool Guide](docs/CLI.md) - Command-line usage
-- [API Documentation](docs/API.md) - Programmatic usage
-- [Examples](openapi-standards-examples/) - Real-world API examples
-
-## 🤝 Contributing
-
-Contributions are welcome! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
-
-### Development Setup
-
-```bash
-# Clone repository
-git clone https://github.com/yourorg/openapi-standards.git
-cd openapi-standards
-
-# Build project
-./mvnw clean install
-
-# Run tests
-./mvnw test
-```
-
-## 📄 License
-
-This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- OpenAPI Initiative for the OpenAPI Specification
-- RFC 7807 (Problem Details for HTTP APIs)
-- RFC 8288 (Web Linking / HATEOAS)
-- Richardson Maturity Model for REST APIs
-
-## 📞 Support
-
-- **Issues**: [GitHub Issues](https://github.com/yourorg/openapi-standards/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/yourorg/openapi-standards/discussions)
+See [`openapi-sdk-generator-core/README.md`](openapi-sdk-generator-core/README.md) for SDK generation instructions.
 
 ---
 
-**Made with ❤️ for building better APIs**
+## 📖 Documentation Index
+
+### Living Reference
+- [Project Blueprint](PROJECT-BLUEPRINT.md) — Architecture, philosophy, module map, and quality gates.
+- [OpenAPI Standards Manifesto](OPENAPI-STANDARDS-MANIFESTO.md) — Authoritative API design standards.
+- [Complete Rule Reference](docs/RULES.md) — All 59 implemented validation rules mapped to `StandardsBuilder`.
+- [Project Status](docs/project-status.md) — Current implementation status and verification commands.
+- [AI Assistant Guide](AGENTS.md) — Operational workflow and coding conventions.
+
+### Design Documents
+- [Sealed Result Type Design](docs/design/result-type.md) — Railway-Oriented Programming with `Result<T>` *(Implemented)*.
+- [JUnit Extension Design](docs/design/junit5-extension.md) — Validation DSL and JUnit extension architecture *(Implemented)*.
+- [SDK Generator Design](docs/design/sdk-generator.md) — `ManifestoJavaGenerator` and analyzer architecture *(Implemented; evolved to `Result<T>`)*.
+
+### Roadmaps
+- [SDK Next Steps](docs/roadmap/sdk-next-steps.md) — Prioritized gaps and multi-language plans.
+- [Clean Code Plan](docs/roadmap/clean-code.md) — Comment elimination and naming improvements.
+- [`var` Adoption Plan](docs/roadmap/var-adoption.md) — Local variable type inference rollout.
+- [POM Refactoring Plan](docs/roadmap/pom-refactoring.md) — "Bare Minimum" Maven consolidation *(Completed)*.
+- [JaCoCo Integration Plan](docs/roadmap/jacoco-integration.md) — Multi-module coverage gates *(Completed)*.
+
+---
+
+## 🛠️ Development & Verification
+
+```bash
+# Full build, tests, Spotless check, and JaCoCo coverage gates
+./mvnw verify
+
+# Apply Google Java Format (AOSP style)
+./mvnw spotless:apply
+
+# Run SDK manifesto compliance tests only
+./mvnw test -Dtest="*ComplianceTest" -pl openapi-sdk-generator-core
+```
+
+---
+
+## 📄 License
+
+This project is released into the public domain under the [Unlicense](UNLICENSE).

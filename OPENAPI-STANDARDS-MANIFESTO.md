@@ -1,8 +1,10 @@
 # OpenAPI Standards Manifesto
 
 **Version**: 1.0.0
-**Last Updated**: 2025-01-22
-**Status**: Draft
+**Last Updated**: 2026-12-07
+**Status**: Active (Single Source of Truth)
+
+> **Implementation Mapping**: For the complete catalog of all 59 implemented validation rules (including extended Phase 5–6 rules for webhooks, callbacks, HATEOAS, idempotency, and bulk operations) mapped to `StandardsBuilder` methods, see [`docs/RULES.md`](docs/RULES.md).
 
 ---
 

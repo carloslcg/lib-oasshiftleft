@@ -57,11 +57,11 @@ The project enforces **41 rules** across four critical categories to ensure API 
 
 | Module | Responsibility |
 |--------|----------------|
-| `openapi-standards-core` | The engine: Pattern detectors and manifesto rule implementations (260+ tests). |
-| `openapi-sdk-generator-core` | The generator: Mustache templates for `Result<T>` and manifesto compliance. |
-| `openapi-sdk-runtime-java` | The backbone: `ApiClient`, `ResultParser`, and ROP infrastructure. |
-| `openapi-standards-junit5` | The extension: Seamless manifesto validation in test suites. |
-| `openapi-standards-cli` | The interface: Command-line tool for specification auditing. |
+| `openapi-standards-core` | The engine: Fluent validation DSL (`OpenApiStandards`) and 59 validation rules. |
+| `openapi-sdk-generator-core` | The generator: `ManifestoJavaGenerator` (`manifesto-java`), 9 pattern detectors, and Mustache templates for `Result<T>`. |
+| `openapi-sdk-runtime-java` | The backbone: `ApiClient`, `Result<T>`, `ResultParser`, and ROP infrastructure. |
+| `openapi-standards-junit5` | The extension: Annotation-driven validation (`@OpenApiSpec`, `@ValidateStandards`) in JUnit suites. |
+| `openapi-standards-cli` | The interface: Standalone Picocli command-line tool for specification auditing. |
 | `openapi-standards-examples` | The reference: Samples of compliant and non-compliant APIs. |
 
 ---
@@ -88,22 +88,28 @@ The project enforces **41 rules** across four critical categories to ensure API 
 
 ## 🚀 Active Roadmaps
 
+### Completed Foundations
+- **POM Consolidation**: "Bare Minimum" Maven refactoring completed across root and all 6 child modules ([`docs/roadmap/pom-refactoring.md`](docs/roadmap/pom-refactoring.md)).
+- **JaCoCo Coverage Gates**: 80% instruction / 60% branch thresholds enforced in root `pom.xml` ([`docs/roadmap/jacoco-integration.md`](docs/roadmap/jacoco-integration.md)).
+
 ### Phase 1: Polish & Refactor (Current)
-- **`var` Adoption**: Transitioning all modules to local variable type inference.
-- **Comment Elimination**: Systematic removal of "what" comments in favor of "why" and better naming.
-- **POM Consolidation**: Finalizing the "Bare Minimum" refactoring across all modules.
+- **`var` Adoption**: Main sources complete; optional test-suite pass remaining ([`docs/roadmap/var-adoption.md`](docs/roadmap/var-adoption.md)).
+- **Comment Elimination**: Ongoing removal of "what" comments in favor of "why" and descriptive naming ([`docs/roadmap/clean-code.md`](docs/roadmap/clean-code.md)).
 
 ### Phase 2: Functional Expansion
-- **Multi-Language Support**: Porting the `Result<T>` pattern to TypeScript and Go.
+- **SDK Production Readiness**: `pom.xml` generation template, real-world spec testing, and CLI generator ergonomics ([`docs/roadmap/sdk-next-steps.md`](docs/roadmap/sdk-next-steps.md)).
+- **Multi-Language Support**: Porting the `Result<T>` pattern to TypeScript, Python, and Go.
 - **Async/Reactive**: Introducing Project Loom (Virtual Threads) support for the runtime.
-- **HATEOAS**: First-class support for Link header navigation and discovery.
+- **HATEOAS**: First-class runtime support for Link header navigation and discovery.
 
 ---
 
 ## 🔗 Key Documentation Index
 
-- `OPENAPI-STANDARDS-MANIFESTO.md`: The 41 rules of API design.
-- `docs/design/result-type.md`: Technical deep-dive into ROP.
-- `docs/project-status.md`: Current implementation progress and passing tests.
+- `README.md`: Unified project overview and quick start.
+- `OPENAPI-STANDARDS-MANIFESTO.md`: Authoritative API design standards.
+- `docs/RULES.md`: Complete catalog of all 59 implemented validation rules.
+- `docs/design/result-type.md`: Technical deep-dive into ROP (`Result<T>`).
+- `docs/project-status.md`: Current implementation progress and verification commands.
 - `AGENTS.md`: Detailed guidance for AI assistants working in this repo.
 - `docs/roadmap/clean-code.md`: Guidelines for the ongoing refactoring effort.

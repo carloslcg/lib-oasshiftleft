@@ -24,11 +24,11 @@ For comprehensive architectural context, project identity, module maps, and tech
 
 ## 🤖 AI Assistance Guidelines
 
-1. **Surgical Edits**: Prefer the `replace` tool for precise modifications. Adhere strictly to the established "Google Java Format" (AOSP style).
+1. **Surgical Edits**: Prefer targeted edits over full-file rewrites. Adhere strictly to the established "Google Java Format" (AOSP style).
 2. **Zero Exceptions for Domain Logic**: All business and network errors MUST use the `Result<T>` sealed interface. Never use exceptions for expected failure states.
 3. **Maven "Bare Minimum" Protocol**:
     - **No Versions in Children**: Never add a `<version>` tag to a dependency in a child module.
-    - **Centralized Properties**: Define all versions in the Root Parent POM `<properties>` and `<dependencyManagement>`.
+    - **Centralized Properties**: Define all versions in the Root Parent POM `<properties>` and `<dependencyManagement>` (`pom.xml` is the single source of truth for versions).
     - **Internal Sync**: Use `${project.version}` for all sibling module dependencies.
 4. **Modern Java Enforcement**:
     - Use **Records** for all data-carrying classes.
@@ -46,4 +46,5 @@ For comprehensive architectural context, project identity, module maps, and tech
 ## 🔗 Reference Index
 - `PROJECT-BLUEPRINT.md`: The definitive project overview.
 - `OPENAPI-STANDARDS-MANIFESTO.md`: The authority on API design rules.
+- `docs/RULES.md`: Complete catalog of all 59 implemented validation rules.
 - `docs/roadmap/clean-code.md`: Guidelines for the ongoing refactoring effort.

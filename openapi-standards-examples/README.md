@@ -1,6 +1,6 @@
 # OpenAPI Standards Examples
 
-Comprehensive real-world examples demonstrating all 45 OpenAPI standards validation rules.
+Comprehensive real-world examples demonstrating OpenAPI standards validation with `openapi-standards-core` and `openapi-standards-junit5`.
 
 ## 📚 Table of Contents
 
@@ -16,9 +16,9 @@ Comprehensive real-world examples demonstrating all 45 OpenAPI standards validat
 
 This module provides practical examples of OpenAPI specifications that demonstrate:
 
-1. **Best Practices** - A complete e-commerce API following all 45 standards
+1. **Best Practices** - A complete e-commerce API following the manifesto standards
 2. **Anti-Patterns** - Common violations and how to fix them
-3. **Test Examples** - Comprehensive test suite showing validation in action
+3. **Test Examples** - Comprehensive JUnit test suites (`EcommerceApiExampleTest`, `PetstoreApiStandardsTest`, `JUnit5ExtensionExampleTest`)
 4. **Learning Resources** - Understanding each rule category with real examples
 
 ## Example Specifications
@@ -65,18 +65,18 @@ Webhooks:
 
 **Usage Example**:
 ```java
-OpenAPI spec = loadSpec("ecommerce-api-complete.yaml");
-
-List<Violation> violations = OpenApiStandards.enforce()
-    .checkResourceNaming().collectionPathsPlural()
-    .and().checkVersioning().versionInUrlPath()
-    .and().checkSecurity().securityRequirementsDefined()
-    .and().checkPagination().collectionPaginationDefined()
-    .and().checkWebhook().webhookSecurityValidation()
-    // ... all 45 rules ...
-    .validate(spec);
-
-// Result: Zero violations! ✅
+OpenApiStandards.fromResource("/ecommerce-api-complete.yaml")
+    .checkResourceNaming()
+        .collectionsMustUsePluralNouns()
+        .pathSegmentsMustUseKebabCase()
+    .checkVersioning()
+    .checkSecurity()
+        .allEndpointsRequireAuthByDefault()
+    .checkPagination()
+        .collectionsSupportPagination()
+    .checkWebhook()
+        .webhookSecurityValidation()
+    .validate(); // Zero violations! ✅
 ```
 
 ### 2. Violations Example (`ecommerce-api-violations.yaml`)
@@ -101,14 +101,14 @@ List<Violation> violations = OpenApiStandards.enforce()
 
 **Usage Example**:
 ```java
-OpenAPI spec = loadSpec("ecommerce-api-violations.yaml");
+List<Violation> violations = OpenApiStandards.fromResource("/ecommerce-api-violations.yaml")
+    .checkResourceNaming()
+        .collectionsMustUsePluralNouns()
+    .checkSecurity()
+        .allEndpointsRequireAuthByDefault()
+    .getViolations();
 
-List<Violation> violations = OpenApiStandards.enforce()
-    .checkResourceNaming().collectionPathsPlural()
-    .and().checkSecurity().securityRequirementsDefined()
-    .validate(spec);
-
-// Result: 20+ violations showing what to fix
+// Result: Violations list showing what to fix
 ```
 
 ### 3. Petstore API (`petstore-api.yaml`)
@@ -127,18 +127,20 @@ List<Violation> violations = OpenApiStandards.enforce()
 ### Run All Tests
 
 ```bash
-cd openapi-standards-examples
-mvn clean test
+./mvnw test -pl openapi-standards-examples
 ```
 
 ### Run Specific Example Test
 
 ```bash
 # Run comprehensive example test
-mvn test -Dtest=EcommerceApiExampleTest
+./mvnw test -pl openapi-standards-examples -Dtest=EcommerceApiExampleTest
 
 # Run petstore example
-mvn test -Dtest=PetstoreApiStandardsTest
+./mvnw test -pl openapi-standards-examples -Dtest=PetstoreApiStandardsTest
+
+# Run JUnit extension example
+./mvnw test -pl openapi-standards-examples -Dtest=JUnit5ExtensionExampleTest
 ```
 
 ### Test Output
@@ -695,9 +697,10 @@ parameters:
 
 ## Resources
 
-- [Main README](../README.md) - Framework overview and all 45 rules
+- [Main README](../README.md) - Unified framework overview
+- [Complete Rule Reference](../docs/RULES.md) - All 59 implemented validation rules
+- [OpenAPI Standards Manifesto](../OPENAPI-STANDARDS-MANIFESTO.md) - Authoritative API design rules
 - [OpenAPI Specification](https://spec.openapis.org/) - Official OpenAPI docs
-- [REST API Design Best Practices](https://restfulapi.net/) - RESTful API guidelines
 
 ## Questions or Issues?
 

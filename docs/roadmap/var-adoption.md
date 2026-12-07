@@ -1,5 +1,6 @@
 # Plan: Adoption of `var` (Local Variable Type Inference)
 
+**Status**: 🚧 Phases 1–3 Completed (Phase 4 Test Suites Optional)
 **Goal**: Improve code conciseness and readability by adopting the `var` keyword for local variables where the type is obvious from the context, following Java modern best practices.
 
 ## 🎯 Objectives

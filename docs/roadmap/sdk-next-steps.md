@@ -1,7 +1,7 @@
 # SDK Generator - Development Next Steps
 
-**Date**: 2025-11-25
-**Status**: ✅ Core SDK Generation Working (8/8 integration tests passing)
+**Last Updated**: 2026-12-07
+**Status**: 🚧 Active Roadmap (Core SDK Generation & Compilation Verification Working)
 
 ---
 
@@ -114,19 +114,12 @@ Overall Pass Rate: 100% ✅
 
 **Effort**: MEDIUM (2-3 days)
 
-### Gap 2: Generated SDK Compilation Verification
+### Gap 2: Generated SDK Compilation Verification ✅ (Implemented)
 
-**Current State**: Tests verify code CONTENT but not COMPILATION
+**Current State**: Programmatic compilation verification is implemented via `CompilationTestUtil` in `openapi-sdk-generator-core`.
 
-**What's Needed**:
-- Add compilation step to integration tests
-- Verify generated code actually compiles
-- Test with Maven/Gradle in generated project
-- Validate runtime dependencies
-
-**Impact**: MEDIUM - Risk of generating non-compiling code
-
-**Effort**: LOW (1 day)
+**Remaining Nice-to-Have**:
+- End-to-end Maven/Gradle project build verification once the `pom.xml` template (Gap 3) is added.
 
 ### Gap 3: Additional Templates
 

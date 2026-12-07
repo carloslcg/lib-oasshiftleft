@@ -5,36 +5,32 @@ Command-line tool for validating OpenAPI specifications against industry standar
 ## Quick Start
 
 ```bash
-# Download the JAR
-wget https://github.com/yourorg/openapi-standards/releases/download/v1.0.0/openapi-standards.jar
+# Build the standalone shaded JAR from repository root
+./mvnw clean package -pl openapi-standards-cli -am
 
 # Validate your API
-java --enable-preview -jar openapi-standards.jar validate api.yaml
+java --enable-preview -jar openapi-standards-cli/target/openapi-standards.jar validate api.yaml
 ```
 
 ## Features
 
-✅ **45 Validation Rules** - Comprehensive standards across 5 phases
-✅ **Multiple Output Formats** - Text, JSON, HTML reports
+✅ **40 Built-in CLI Rules** - Core standards from the [59-rule catalog](../docs/RULES.md)
+✅ **Multiple Output Formats** - Text, JSON, HTML reports (`-f`, `--format`)
+✅ **Custom YAML Configuration** - Auto-discovered `.openapi-standards.yaml` or `--config`
 ✅ **CI/CD Ready** - Exit codes for automated pipelines
-✅ **Colored Terminal Output** - Easy-to-read violation reports
+✅ **Colored Terminal Output** - Easy-to-read violation reports (disable via `--no-color`)
 ✅ **Detailed Fix Suggestions** - Actionable recommendations for each violation
 
 ## Installation
 
 ### Prerequisites
 
-- Java 25 with preview features enabled
+- Java 25 with preview features enabled (`--enable-preview`)
+- Maven 3.9+ (or the included `./mvnw` wrapper)
 
-### Download
+### Build from Source
 
 ```bash
-# From releases
-wget https://github.com/yourorg/openapi-standards/releases/latest/download/openapi-standards.jar
-
-# Or build from source
-git clone https://github.com/yourorg/openapi-standards.git
-cd openapi-standards
 ./mvnw clean package -pl openapi-standards-cli -am
 ```
 
@@ -130,11 +126,11 @@ jobs:
           distribution: 'temurin'
           java-version: '25'
 
-      - name: Download Validator
-        run: wget https://github.com/yourorg/openapi-standards/releases/latest/download/openapi-standards.jar
+      - name: Build CLI
+        run: ./mvnw clean package -pl openapi-standards-cli -am -DskipTests
 
       - name: Validate API Spec
-        run: java --enable-preview -jar openapi-standards.jar validate api.yaml --format json --output report.json
+        run: java --enable-preview -jar openapi-standards-cli/target/openapi-standards.jar validate api.yaml --format json --output report.json
 
       - name: Upload Report
         if: failure()
@@ -150,8 +146,8 @@ jobs:
 validate-openapi:
   image: eclipse-temurin:25-jdk
   script:
-    - wget https://github.com/yourorg/openapi-standards/releases/latest/download/openapi-standards.jar
-    - java --enable-preview -jar openapi-standards.jar validate api.yaml
+    - ./mvnw clean package -pl openapi-standards-cli -am -DskipTests
+    - java --enable-preview -jar openapi-standards-cli/target/openapi-standards.jar validate api.yaml --format html --output report.html
   artifacts:
     when: on_failure
     paths:
@@ -169,8 +165,8 @@ pipeline {
         stage('Validate OpenAPI') {
             steps {
                 sh '''
-                    wget https://github.com/yourorg/openapi-standards/releases/latest/download/openapi-standards.jar
-                    java --enable-preview -jar openapi-standards.jar validate api.yaml --format html --output report.html
+                    ./mvnw clean package -pl openapi-standards-cli -am -DskipTests
+                    java --enable-preview -jar openapi-standards-cli/target/openapi-standards.jar validate api.yaml --format html --output report.html
                 '''
             }
         }
@@ -190,46 +186,9 @@ pipeline {
 
 ## Validation Rules
 
-The CLI validates against **45 rules** organized in **5 phases**:
+The CLI executes **40 core validation rules** out of the box (spanning Structural, Operational, Documentation, Security, and Advanced REST rules including HATEOAS, idempotency, bulk operations, webhooks, and callbacks).
 
-### Phase 1: Structural Standards (10 rules)
-- ✅ Collection paths use plural nouns
-- ✅ Paths follow REST conventions
-- ✅ Resource nesting depth ≤ 3 levels
-- ✅ Query parameters use camelCase
-- ✅ Schemas defined in components
-- ✅ Version in URL path
-- And more...
-
-### Phase 2: Operational Standards (8 rules)
-- ✅ GET is safe and idempotent
-- ✅ POST returns 201 with Location
-- ✅ DELETE is idempotent
-- ✅ Appropriate status codes
-- ✅ Consistent error format
-- And more...
-
-### Phase 3: Documentation Standards (5 rules)
-- ✅ All operations have descriptions
-- ✅ All parameters documented
-- ✅ Request bodies documented
-- ✅ Responses documented
-- ✅ Schemas have examples
-
-### Phase 4: Operational Excellence (14 rules)
-- ✅ Pagination parameters
-- ✅ Cache headers
-- ✅ Rate limiting headers
-- ✅ Security requirements
-- ✅ Content negotiation
-- And more...
-
-### Phase 5: Advanced Features (3 rules)
-- ✅ Webhooks require authentication
-- ✅ Callbacks have schemas
-- ✅ Filter parameters documented
-
-See the [full rule documentation](../README.md) for details.
+See the [Complete Rule Reference](../docs/RULES.md) for all 59 rules implemented in `openapi-standards-core`.
 
 ## Examples
 
@@ -446,7 +405,7 @@ java --enable-preview -jar openapi-standards.jar validate /full/path/to/api.yaml
 
 ### Issue: "Too many violations"
 
-**Solution:** Start with a subset of rules using config file (coming soon), or fix violations incrementally.
+**Solution:** Disable specific rules incrementally using a `.openapi-standards.yaml` configuration file (or `--config path/to/config.yaml`) as documented in [Custom Configuration](#custom-configuration) above.
 
 ## Output Formats
 
@@ -495,8 +454,6 @@ Beautiful interactive report with:
 ### Build from Source
 
 ```bash
-git clone https://github.com/yourorg/openapi-standards.git
-cd openapi-standards
 ./mvnw clean package -pl openapi-standards-cli -am
 ```
 
@@ -512,21 +469,13 @@ cd openapi-standards
 java --enable-preview -jar openapi-standards-cli/target/openapi-standards.jar validate path/to/spec.yaml
 ```
 
-## Contributing
-
-See [CONTRIBUTING.md](../CONTRIBUTING.md) for development guidelines.
-
 ## License
 
-Apache 2.0 - See [LICENSE](../LICENSE) for details.
+Public Domain — see [UNLICENSE](../UNLICENSE) for details.
 
-## Support
+## Related Modules
 
-- 📚 [Documentation](../README.md)
-- 🐛 [Issue Tracker](https://github.com/yourorg/openapi-standards/issues)
-- 💬 [Discussions](https://github.com/yourorg/openapi-standards/discussions)
-
-## Related Projects
-
-- [OpenAPI Standards Core](../openapi-standards-core) - Validation framework library
-- [OpenAPI Standards Examples](../openapi-standards-examples) - Example specifications
+- [Project Overview](../README.md)
+- [Complete Rule Reference](../docs/RULES.md)
+- [OpenAPI Standards Core](../openapi-standards-core/README.md)
+- [OpenAPI Standards Examples](../openapi-standards-examples/README.md)

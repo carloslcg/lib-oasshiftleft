@@ -1,8 +1,10 @@
 # Sealed Result Type Design for SDK Error Handling
 
 **Created**: 2025-11-24
-**Status**: Planning
-**Related**: OPENAPI-STANDARDS-MANIFESTO.md, SDK-GENERATOR-PLAN.md
+**Status**: ✅ Implemented
+**Related**: [`OPENAPI-STANDARDS-MANIFESTO.md`](../../OPENAPI-STANDARDS-MANIFESTO.md), [`docs/design/sdk-generator.md`](sdk-generator.md), [`openapi-sdk-runtime-java/README.md`](../../openapi-sdk-runtime-java/README.md)
+
+> **As-Built Note**: This design has been implemented in `openapi-sdk-runtime-java` (`org.acme.openapi.runtime.result.*` and `ResultParser`) and integrated into `openapi-sdk-generator-core` (`api.mustache`). The original planning checklists and timelines below are preserved for historical context.
 
 ---
 
@@ -52,13 +54,16 @@ try {
 ```java
 Result<User> result = usersApi.createUser(newUser);
 
-// Pattern matching (Java 25)
+// Pattern matching (Java 25 — exhaustive across all 8 sealed variants)
 String message = switch (result) {
   case Success(var user) -> "Created user: " + user.email();
-  case ValidationError(var errors) -> "Validation failed: " + errors;
-  case RateLimitExceeded(var info) -> "Rate limited. Retry after: " + info.retryAfter();
-  case NotFound(var detail) -> "Not found: " + detail;
-  case ServerError(var detail) -> "Server error: " + detail;
+  case ValidationError err -> "Validation failed: " + err.fieldErrors();
+  case AuthenticationError err -> "Unauthorized: " + err.detail();
+  case AuthorizationError err -> "Forbidden: " + err.detail();
+  case NotFound err -> "Not found: " + err.detail();
+  case RateLimitExceeded err -> "Rate limited. Retry after: " + err.calculateWaitTime();
+  case ServerError err -> "Server error: " + err.detail();
+  case ClientError err -> "Client error: " + err.detail();
 };
 
 // Or imperative style

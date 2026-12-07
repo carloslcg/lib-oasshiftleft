@@ -1,5 +1,6 @@
 # Clean Code Plan: Comment Elimination & Meaningful Naming
 
+**Status**: 🚧 In Progress (Phases 2–3 substantially complete in `StandardsBuilder.java` and `ManifestoJavaGenerator.java`)
 **Goal**: Improve code readability and maintainability by removing redundant comments and replacing necessary ones with descriptive naming, following "Clean Code" principles.
 
 ## 🎯 Objectives

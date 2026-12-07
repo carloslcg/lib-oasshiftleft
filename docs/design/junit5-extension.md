@@ -1,8 +1,10 @@
 # JUnit5 OpenAPI Standards Extension - Design & Implementation Guide
 
 **Version**: 1.0.0
-**Last Updated**: 2025-01-22
-**Status**: Design Document
+**Last Updated**: 2026-12-07
+**Status**: ✅ Implemented (Historical Design Reference)
+
+> **As-Built Note**: Implemented across `openapi-standards-core` (unified fluent `StandardsBuilder` with 59 rules; see [`docs/RULES.md`](../RULES.md)) and `openapi-standards-junit5` (`@OpenApiSpec`, `@ValidateStandards`, `OpenApiStandardsExtension`). Dependency versions in the example POM snippets below reflect the original design draft; see the root [`pom.xml`](../../pom.xml) for current versions.
 
 ---
 

@@ -2,7 +2,13 @@
 
 **Version**: 1.0.0
 **Created**: 2025-01-24
-**Status**: Planning Phase
+**Status**: ✅ Implemented (Evolved to `Result<T>`)
+
+> **As-Built Note**: Implemented in `openapi-sdk-generator-core` (`ManifestoJavaGenerator` extending `AbstractJavaCodegen` with 9 detectors in `ManifestoAnalyzer`) and `openapi-sdk-runtime-java`. Two key design evolutions occurred after this plan was written:
+> 1. **Error Handling**: Generated SDK methods return the sealed `Result<T>` type instead of throwing exceptions (see [`docs/design/result-type.md`](result-type.md)).
+> 2. **Maven Plugin**: Users invoke `manifesto-java` via the standard `openapi-generator-maven-plugin` rather than a separate `openapi-sdk-generator-maven-plugin` module.
+>
+> For current usage and dependency versions, see [`openapi-sdk-generator-core/README.md`](../../openapi-sdk-generator-core/README.md) and root [`pom.xml`](../../pom.xml).
 
 ---
 
@@ -2678,11 +2684,10 @@ src/test/resources/
 
 ### Internal Documentation
 
-- [OPENAPI-STANDARDS-MANIFESTO.md](./OPENAPI-STANDARDS-MANIFESTO.md) - OpenAPI design standards and principles
-- [MANIFESTO-SDK-ALIGNMENT.md](./MANIFESTO-SDK-ALIGNMENT.md) - Complete manifesto-to-SDK alignment matrix
-- [EXTENSION-STRATEGY.md](./EXTENSION-STRATEGY.md) - **NEW**: Why and how we extend OpenAPI Generator
-- [JUNIT5-EXTENSION-DESIGN.md](./JUNIT5-EXTENSION-DESIGN.md) - Validation framework design
-- [REFINEMENTS-SUMMARY.md](./REFINEMENTS-SUMMARY.md) - Summary of manifesto alignment refinements
+- [OPENAPI-STANDARDS-MANIFESTO.md](../../OPENAPI-STANDARDS-MANIFESTO.md) - OpenAPI design standards and principles
+- [docs/RULES.md](../RULES.md) - Complete catalog of implemented validation rules
+- [docs/design/junit5-extension.md](junit5-extension.md) - Validation framework & JUnit extension design
+- [docs/design/result-type.md](result-type.md) - Sealed `Result<T>` error-handling architecture
 - Existing codebase: `openapi-standards-core/` - Current validation implementation
 
 ---
