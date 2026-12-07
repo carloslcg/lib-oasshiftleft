@@ -1,0 +1,23 @@
+openapi-standards-core/pom.xml
+  h_15058bfea153ec 23
+.mvn/wrapper/maven-wrapper.properties
+  h_15058bfea153ec 3
+mise.toml
+  h_15058bfea153ec 1-2
+  h_15058bfea153ec 3
+pom.xml
+  h_15058bfea153ec 24-26,30-33,35,39-43,66,70-78,123-146,262-265
+.github/workflows/maven-build.yml
+  h_15058bfea153ec 10,13,15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "0f78b0600c2e494586b9069305542ba3381d59b6",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
