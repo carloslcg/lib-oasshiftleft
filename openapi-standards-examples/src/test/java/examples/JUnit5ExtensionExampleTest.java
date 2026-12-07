@@ -39,7 +39,7 @@ class JUnit5ExtensionExampleTest {
             // The OpenAPI spec is automatically validated before this test runs
             // If violations are found, the test fails with detailed error messages
             // If validation passes, your test executes normally
-            System.out.println("✅ Petstore API meets all standards!");
+            IO.println("✅ Petstore API meets all standards!");
         }
 
         @Test
@@ -47,7 +47,7 @@ class JUnit5ExtensionExampleTest {
         void testAnotherFeature() {
             // Class-level annotations apply to ALL tests in the class
             // Validation runs once before all tests (efficient!)
-            System.out.println("✅ Validation already passed, testing features...");
+            IO.println("✅ Validation already passed, testing features...");
         }
     }
 
@@ -65,7 +65,7 @@ class JUnit5ExtensionExampleTest {
             // Only checks:
             // - Structural: resource naming, versioning, schemas
             // - Security: HTTPS, authentication, sensitive data
-            System.out.println("✅ Structural and security standards met!");
+            IO.println("✅ Structural and security standards met!");
         }
 
         @Test
@@ -75,7 +75,7 @@ class JUnit5ExtensionExampleTest {
         void testOperationalStandards() {
             // Only checks:
             // - Operational: HTTP methods, status codes, pagination, caching
-            System.out.println("✅ Operational standards met!");
+            IO.println("✅ Operational standards met!");
         }
 
         @Test
@@ -85,7 +85,7 @@ class JUnit5ExtensionExampleTest {
         void testDocumentationStandards() {
             // Only checks:
             // - Documentation: info object, descriptions, operation IDs, examples
-            System.out.println("✅ Documentation standards met!");
+            IO.println("✅ Documentation standards met!");
         }
     }
 
@@ -105,7 +105,7 @@ class JUnit5ExtensionExampleTest {
         void testWithExceptions() {
             // Specific endpoints are excluded from security checks
             // Justification is documented in the annotation
-            System.out.println("✅ Security validated with documented exceptions!");
+            IO.println("✅ Security validated with documented exceptions!");
         }
 
         @Test
@@ -116,7 +116,7 @@ class JUnit5ExtensionExampleTest {
         @DisplayName("Supports wildcard path patterns")
         void testWithWildcardExceptions() {
             // All paths matching /v1/pets/* are excluded
-            System.out.println("✅ Wildcard exceptions applied!");
+            IO.println("✅ Wildcard exceptions applied!");
         }
     }
 
@@ -133,14 +133,14 @@ class JUnit5ExtensionExampleTest {
         void test1() {
             // Class-level annotations are validated ONCE before all tests
             // This is more efficient for multiple tests
-            System.out.println("✅ Test 1 passed!");
+            IO.println("✅ Test 1 passed!");
         }
 
         @Test
         @DisplayName("Test 2 - reuses class-level validation")
         void test2() {
             // No re-validation needed, uses cached results
-            System.out.println("✅ Test 2 passed!");
+            IO.println("✅ Test 2 passed!");
         }
     }
 
@@ -155,7 +155,7 @@ class JUnit5ExtensionExampleTest {
         void testStructural() {
             // Method-level annotations override class-level
             // Validation runs before THIS specific test
-            System.out.println("✅ Structural validation passed!");
+            IO.println("✅ Structural validation passed!");
         }
 
         @Test
@@ -164,7 +164,7 @@ class JUnit5ExtensionExampleTest {
         @DisplayName("Test with same spec but different validation")
         void testOperationalSameSpec() {
             // Each test can validate with different rules
-            System.out.println("✅ Operational validation passed!");
+            IO.println("✅ Operational validation passed!");
         }
     }
 
@@ -182,7 +182,7 @@ class JUnit5ExtensionExampleTest {
             // Run this test in your CI/CD pipeline before deployment
             // Ensures your API spec meets all organizational standards
             // Fails the build if standards are violated
-            System.out.println("✅ API contract verified, safe to deploy!");
+            IO.println("✅ API contract verified, safe to deploy!");
         }
 
         @Test
@@ -196,7 +196,7 @@ class JUnit5ExtensionExampleTest {
             // Validate security standards across entire API
             // Document public endpoints with clear justification
             // Generates audit trail in test reports
-            System.out.println("✅ Security audit passed!");
+            IO.println("✅ Security audit passed!");
         }
 
         @Test
@@ -207,7 +207,7 @@ class JUnit5ExtensionExampleTest {
             // Ensure all endpoints, parameters, and responses are documented
             // Enforce documentation standards in code review process
             // Block merges if documentation is incomplete
-            System.out.println("✅ Documentation quality verified!");
+            IO.println("✅ Documentation quality verified!");
         }
     }
 
@@ -229,7 +229,7 @@ class JUnit5ExtensionExampleTest {
             // Start with this test BEFORE implementing your API
             // The test will fail initially, showing which standards are violated
             // This is your TDD "red" phase
-            System.out.println("✅ Standards defined!");
+            IO.println("✅ Standards defined!");
         }
 
         @Test
@@ -240,7 +240,7 @@ class JUnit5ExtensionExampleTest {
             // Modify your OpenAPI spec to fix violations
             // Re-run this test to see progress
             // When all violations are fixed, test passes (TDD "green" phase)
-            System.out.println("✅ All violations fixed!");
+            IO.println("✅ All violations fixed!");
         }
 
         @Test
@@ -251,7 +251,7 @@ class JUnit5ExtensionExampleTest {
             // Keep this test in your suite
             // Prevents regression - any new violations fail the test
             // Maintains API quality over time
-            System.out.println("✅ Standards maintained!");
+            IO.println("✅ Standards maintained!");
         }
     }
 }

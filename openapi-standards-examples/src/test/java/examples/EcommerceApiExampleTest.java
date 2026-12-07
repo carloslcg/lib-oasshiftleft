@@ -67,12 +67,12 @@ class EcommerceApiExampleTest {
                 .containsKeys("orderCreated", "inventoryLowStock");
 
         // Print summary
-        System.out.println("\n=== E-Commerce API - Complete Example ===");
-        System.out.println("✅ API follows all OpenAPI standards");
-        System.out.println("   • Endpoints: " + spec.getPaths().size());
-        System.out.println("   • Schemas: " + spec.getComponents().getSchemas().size());
-        System.out.println("   • Webhooks: " + spec.getWebhooks().size());
-        System.out.println("   • Security: Global OAuth2 + API Key");
+        IO.println("\n=== E-Commerce API - Complete Example ===");
+        IO.println("✅ API follows all OpenAPI standards");
+        IO.println("   • Endpoints: " + spec.getPaths().size());
+        IO.println("   • Schemas: " + spec.getComponents().getSchemas().size());
+        IO.println("   • Webhooks: " + spec.getWebhooks().size());
+        IO.println("   • Security: Global OAuth2 + API Key");
     }
 
     @Test
@@ -82,20 +82,20 @@ class EcommerceApiExampleTest {
         // OpenAPI parsing errors (missing parameter definitions, duplicate paths).
         // This test documents what violations the file demonstrates.
 
-        System.out.println("\n=== E-Commerce API - Violations Example ===");
-        System.out.println("📄 File: ecommerce-api-violations.yaml");
-        System.out.println("❌ This specification demonstrates common anti-patterns:");
-        System.out.println("   • Singular collection path: /product (should be /products)");
-        System.out.println("   • Missing global security requirements");
-        System.out.println("   • Webhooks without security");
-        System.out.println("   • Missing pagination parameters");
-        System.out.println("   • Missing parameter descriptions");
-        System.out.println("   • Overly nested resources (>3 levels)");
-        System.out.println("   • Missing required path parameters");
-        System.out.println("   • Duplicate endpoint definitions");
-        System.out.println("   • Non-RESTful action paths (/doCalculation)");
-        System.out.println("\n💡 Tip: Review the YAML file to see violations marked with comments");
-        System.out.println("✅ Use ecommerce-api-complete.yaml as the correct reference");
+        IO.println("\n=== E-Commerce API - Violations Example ===");
+        IO.println("📄 File: ecommerce-api-violations.yaml");
+        IO.println("❌ This specification demonstrates common anti-patterns:");
+        IO.println("   • Singular collection path: /product (should be /products)");
+        IO.println("   • Missing global security requirements");
+        IO.println("   • Webhooks without security");
+        IO.println("   • Missing pagination parameters");
+        IO.println("   • Missing parameter descriptions");
+        IO.println("   • Overly nested resources (>3 levels)");
+        IO.println("   • Missing required path parameters");
+        IO.println("   • Duplicate endpoint definitions");
+        IO.println("   • Non-RESTful action paths (/doCalculation)");
+        IO.println("\n💡 Tip: Review the YAML file to see violations marked with comments");
+        IO.println("✅ Use ecommerce-api-complete.yaml as the correct reference");
     }
 
     @Test
@@ -115,7 +115,7 @@ class EcommerceApiExampleTest {
                 .as("Complete API should pass structural validations")
                 .doesNotThrowAnyException();
 
-        System.out.println("\n✅ Complete API passed structural validation checks");
+        IO.println("\n✅ Complete API passed structural validation checks");
     }
 
     @Test
@@ -123,47 +123,47 @@ class EcommerceApiExampleTest {
     void testCompleteApiFeatures() {
         OpenAPI spec = loadSpec("ecommerce-api-complete.yaml");
 
-        System.out.println("\n=== Complete API Feature Showcase ===");
+        IO.println("\n=== Complete API Feature Showcase ===");
 
         // Phase 1: Structural Standards
-        System.out.println("\n📐 Phase 1 - Structural Standards:");
-        System.out.println("   ✅ Plural collection paths: /products, /orders, /customers");
-        System.out.println("   ✅ Version in URL: /v1");
-        System.out.println("   ✅ Proper nesting: /products/{productId}/reviews");
-        System.out.println("   ✅ Reusable schemas in components/schemas");
+        IO.println("\n📐 Phase 1 - Structural Standards:");
+        IO.println("   ✅ Plural collection paths: /products, /orders, /customers");
+        IO.println("   ✅ Version in URL: /v1");
+        IO.println("   ✅ Proper nesting: /products/{productId}/reviews");
+        IO.println("   ✅ Reusable schemas in components/schemas");
 
         // Phase 2: Operational Standards
-        System.out.println("\n⚙️ Phase 2 - Operational Standards:");
-        System.out.println("   ✅ POST returns 201 with Location header");
-        System.out.println("   ✅ DELETE returns 204 with no content");
-        System.out.println("   ✅ Proper status codes (400, 401, 403, 404, 422, 429, 500)");
-        System.out.println("   ✅ Consistent error format");
+        IO.println("\n⚙️ Phase 2 - Operational Standards:");
+        IO.println("   ✅ POST returns 201 with Location header");
+        IO.println("   ✅ DELETE returns 204 with no content");
+        IO.println("   ✅ Proper status codes (400, 401, 403, 404, 422, 429, 500)");
+        IO.println("   ✅ Consistent error format");
 
         // Phase 3: Documentation
-        System.out.println("\n📚 Phase 3 - Documentation:");
-        System.out.println("   ✅ All operations have descriptions");
-        System.out.println("   ✅ All parameters documented");
-        System.out.println("   ✅ Request/response examples");
+        IO.println("\n📚 Phase 3 - Documentation:");
+        IO.println("   ✅ All operations have descriptions");
+        IO.println("   ✅ All parameters documented");
+        IO.println("   ✅ Request/response examples");
 
         // Phase 4: Operational Excellence
-        System.out.println("\n🎯 Phase 4 - Operational Excellence:");
-        System.out.println("   ✅ Pagination (limit/offset + Link headers)");
-        System.out.println("   ✅ Caching (ETag, Cache-Control)");
-        System.out.println("   ✅ Rate limiting (X-RateLimit-* headers)");
-        System.out.println("   ✅ Content negotiation");
+        IO.println("\n🎯 Phase 4 - Operational Excellence:");
+        IO.println("   ✅ Pagination (limit/offset + Link headers)");
+        IO.println("   ✅ Caching (ETag, Cache-Control)");
+        IO.println("   ✅ Rate limiting (X-RateLimit-* headers)");
+        IO.println("   ✅ Content negotiation");
 
         // Phase 4: Security
-        System.out.println("\n🔒 Phase 4 - Security:");
-        System.out.println("   ✅ Global OAuth2 + API Key authentication");
-        System.out.println("   ✅ WWW-Authenticate header on 401");
+        IO.println("\n🔒 Phase 4 - Security:");
+        IO.println("   ✅ Global OAuth2 + API Key authentication");
+        IO.println("   ✅ WWW-Authenticate header on 401");
 
         // Phase 5: Advanced Features
-        System.out.println("\n🚀 Phase 5 - Advanced Features:");
-        System.out.println(
+        IO.println("\n🚀 Phase 5 - Advanced Features:");
+        IO.println(
                 "   ✅ Webhooks with authentication: "
                         + String.join(", ", spec.getWebhooks().keySet()));
-        System.out.println("   ✅ Callbacks for async operations");
-        System.out.println("   ✅ Filter parameters documented");
+        IO.println("   ✅ Callbacks for async operations");
+        IO.println("   ✅ Filter parameters documented");
 
         // Verify key features
         assertThat(spec.getPaths()).containsKeys("/products", "/orders", "/customers");
@@ -176,26 +176,25 @@ class EcommerceApiExampleTest {
     void testSpecificationComparison() {
         OpenAPI completeSpec = loadSpec("ecommerce-api-complete.yaml");
 
-        System.out.println("\n=== Specification Comparison ===");
-        System.out.println();
-        System.out.println("Feature                    | Complete API | Violations Example");
-        System.out.println("---------------------------|--------------|-------------------");
-        System.out.println(
+        IO.println("\n=== Specification Comparison ===");
+        IO.println();
+        IO.println("Feature                    | Complete API | Violations Example");
+        IO.println("---------------------------|--------------|-------------------");
+        IO.println(
                 String.format(
                         "Plural collection paths    | %-12s | %-18s", "✅ Yes", "❌ No (/product)"));
-        System.out.println(
+        IO.println(
                 String.format(
                         "Global security            | %-12s | %-18s",
                         completeSpec.getSecurity() != null ? "✅ Yes" : "❌ No", "❌ No"));
-        System.out.println(
-                String.format("Webhook security           | %-12s | %-18s", "✅ Yes", "❌ No"));
-        System.out.println(
+        IO.println(String.format("Webhook security           | %-12s | %-18s", "✅ Yes", "❌ No"));
+        IO.println(
                 String.format("Pagination parameters      | %-12s | %-18s", "✅ Yes", "❌ Missing"));
-        System.out.println(
+        IO.println(
                 String.format(
                         "Filter documentation       | %-12s | %-18s", "✅ Complete", "❌ Missing"));
 
-        System.out.println(
+        IO.println(
                 "\n💡 Tip: Use ecommerce-api-complete.yaml as a reference for proper API design");
     }
 
