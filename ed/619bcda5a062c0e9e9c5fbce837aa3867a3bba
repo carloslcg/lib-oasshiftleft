@@ -1,0 +1,30 @@
+AGENTS.md
+  h_15058bfea153ec 36
+openapi-standards-core/src/main/java/org/acme/openapi/rules/BulkOperationsRules.java
+  h_15058bfea153ec 5,9,31,52,104,170,252
+openapi-standards-core/src/main/java/org/acme/openapi/rules/IdempotencyRules.java
+  h_15058bfea153ec 5,30,90,160
+openapi-standards-core/src/main/java/org/acme/openapi/rules/VersioningRules.java
+  h_15058bfea153ec 4,97
+openapi-standards-core/src/main/java/org/acme/openapi/standards/StandardsBuilder.java
+  h_15058bfea153ec 4,16,1135
+openapi-standards-core/src/test/java/org/acme/openapi/standards/core/ExceptionHandlingTest.java
+  h_15058bfea153ec 5,7,9,199,208-209
+openapi-standards-core/src/test/java/org/acme/openapi/standards/core/OpenApiStandardsFrameworkTest.java
+  h_15058bfea153ec 3-16,19-20,113-114,123,172,198,210,227-229,231-232,235-237,239,242,245,248,252-253,276
+openapi-standards-core/src/test/java/org/acme/openapi/standards/operational/StatusCodeStandardsTest.java
+  h_15058bfea153ec 6-11,93-94,96,98,100,103-104
+openapi-standards-examples/src/test/java/examples/PetstoreApiStandardsTest.java
+  h_15058bfea153ec 3,5,191-192,200
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ed619bcda5a062c0e9e9c5fbce837aa3867a3bba",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
