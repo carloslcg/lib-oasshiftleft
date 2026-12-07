@@ -1,0 +1,236 @@
+openapi: 3.0.3
+info:
+  title: Deprecation Valid Test API
+  version: 1.0.0
+  description: API demonstrating proper deprecation standards
+
+paths:
+  # Valid: Deprecated with Sunset, Deprecation, and migration guide
+  /v1/legacy/users:
+    get:
+      summary: Get legacy users
+      operationId: getLegacyUsers
+      deprecated: true
+      description: This endpoint is deprecated. Use /v2/users instead for improved performance and features.
+      x-migration-guide: "Migrate to /v2/users. The response structure is identical, but filtering parameters have been enhanced."
+      responses:
+        '200':
+          description: Legacy user list
+          headers:
+            Sunset:
+              schema:
+                type: string
+                format: date-time
+                example: "2024-12-31T23:59:59Z"
+              description: This endpoint will be removed on 2024-12-31
+            Deprecation:
+              schema:
+                type: string
+                example: "true"
+              description: This endpoint is deprecated
+            Link:
+              schema:
+                type: string
+                example: "</v2/users>; rel=\"successor-version\""
+              description: Link to replacement endpoint
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+
+  # Valid: Deprecated POST with proper headers and alternative in description
+  /v1/legacy/orders:
+    post:
+      summary: Create legacy order
+      operationId: createLegacyOrder
+      deprecated: true
+      description: "DEPRECATED: This endpoint will be removed. Please migrate to /v2/orders which provides better validation and error handling."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreate'
+      responses:
+        '201':
+          description: Order created
+          headers:
+            Sunset:
+              schema:
+                type: string
+                format: date-time
+                example: "2025-06-30T23:59:59Z"
+            Deprecation:
+              schema:
+                type: string
+                example: "true"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+
+  # Valid: Deprecated DELETE with migration guide extension
+  /v1/legacy/products/{productId}:
+    delete:
+      summary: Delete legacy product
+      operationId: deleteLegacyProduct
+      deprecated: true
+      x-migration-guide: "Use DELETE /v2/products/{productId} instead. New endpoint returns detailed deletion status."
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Product deleted
+          headers:
+            Sunset:
+              schema:
+                type: string
+                format: date-time
+            Deprecation:
+              schema:
+                type: string
+
+  # Valid: Deprecated PUT with all headers and Link header
+  /v1/legacy/settings:
+    put:
+      summary: Update legacy settings
+      operationId: updateLegacySettings
+      deprecated: true
+      description: Update settings using the legacy format. Migrate to /v2/settings for enhanced configuration options.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Settings'
+      responses:
+        '200':
+          description: Settings updated
+          headers:
+            Sunset:
+              schema:
+                type: string
+                format: date-time
+            Deprecation:
+              schema:
+                type: string
+            Link:
+              schema:
+                type: string
+              description: Link to migration documentation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+
+  # Valid: Deprecated PATCH with migration keywords in description
+  /v1/legacy/profile:
+    patch:
+      summary: Patch legacy profile
+      operationId: patchLegacyProfile
+      deprecated: true
+      description: "This endpoint is deprecated. Instead, use PATCH /v2/profile which supports additional fields and validation."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfilePatch'
+      responses:
+        '200':
+          description: Profile updated
+          headers:
+            Sunset:
+              schema:
+                type: string
+                format: date-time
+            Deprecation:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+
+  # Non-deprecated endpoint (should not trigger any rules)
+  /v2/users:
+    get:
+      summary: Get users (current version)
+      operationId: getUsers
+      responses:
+        '200':
+          description: Current user list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+
+components:
+  schemas:
+    User:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+
+    Order:
+      type: object
+      required:
+        - id
+        - userId
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        total:
+          type: number
+
+    OrderCreate:
+      type: object
+      required:
+        - userId
+      properties:
+        userId:
+          type: string
+        items:
+          type: array
+          items:
+            type: object
+
+    Settings:
+      type: object
+      properties:
+        theme:
+          type: string
+        language:
+          type: string
+
+    Profile:
+      type: object
+      properties:
+        displayName:
+          type: string
+        avatar:
+          type: string
+
+    ProfilePatch:
+      type: object
+      properties:
+        displayName:
+          type: string

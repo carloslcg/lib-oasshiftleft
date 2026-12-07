@@ -1,0 +1,170 @@
+openapi: 3.0.0
+info:
+  title: Valid User API
+  version: 1.0.0
+  description: A fully compliant user management API
+  contact:
+    name: API Support
+    email: support@example.com
+    url: https://example.com/support
+
+servers:
+  - url: https://api.example.com/v1
+    description: Production server
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    User:
+      type: object
+      required:
+        - id
+        - email
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique user identifier
+        email:
+          type: string
+          format: email
+          description: User email address
+        name:
+          type: string
+          description: User full name
+
+    SearchRequest:
+      type: object
+      properties:
+        query:
+          type: string
+          description: Search query
+
+    UserList:
+      type: array
+      items:
+        $ref: '#/components/schemas/User'
+
+paths:
+  /users/search:
+    post:
+      summary: Search users
+      description: Search users by criteria (non-creation POST)
+      operationId: searchUsers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequest'
+            examples:
+              search:
+                summary: Example search request
+                value:
+                  query: "john"
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserList'
+              examples:
+                results:
+                  summary: Example search results
+                  value:
+                    - id: "550e8400-e29b-41d4-a716-446655440000"
+                      email: "john@example.com"
+                      name: "John Doe"
+
+  /users:
+    get:
+      summary: List all users
+      description: Retrieve a paginated list of all users
+      operationId: listUsers
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserList'
+              examples:
+                users:
+                  summary: Example user list
+                  value:
+                    - id: "550e8400-e29b-41d4-a716-446655440000"
+                      email: "john@example.com"
+                      name: "John Doe"
+
+    post:
+      summary: Create user
+      description: Create a new user account
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+            examples:
+              newUser:
+                summary: Example create user request
+                value:
+                  email: "jane@example.com"
+                  name: "Jane Smith"
+      responses:
+        '201':
+          description: User created
+          headers:
+            Location:
+              description: URI of the created user resource
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              examples:
+                created:
+                  summary: Example created user
+                  value:
+                    id: "660e8400-e29b-41d4-a716-446655440000"
+                    email: "jane@example.com"
+                    name: "Jane Smith"
+
+  /users/{userId}:
+    get:
+      summary: Get user by ID
+      description: Retrieve a specific user by their ID
+      operationId: getUserById
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              examples:
+                user:
+                  summary: Example user
+                  value:
+                    id: "550e8400-e29b-41d4-a716-446655440000"
+                    email: "john@example.com"
+                    name: "John Doe"

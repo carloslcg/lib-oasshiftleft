@@ -1,0 +1,60 @@
+openapi: 3.0.0
+info:
+  title: Security Violations API
+  version: 1.0.0
+  description: Test fixture for security standard violations
+
+servers:
+  - url: http://api.example.com/v1  # HTTP server
+
+components:
+  securitySchemes:
+    basicAuth:  # Basic auth with HTTP server - violation
+      type: http
+      scheme: basic
+
+paths:
+  /v1/users:
+    get:
+      summary: Get users with API key in query param (violation)
+      parameters:
+        - name: apiKey  # Sensitive data in URL
+          in: query
+          required: true
+          schema:
+            type: string
+      # No security requirement - violation
+      responses:
+        '200':
+          description: Success
+
+  /v1/auth:
+    post:
+      summary: Authenticate with password in query (violation)
+      parameters:
+        - name: password  # Sensitive data in URL
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Authenticated
+
+  /v1/users/{userId}/ssn/{ssn}:  # SSN in path - violation
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: ssn
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Get user by SSN
+      responses:
+        '200':
+          description: Success

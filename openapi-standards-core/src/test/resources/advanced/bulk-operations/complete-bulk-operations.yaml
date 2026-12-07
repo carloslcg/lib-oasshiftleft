@@ -1,0 +1,131 @@
+openapi: 3.0.0
+info:
+  title: Complete Bulk Operations Implementation
+  version: 1.0.0
+paths:
+  /customers:
+    post:
+      operationId: bulkCreateCustomers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              maxItems: 100
+              items:
+                $ref: '#/components/schemas/CustomerRequest'
+      responses:
+        '200':
+          description: Bulk operation completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkCustomerResponse'
+        '207':
+          description: Multi-Status - Partial success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkCustomerResponse'
+        '413':
+          description: Payload Too Large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      operationId: bulkUpdateCustomers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              maxItems: 50
+              items:
+                $ref: '#/components/schemas/CustomerUpdate'
+      responses:
+        '200':
+          description: Bulk update completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkCustomerResponse'
+        '207':
+          description: Multi-Status - Partial success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkCustomerResponse'
+        '413':
+          description: Payload Too Large
+components:
+  schemas:
+    CustomerRequest:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+    CustomerUpdate:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+    BulkCustomerResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerResult'
+        summary:
+          type: object
+          properties:
+            total:
+              type: integer
+            successful:
+              type: integer
+            failed:
+              type: integer
+    CustomerResult:
+      type: object
+      properties:
+        index:
+          type: integer
+        status:
+          type: string
+          enum: [success, error]
+        statusCode:
+          type: integer
+        customer:
+          $ref: '#/components/schemas/Customer'
+        error:
+          $ref: '#/components/schemas/Error'
+    Customer:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string

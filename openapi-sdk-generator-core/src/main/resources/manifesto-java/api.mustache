@@ -1,0 +1,265 @@
+{{>licenseInfo}}
+package {{package}};
+
+import com.fasterxml.jackson.core.type.TypeReference;
+
+import {{invokerPackage}}.ApiClient;
+import {{invokerPackage}}.Configuration;
+import {{modelPackage}}.*;
+import {{invokerPackage}}.Pair;
+{{#hasRateLimiting}}
+import org.acme.openapi.runtime.RateLimitInfo;
+{{/hasRateLimiting}}
+{{#hasETagSupport}}
+import org.acme.openapi.runtime.ETagResponse;
+{{/hasETagSupport}}
+import org.acme.openapi.runtime.result.*;
+import org.acme.openapi.runtime.parser.ResultParser;
+import org.acme.openapi.runtime.http.HttpResponse;
+
+{{#imports}}import {{import}};
+{{/imports}}
+
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+{{>generatedAnnotation}}
+{{#operations}}
+/**
+ * {{classname}}
+ * {{description}}
+ *
+ {{#hasRateLimiting}}
+ * <p>This API supports rate limiting (Manifesto Section 10.1).
+ * Rate limit information is available through {@link #getLastRateLimitInfo()}.
+ {{/hasRateLimiting}}
+ {{#hasETagSupport}}
+ * <p>This API supports ETags for optimistic locking (Manifesto Section 8.1).
+ * ETag values are returned in response wrappers for conditional requests.
+ {{/hasETagSupport}}
+ */
+public class {{classname}} {
+  private ApiClient apiClient;
+  {{#hasRateLimiting}}
+  private RateLimitInfo lastRateLimitInfo;
+  {{/hasRateLimiting}}
+
+  public {{classname}}() {
+    this(Configuration.getDefaultApiClient());
+  }
+
+  public {{classname}}(ApiClient apiClient) {
+    this.apiClient = apiClient;
+    {{#hasRateLimiting}}
+    // Ensure rate limit interceptor is active (Manifesto 10.1)
+    Object interceptor = apiClient.getRateLimitInterceptor();
+    {{/hasRateLimiting}}
+  }
+
+  public ApiClient getApiClient() {
+    return apiClient;
+  }
+
+  public void setApiClient(ApiClient apiClient) {
+    this.apiClient = apiClient;
+  }
+
+  {{#hasRateLimiting}}
+  /**
+   * Gets rate limit information from the last API call.
+   *
+   * @return rate limit information, or null if no calls have been made
+   */
+  public RateLimitInfo getLastRateLimitInfo() {
+    return lastRateLimitInfo;
+  }
+  {{/hasRateLimiting}}
+
+  {{#operation}}
+  /**
+   * {{summary}}
+   * {{notes}}
+   {{#allParams}}
+   * @param {{paramName}} {{description}}{{#required}} (required){{/required}}{{^required}} (optional{{^isContainer}}{{#defaultValue}}, default to {{.}}{{/defaultValue}}{{/isContainer}}){{/required}}
+   {{/allParams}}
+   {{#hasETagSupport}}{{#isListContainer}}
+   * @param ifNoneMatch ETag value for conditional request (optional)
+   {{/isListContainer}}{{/hasETagSupport}}
+   {{#returnType}}
+   * @return Result containing {{.}} on success, or error details on failure
+   {{/returnType}}{{^returnType}}
+   * @return Result containing Void on success, or error details on failure
+   {{/returnType}}
+   {{#isDeprecated}}
+   * @deprecated
+   {{/isDeprecated}}
+   {{#externalDocs}}
+   * {{description}}
+   * @see <a href="{{url}}">{{summary}} Documentation</a>
+   {{/externalDocs}}
+   */
+  {{#isDeprecated}}
+  @Deprecated
+  {{/isDeprecated}}
+  public {{#returnType}}Result<{{{.}}}> {{/returnType}}{{^returnType}}Result<Void> {{/returnType}}{{operationId}}({{#allParams}}{{{dataType}}} {{paramName}}{{^-last}}, {{/-last}}{{/allParams}}{{#hasETagSupport}}{{#isListContainer}}{{#allParams}}, {{/allParams}}String ifNoneMatch{{/isListContainer}}{{/hasETagSupport}}) {
+    {{#hasETagSupport}}{{#isListContainer}}
+    return {{operationId}}WithETag({{#allParams}}{{paramName}}, {{/allParams}}ifNoneMatch).getData();
+    {{/isListContainer}}{{^isListContainer}}
+    return {{operationId}}Internal({{#allParams}}{{paramName}}{{^-last}}, {{/-last}}{{/allParams}});
+    {{/isListContainer}}{{/hasETagSupport}}{{^hasETagSupport}}
+    return {{operationId}}Internal({{#allParams}}{{paramName}}{{^-last}}, {{/-last}}{{/allParams}});
+    {{/hasETagSupport}}
+  }
+
+  {{#hasETagSupport}}{{#isListContainer}}
+  /**
+   * {{summary}} with ETag support
+   * {{notes}}
+   {{#allParams}}
+   * @param {{paramName}} {{description}}{{#required}} (required){{/required}}{{^required}} (optional{{^isContainer}}{{#defaultValue}}, default to {{.}}{{/defaultValue}}{{/isContainer}}){{/required}}
+   {{/allParams}}
+   * @param ifNoneMatch ETag value for conditional request (optional)
+   * @return Result containing ETagResponse with data and ETag on success, or error details on failure
+   */
+  public Result<ETagResponse<{{{returnType}}}>> {{operationId}}WithETag({{#allParams}}{{{dataType}}} {{paramName}}, {{/allParams}}String ifNoneMatch) {
+    return {{operationId}}Internal({{#allParams}}{{paramName}}{{^-last}}, {{/-last}}{{/allParams}}, ifNoneMatch)
+      .map(data -> {
+        String etag = apiClient.getLastResponseHeaders().get("ETag");
+        return new ETagResponse<>(data, Optional.ofNullable(etag));
+      });
+  }
+  {{/isListContainer}}{{/hasETagSupport}}
+
+  private {{#returnType}}Result<{{{.}}}> {{/returnType}}{{^returnType}}Result<Void> {{/returnType}}{{operationId}}Internal({{#allParams}}{{{dataType}}} {{paramName}}{{^-last}}, {{/-last}}{{/allParams}}{{#hasETagSupport}}{{#isListContainer}}{{#allParams}}, {{/allParams}}String ifNoneMatch{{/isListContainer}}{{/hasETagSupport}}) {
+    {{#allParams}}{{#required}}
+    // verify the required parameter '{{paramName}}' is set
+    if ({{paramName}} == null) {
+      @SuppressWarnings("unchecked")
+      Result<{{{returnType}}}> error = (Result<{{{returnType}}}>) (Object) ValidationError.of(
+        400,
+        "Bad Request",
+        "Missing the required parameter '{{paramName}}' when calling {{operationId}}",
+        null,
+        List.of(ValidationError.FieldError.of("{{paramName}}", "Parameter is required", "REQUIRED"))
+      );
+      return error;
+    }
+    {{/required}}{{/allParams}}
+
+    Object localVarPostBody = {{#bodyParam}}{{paramName}}{{/bodyParam}}{{^bodyParam}}null{{/bodyParam}};
+
+    // create path and map variables
+    String localVarPath = "{{{path}}}"{{#pathParams}}
+      .replaceAll("\\{" + "{{baseName}}" + "\\}", apiClient.escapeString({{{paramName}}}.toString())){{/pathParams}};
+
+    // query params
+    List<Pair> localVarQueryParams = new ArrayList<Pair>();
+    List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+    Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+    Map<String, String> localVarCookieParams = new HashMap<String, String>();
+    Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+    {{#queryParams}}
+    {{#collectionFormat}}localVarCollectionQueryParams.addAll(apiClient.parameterToPairs("{{{.}}}", {{/collectionFormat}}{{^collectionFormat}}localVarQueryParams.addAll(apiClient.parameterToPair({{/collectionFormat}}"{{baseName}}", {{paramName}}));
+    {{/queryParams}}
+
+    {{#headerParams}}if ({{paramName}} != null)
+      localVarHeaderParams.put("{{baseName}}", apiClient.parameterToString({{paramName}}));
+    {{/headerParams}}
+
+    {{#hasETagSupport}}{{#isListContainer}}
+    if (ifNoneMatch != null) {
+      localVarHeaderParams.put("If-None-Match", ifNoneMatch);
+    }
+    {{/isListContainer}}{{/hasETagSupport}}
+
+    {{#cookieParams}}if ({{paramName}} != null)
+      localVarCookieParams.put("{{baseName}}", apiClient.parameterToString({{paramName}}));
+    {{/cookieParams}}
+
+    {{#formParams}}if ({{paramName}} != null)
+      localVarFormParams.put("{{baseName}}", {{paramName}});
+    {{/formParams}}
+
+    final String[] localVarAccepts = {
+      {{#produces}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/produces}}
+    };
+    final String localVarAccept = apiClient.selectHeaderAccept(localVarAccepts);
+
+    final String[] localVarContentTypes = {
+      {{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}}
+    };
+    final String localVarContentType = apiClient.selectHeaderContentType(localVarContentTypes);
+
+    String[] localVarAuthNames = new String[] { {{#authMethods}}"{{name}}"{{^-last}}, {{/-last}}{{/authMethods}} };
+
+    try {
+      {{#returnType}}
+      HttpResponse httpResponse = apiClient.invokeAPIForResult(
+        localVarPath,
+        "{{httpMethod}}",
+        localVarQueryParams,
+        localVarCollectionQueryParams,
+        localVarPostBody,
+        localVarHeaderParams,
+        localVarCookieParams,
+        localVarFormParams,
+        localVarAccept,
+        localVarContentType,
+        localVarAuthNames,
+        null
+      );
+
+      {{#hasRateLimiting}}
+      // Extract rate limit information from response headers
+      if (httpResponse.getHeaders() != null) {
+        lastRateLimitInfo = RateLimitInfo.fromHeaders(httpResponse.getHeaders());
+      }
+      {{/hasRateLimiting}}
+
+      ResultParser parser = new ResultParser(apiClient.getObjectMapper());
+      {{#returnContainer}}
+      return parser.parse(httpResponse, new TypeReference<{{{returnType}}}>() {});
+      {{/returnContainer}}{{^returnContainer}}
+      return parser.parse(httpResponse, {{{returnType}}}.class);
+      {{/returnContainer}}
+      {{/returnType}}{{^returnType}}
+      HttpResponse httpResponse = apiClient.invokeAPIForResult(
+        localVarPath,
+        "{{httpMethod}}",
+        localVarQueryParams,
+        localVarCollectionQueryParams,
+        localVarPostBody,
+        localVarHeaderParams,
+        localVarCookieParams,
+        localVarFormParams,
+        localVarAccept,
+        localVarContentType,
+        localVarAuthNames,
+        null
+      );
+
+      {{#hasRateLimiting}}
+      // Extract rate limit information from response headers
+      if (httpResponse.getHeaders() != null) {
+        lastRateLimitInfo = RateLimitInfo.fromHeaders(httpResponse.getHeaders());
+      }
+      {{/hasRateLimiting}}
+
+      ResultParser parser = new ResultParser(apiClient.getObjectMapper());
+      return parser.parseVoid(httpResponse);
+      {{/returnType}}
+    } catch (Exception e) {
+      @SuppressWarnings("unchecked")
+      {{#returnType}}Result<{{{.}}}> error = (Result<{{{.}}}>) (Object) ServerError.of(500, "Internal Server Error", "API invocation failed: " + e.getMessage());{{/returnType}}
+      {{^returnType}}Result<Void> error = (Result<Void>) (Object) ServerError.of(500, "Internal Server Error", "API invocation failed: " + e.getMessage());{{/returnType}}
+      return error;
+    }
+  }
+  {{/operation}}
+}
+{{/operations}}

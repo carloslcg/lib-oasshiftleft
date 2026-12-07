@@ -1,0 +1,221 @@
+openapi: 3.0.3
+info:
+  title: Callback Valid Test API
+  version: 1.0.0
+  description: API demonstrating proper callback schema standards
+
+paths:
+  /subscribe:
+    post:
+      summary: Subscribe to notifications
+      operationId: subscribe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - callbackUrl
+              properties:
+                callbackUrl:
+                  type: string
+                  format: uri
+      responses:
+        '201':
+          description: Subscription created
+      callbacks:
+        # Valid: Request and response have schemas
+        onData:
+          '{$request.body#/callbackUrl}':
+            post:
+              summary: Callback with data notification
+              operationId: onDataCallback
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/DataNotification'
+              responses:
+                '200':
+                  description: Callback acknowledged
+                  content:
+                    application/json:
+                      schema:
+                        $ref: '#/components/schemas/AcknowledgmentResponse'
+
+  /register-webhook:
+    post:
+      summary: Register webhook endpoint
+      operationId: registerWebhook
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url:
+                  type: string
+                  format: uri
+      responses:
+        '200':
+          description: Registered
+      callbacks:
+        # Valid: Complete schema definitions
+        onEvent:
+          '{$request.body#/url}':
+            post:
+              summary: Event notification callback
+              operationId: onEventCallback
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/EventNotification'
+              responses:
+                '200':
+                  description: Event acknowledged
+                  content:
+                    application/json:
+                      schema:
+                        type: object
+                        properties:
+                          received:
+                            type: boolean
+                '400':
+                  description: Invalid event
+                  content:
+                    application/json:
+                      schema:
+                        $ref: '#/components/schemas/ErrorResponse'
+
+  /async-operation:
+    post:
+      summary: Start async operation
+      operationId: startAsyncOperation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                notifyUrl:
+                  type: string
+                  format: uri
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  operationId:
+                    type: string
+      callbacks:
+        # Valid: All schemas properly defined
+        onComplete:
+          '{$request.body#/notifyUrl}':
+            post:
+              summary: Operation completion callback
+              operationId: onCompleteCallback
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      $ref: '#/components/schemas/CompletionNotification'
+              responses:
+                '200':
+                  description: Completion acknowledged
+                  content:
+                    application/json:
+                      schema:
+                        $ref: '#/components/schemas/AcknowledgmentResponse'
+
+  # Valid: No callbacks defined (rule doesn't apply)
+  /simple-endpoint:
+    get:
+      summary: Simple endpoint without callbacks
+      operationId: getSimple
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+
+components:
+  schemas:
+    DataNotification:
+      type: object
+      required:
+        - id
+        - timestamp
+        - data
+      properties:
+        id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        data:
+          type: object
+          properties:
+            key:
+              type: string
+            value:
+              type: string
+
+    EventNotification:
+      type: object
+      required:
+        - eventType
+        - eventId
+      properties:
+        eventType:
+          type: string
+          enum: [created, updated, deleted]
+        eventId:
+          type: string
+        payload:
+          type: object
+
+    CompletionNotification:
+      type: object
+      required:
+        - operationId
+        - status
+      properties:
+        operationId:
+          type: string
+        status:
+          type: string
+          enum: [success, failure]
+        result:
+          type: object
+        error:
+          type: string
+
+    AcknowledgmentResponse:
+      type: object
+      required:
+        - received
+      properties:
+        received:
+          type: boolean
+        message:
+          type: string
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+        details:
+          type: string

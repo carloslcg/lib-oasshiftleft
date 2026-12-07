@@ -1,0 +1,68 @@
+openapi: 3.0.0
+info:
+  title: Schema Violations API
+  version: 1.0.0
+  description: Test fixture for schema modeling violations
+
+components:
+  schemas:
+    Schema:  # Generic name violation
+      type: object
+      properties:
+        id:
+          type: string
+    Object1:  # Generic name with number violation
+      type: object
+      properties:
+        name:
+          type: string
+    Data:  # Generic name violation
+      type: object
+      properties:
+        value:
+          type: string
+
+paths:
+  /v1/users:
+    post:
+      summary: Create user with inline schema
+      requestBody:
+        content:
+          application/json:
+            schema:  # Inline schema violation
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:  # Inline schema violation
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+
+  /v1/products:
+    get:
+      summary: Get products with inline array schema
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:  # Inline array schema violation
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string

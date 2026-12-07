@@ -1,0 +1,47 @@
+openapi: 3.0.0
+info:
+  title: Single Resource API (No Pagination Required)
+  version: 1.0.0
+paths:
+  /profile:
+    get:
+      operationId: getProfile
+      responses:
+        '200':
+          description: User profile (single resource)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+  /config:
+    get:
+      operationId: getConfig
+      responses:
+        '200':
+          description: Application configuration (single resource)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Config'
+components:
+  schemas:
+    Profile:
+      type: object
+      properties:
+        userId:
+          type: string
+        username:
+          type: string
+        bio:
+          type: string
+        avatar:
+          type: string
+    Config:
+      type: object
+      properties:
+        theme:
+          type: string
+        notifications:
+          type: boolean
+        language:
+          type: string

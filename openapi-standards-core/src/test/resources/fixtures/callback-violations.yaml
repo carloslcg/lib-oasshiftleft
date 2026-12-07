@@ -1,0 +1,109 @@
+openapi: 3.0.3
+info:
+  title: Callback Violations Test API
+  version: 1.0.0
+  description: API demonstrating callback schema standard violations
+
+paths:
+  /subscribe:
+    post:
+      summary: Subscribe to notifications
+      operationId: subscribe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                callbackUrl:
+                  type: string
+                  format: uri
+      responses:
+        '201':
+          description: Subscription created
+      callbacks:
+        # Violation: Request body without schema
+        onData:
+          '{$request.body#/callbackUrl}':
+            post:
+              summary: Callback with data
+              operationId: onDataCallback
+              requestBody:
+                required: true
+                content:
+                  application/json: {}  # Missing schema
+              responses:
+                '200':
+                  description: Success
+
+  /register-webhook:
+    post:
+      summary: Register webhook endpoint
+      operationId: registerWebhook
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url:
+                  type: string
+      responses:
+        '200':
+          description: Registered
+      callbacks:
+        # Violation: Response without schema
+        onEvent:
+          '{$request.body#/url}':
+            post:
+              summary: Event notification callback
+              operationId: onEventCallback
+              requestBody:
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      properties:
+                        eventType:
+                          type: string
+              responses:
+                '200':
+                  description: Acknowledged
+                  content:
+                    application/json: {}  # Missing schema
+
+  /async-operation:
+    post:
+      summary: Start async operation
+      operationId: startAsyncOperation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                notifyUrl:
+                  type: string
+      responses:
+        '202':
+          description: Accepted
+      callbacks:
+        # Violation: Both request and response missing schemas
+        onComplete:
+          '{$request.body#/notifyUrl}':
+            post:
+              summary: Operation complete callback
+              operationId: onCompleteCallback
+              requestBody:
+                content:
+                  application/json: {}  # Missing schema
+              responses:
+                '200':
+                  description: Acknowledged
+                  content:
+                    application/json: {}  # Missing schema
+                '500':
+                  description: Error
+                  content:
+                    application/json: {}  # Missing schema

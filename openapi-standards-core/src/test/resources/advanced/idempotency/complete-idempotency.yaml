@@ -1,0 +1,169 @@
+openapi: 3.0.0
+info:
+  title: Complete Idempotency Implementation
+  version: 1.0.0
+paths:
+  /subscriptions:
+    post:
+      operationId: createSubscription
+      description: |
+        Creates a new subscription. This operation supports idempotency through the
+        Idempotency-Key header. Multiple requests with the same key will return the
+        same subscription without creating duplicates. Safe to retry in case of network failures.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionRequest'
+      responses:
+        '201':
+          description: Subscription created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+        '409':
+          description: Subscription with this Idempotency-Key already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /subscriptions/{subscriptionId}:
+    get:
+      operationId: getSubscription
+      description: |
+        Retrieves subscription details. This operation is idempotent and safe to retry.
+        Multiple identical requests will return the same result without side effects.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Subscription retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+    put:
+      operationId: updateSubscription
+      description: |
+        Updates a subscription. This operation is idempotent - making the same update
+        request multiple times will have the same effect as making it once. Includes
+        Idempotency-Key for additional safety during retries.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionUpdate'
+      responses:
+        '200':
+          description: Subscription updated successfully
+    delete:
+      operationId: cancelSubscription
+      description: |
+        Cancels a subscription. This operation is idempotent - canceling the same
+        subscription multiple times will result in 404 for subsequent requests.
+        Safe to retry without risk of duplicate cancellations.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Subscription cancelled successfully
+        '404':
+          description: Subscription not found
+    patch:
+      operationId: partialUpdateSubscription
+      description: |
+        Partially updates subscription fields. Supports idempotency through the
+        Idempotency-Key header to prevent duplicate partial updates.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionPatch'
+      responses:
+        '200':
+          description: Subscription partially updated
+components:
+  schemas:
+    SubscriptionRequest:
+      type: object
+      required:
+        - plan
+        - userId
+      properties:
+        plan:
+          type: string
+        userId:
+          type: string
+    SubscriptionUpdate:
+      type: object
+      properties:
+        plan:
+          type: string
+    SubscriptionPatch:
+      type: object
+      properties:
+        plan:
+          type: string
+        status:
+          type: string
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: string
+        plan:
+          type: string
+        userId:
+          type: string
+        status:
+          type: string
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string

@@ -1,0 +1,95 @@
+openapi: 3.0.0
+info:
+  title: Nesting Violations API
+  version: 1.0.0
+  description: Test fixture for resource nesting depth violations
+
+paths:
+  /v1/organizations/{orgId}/teams/{teamId}/projects/{projectId}:
+    parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: teamId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: projectId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Get project (3 levels - acceptable)
+      responses:
+        '200':
+          description: Success
+
+  /v1/organizations/{orgId}/teams/{teamId}/projects/{projectId}/tasks/{taskId}:
+    parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: teamId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: projectId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Get task (4 levels - violation if max is 3)
+      responses:
+        '200':
+          description: Success
+
+  /v1/orgs/{orgId}/depts/{deptId}/teams/{teamId}/projects/{projId}/tasks/{taskId}/comments/{commentId}:
+    parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: deptId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: teamId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: projId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: commentId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Get comment (6 levels - severe violation)
+      responses:
+        '200':
+          description: Success

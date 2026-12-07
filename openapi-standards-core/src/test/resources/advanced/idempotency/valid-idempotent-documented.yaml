@@ -1,0 +1,73 @@
+openapi: 3.0.0
+info:
+  title: API with Documented Idempotent Operations
+  version: 1.0.0
+paths:
+  /resources/{resourceId}:
+    get:
+      operationId: getResource
+      description: |
+        Retrieves a resource by ID. This operation is idempotent and safe to retry.
+        Multiple identical requests will return the same result.
+      parameters:
+        - name: resourceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Resource retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+    put:
+      operationId: updateResource
+      description: |
+        Updates a resource. This operation is idempotent - making the same request
+        multiple times will have the same effect as making it once. Safe to retry.
+      parameters:
+        - name: resourceId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResourceUpdate'
+      responses:
+        '200':
+          description: Resource updated successfully
+    delete:
+      operationId: deleteResource
+      description: |
+        Deletes a resource. This operation is idempotent - deleting the same resource
+        multiple times will result in 404 for subsequent requests, preventing duplicate deletions.
+      parameters:
+        - name: resourceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Resource deleted successfully
+        '404':
+          description: Resource not found
+components:
+  schemas:
+    Resource:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+    ResourceUpdate:
+      type: object
+      properties:
+        name:
+          type: string

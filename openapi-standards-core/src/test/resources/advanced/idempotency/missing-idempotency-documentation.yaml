@@ -1,0 +1,65 @@
+openapi: 3.0.0
+info:
+  title: API Missing Idempotency Documentation
+  version: 1.0.0
+paths:
+  /items/{itemId}:
+    get:
+      operationId: getItem
+      description: Retrieves an item by ID.
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Item retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+    put:
+      operationId: updateItem
+      description: Updates an item.
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemUpdate'
+      responses:
+        '200':
+          description: Item updated
+    delete:
+      operationId: deleteItem
+      description: Deletes an item.
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Item deleted
+components:
+  schemas:
+    Item:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+    ItemUpdate:
+      type: object
+      properties:
+        name:
+          type: string

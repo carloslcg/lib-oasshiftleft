@@ -1,0 +1,20 @@
+openapi: 3.0.0
+info:
+  title: Versioning Violations API
+  version: 1.0.0
+  description: Test fixture for versioning rule violations
+
+paths:
+  /users:  # Missing version in path
+    get:
+      summary: Get users
+      responses:
+        '200':
+          description: Success
+
+  /products:  # Missing version in path
+    get:
+      summary: Get products
+      responses:
+        '200':
+          description: Success

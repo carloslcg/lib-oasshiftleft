@@ -1,0 +1,56 @@
+openapi: 3.0.0
+info:
+  title: Partial Advanced Features API
+  version: 1.0.0
+paths:
+  /products:
+    post:
+      operationId: createProduct
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+      responses:
+        '201':
+          description: Product created
+  /products/{productId}:
+    get:
+      operationId: getProduct
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Product with HATEOAS links
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+                  links:
+                    type: object
+                    properties:
+                      self:
+                        type: object
+                        properties:
+                          rel:
+                            type: string
+                          href:
+                            type: string

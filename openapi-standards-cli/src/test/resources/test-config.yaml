@@ -1,0 +1,6 @@
+disabledRules:
+  - pathSegmentsMustUseKebabCase
+  - pathsMustIncludeVersion
+
+failOnWarnings: true
+defaultFormat: json

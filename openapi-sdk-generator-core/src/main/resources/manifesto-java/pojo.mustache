@@ -1,0 +1,14 @@
+/**
+ * {{description}}{{^description}}{{classname}}{{/description}}
+ */
+{{>generatedAnnotation}}
+public record {{classname}}(
+{{#vars}}
+    {{#description}}
+    /**
+     * {{.}}
+     */
+    {{/description}}
+    {{{datatypeWithEnum}}} {{name}}{{^-last}},{{/-last}}
+{{/vars}}
+) {}

@@ -1,0 +1,439 @@
+package org.acme.openapi.rules;
+
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.parameters.Parameter;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Pattern;
+import org.acme.openapi.violations.Violation;
+
+/** Query parameter naming, typing, and convention validation rules. */
+public final class QueryParameterRules {
+
+    private QueryParameterRules() {}
+
+    private static final Pattern CAMEL_CASE = Pattern.compile("^[a-z][a-zA-Z0-9]*$");
+    private static final Pattern SNAKE_CASE = Pattern.compile("^[a-z][a-z0-9_]*$");
+
+    /**
+     * Rule: Query parameters SHOULD follow consistent naming convention.
+     *
+     * <p>APIs should use consistent naming convention (camelCase or snake_case) for query
+     * parameters throughout the specification.
+     */
+    public static final class QueryParametersFollowNamingConventionRule implements ValidationRule {
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+
+            if (spec.getPaths() == null) {
+                return violations;
+            }
+
+            // Collect all query parameter names
+            var camelCaseParams = new HashSet<String>();
+            var snakeCaseParams = new HashSet<String>();
+            var otherParams = new HashSet<String>();
+
+            spec.getPaths()
+                    .forEach(
+                            (path, pathItem) -> {
+                                categorizeParameters(
+                                        pathItem.getGet(),
+                                        camelCaseParams,
+                                        snakeCaseParams,
+                                        otherParams);
+                                categorizeParameters(
+                                        pathItem.getPost(),
+                                        camelCaseParams,
+                                        snakeCaseParams,
+                                        otherParams);
+                                categorizeParameters(
+                                        pathItem.getPut(),
+                                        camelCaseParams,
+                                        snakeCaseParams,
+                                        otherParams);
+                                categorizeParameters(
+                                        pathItem.getPatch(),
+                                        camelCaseParams,
+                                        snakeCaseParams,
+                                        otherParams);
+                                categorizeParameters(
+                                        pathItem.getDelete(),
+                                        camelCaseParams,
+                                        snakeCaseParams,
+                                        otherParams);
+                            });
+
+            // Check for mixed conventions
+            var hasCamelCase = !camelCaseParams.isEmpty();
+            var hasSnakeCase = !snakeCaseParams.isEmpty();
+
+            if (hasCamelCase && hasSnakeCase) {
+                violations.add(
+                        new Violation(
+                                "queryParametersFollowNamingConvention",
+                                "Query parameters SHOULD follow consistent naming convention",
+                                "paths",
+                                null,
+                                "Mixed camelCase and snake_case: "
+                                        + camelCaseParams
+                                        + " and "
+                                        + snakeCaseParams,
+                                "Use consistent convention throughout API",
+                                "Choose either camelCase or snake_case and use it consistently for"
+                                        + " all query parameters"));
+            }
+
+            // Report parameters that don't follow either convention
+            if (!otherParams.isEmpty()) {
+                violations.add(
+                        new Violation(
+                                "queryParametersFollowNamingConvention",
+                                "Query parameters SHOULD use camelCase or snake_case",
+                                "paths",
+                                null,
+                                "Non-standard naming: " + otherParams,
+                                "Use camelCase or snake_case",
+                                "Rename parameters to follow camelCase or snake_case convention"));
+            }
+
+            return violations;
+        }
+
+        private void categorizeParameters(
+                Operation operation,
+                Set<String> camelCase,
+                Set<String> snakeCase,
+                Set<String> other) {
+            if (operation == null || operation.getParameters() == null) {
+                return;
+            }
+
+            operation.getParameters().stream()
+                    .filter(p -> "query".equals(p.getIn()) && p.getName() != null)
+                    .forEach(
+                            p -> {
+                                var name = p.getName();
+                                if (CAMEL_CASE.matcher(name).matches()) {
+                                    camelCase.add(name);
+                                } else if (SNAKE_CASE.matcher(name).matches()) {
+                                    snakeCase.add(name);
+                                } else {
+                                    other.add(name);
+                                }
+                            });
+        }
+
+        @Override
+        public String name() {
+            return "queryParametersFollowNamingConvention";
+        }
+    }
+
+    /**
+     * Rule: Query parameters MUST have schema with type definition.
+     *
+     * <p>All query parameters must include a schema that defines the parameter type for proper
+     * client code generation and validation.
+     */
+    public static final class QueryParametersHaveSchemaRule implements ValidationRule {
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+
+            if (spec.getPaths() == null) {
+                return violations;
+            }
+
+            spec.getPaths()
+                    .forEach(
+                            (path, pathItem) -> {
+                                checkOperation(path, "get", pathItem.getGet(), violations);
+                                checkOperation(path, "post", pathItem.getPost(), violations);
+                                checkOperation(path, "put", pathItem.getPut(), violations);
+                                checkOperation(path, "patch", pathItem.getPatch(), violations);
+                                checkOperation(path, "delete", pathItem.getDelete(), violations);
+                            });
+
+            return violations;
+        }
+
+        private void checkOperation(
+                String path, String method, Operation operation, List<Violation> violations) {
+            if (operation == null || operation.getParameters() == null) {
+                return;
+            }
+
+            operation.getParameters().stream()
+                    .filter(p -> "query".equals(p.getIn()))
+                    .forEach(
+                            p -> {
+                                if (p.getSchema() == null) {
+                                    violations.add(
+                                            new Violation(
+                                                    "queryParametersHaveSchema",
+                                                    "Query parameters MUST have schema with type",
+                                                    "paths."
+                                                            + path
+                                                            + "."
+                                                            + method
+                                                            + ".parameters."
+                                                            + p.getName(),
+                                                    null,
+                                                    "No schema defined",
+                                                    "Add schema with type",
+                                                    "Define schema with type (string, integer,"
+                                                            + " boolean, array)"));
+                                } else if (p.getSchema().getType() == null) {
+                                    violations.add(
+                                            new Violation(
+                                                    "queryParametersHaveSchema",
+                                                    "Query parameter schema MUST define type",
+                                                    "paths."
+                                                            + path
+                                                            + "."
+                                                            + method
+                                                            + ".parameters."
+                                                            + p.getName(),
+                                                    null,
+                                                    "Schema without type",
+                                                    "Add type to schema",
+                                                    "Specify type in schema (string, integer,"
+                                                            + " boolean, array)"));
+                                }
+                            });
+        }
+
+        @Override
+        public String name() {
+            return "queryParametersHaveSchema";
+        }
+    }
+
+    /**
+     * Rule: Common filtering parameters SHOULD use appropriate types.
+     *
+     * <p>Common filtering patterns should use appropriate schema types for better validation and
+     * client generation.
+     */
+    public static final class FilteringParametersAreTypedRule implements ValidationRule {
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+
+            if (spec.getPaths() == null) {
+                return violations;
+            }
+
+            spec.getPaths()
+                    .forEach(
+                            (path, pathItem) -> {
+                                checkOperation(path, "get", pathItem.getGet(), violations);
+                                checkOperation(path, "post", pathItem.getPost(), violations);
+                                checkOperation(path, "put", pathItem.getPut(), violations);
+                                checkOperation(path, "patch", pathItem.getPatch(), violations);
+                                checkOperation(path, "delete", pathItem.getDelete(), violations);
+                            });
+
+            return violations;
+        }
+
+        private void checkOperation(
+                String path, String method, Operation operation, List<Violation> violations) {
+            if (operation == null || operation.getParameters() == null) {
+                return;
+            }
+
+            operation.getParameters().stream()
+                    .filter(p -> "query".equals(p.getIn()) && p.getSchema() != null)
+                    .forEach(p -> checkFilterParameter(path, method, p, violations));
+        }
+
+        private void checkFilterParameter(
+                String path, String method, Parameter param, List<Violation> violations) {
+            var name = param.getName();
+            if (name == null) {
+                return;
+            }
+
+            var nameLower = name.toLowerCase();
+
+            // Check date/time parameters
+            if (nameLower.contains("date")
+                    || nameLower.contains("time")
+                    || nameLower.endsWith("at")
+                    || nameLower.endsWith("before")
+                    || nameLower.endsWith("after")) {
+                if (!"string".equals(param.getSchema().getType())
+                        || !"date-time".equals(param.getSchema().getFormat())) {
+                    violations.add(
+                            new Violation(
+                                    "filteringParametersAreTyped",
+                                    "Date/time filter parameters SHOULD use string with date-time"
+                                            + " format",
+                                    "paths."
+                                            + path
+                                            + "."
+                                            + method
+                                            + ".parameters."
+                                            + param.getName(),
+                                    null,
+                                    "Type: " + param.getSchema().getType(),
+                                    "Type: string, format: date-time",
+                                    "Use type: string with format: date-time for date/time"
+                                            + " parameters"));
+                }
+            }
+
+            // Check boolean parameters
+            if (nameLower.startsWith("is")
+                    || nameLower.startsWith("has")
+                    || nameLower.startsWith("enable")) {
+                if (!"boolean".equals(param.getSchema().getType())) {
+                    violations.add(
+                            new Violation(
+                                    "filteringParametersAreTyped",
+                                    "Boolean filter parameters SHOULD use boolean type",
+                                    "paths."
+                                            + path
+                                            + "."
+                                            + method
+                                            + ".parameters."
+                                            + param.getName(),
+                                    null,
+                                    "Type: " + param.getSchema().getType(),
+                                    "Type: boolean",
+                                    "Use type: boolean for is*/has*/enable* parameters"));
+                }
+            }
+        }
+
+        @Override
+        public String name() {
+            return "filteringParametersAreTyped";
+        }
+    }
+
+    /**
+     * Rule: Reserved parameter names SHOULD follow standard conventions.
+     *
+     * <p>Common reserved parameter names (limit, offset, sort, etc.) should follow industry
+     * standard patterns for consistency.
+     */
+    public static final class ReservedParameterNamesFollowConventionRule implements ValidationRule {
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+
+            if (spec.getPaths() == null) {
+                return violations;
+            }
+
+            spec.getPaths()
+                    .forEach(
+                            (path, pathItem) -> {
+                                checkOperation(path, "get", pathItem.getGet(), violations);
+                                checkOperation(path, "post", pathItem.getPost(), violations);
+                                checkOperation(path, "put", pathItem.getPut(), violations);
+                                checkOperation(path, "patch", pathItem.getPatch(), violations);
+                                checkOperation(path, "delete", pathItem.getDelete(), violations);
+                            });
+
+            return violations;
+        }
+
+        private void checkOperation(
+                String path, String method, Operation operation, List<Violation> violations) {
+            if (operation == null || operation.getParameters() == null) {
+                return;
+            }
+
+            operation.getParameters().stream()
+                    .filter(p -> "query".equals(p.getIn()) && p.getSchema() != null)
+                    .forEach(p -> checkReservedParameter(path, method, p, violations));
+        }
+
+        private void checkReservedParameter(
+                String path, String method, Parameter param, List<Violation> violations) {
+            var name = param.getName();
+            if (name == null) {
+                return;
+            }
+
+            var nameLower = name.toLowerCase();
+
+            // Check limit/pageSize parameters
+            if (nameLower.equals("limit") || nameLower.equals("pagesize")) {
+                if (!"integer".equals(param.getSchema().getType())) {
+                    violations.add(
+                            new Violation(
+                                    "reservedParameterNamesFollowConvention",
+                                    "Pagination 'limit' parameter SHOULD be integer type",
+                                    "paths."
+                                            + path
+                                            + "."
+                                            + method
+                                            + ".parameters."
+                                            + param.getName(),
+                                    null,
+                                    "Type: " + param.getSchema().getType(),
+                                    "Type: integer",
+                                    "Use type: integer for limit/pageSize parameters"));
+                }
+            }
+
+            // Check offset/page parameters
+            if (nameLower.equals("offset") || nameLower.equals("page")) {
+                if (!"integer".equals(param.getSchema().getType())) {
+                    violations.add(
+                            new Violation(
+                                    "reservedParameterNamesFollowConvention",
+                                    "Pagination 'offset'/'page' parameter SHOULD be integer type",
+                                    "paths."
+                                            + path
+                                            + "."
+                                            + method
+                                            + ".parameters."
+                                            + param.getName(),
+                                    null,
+                                    "Type: " + param.getSchema().getType(),
+                                    "Type: integer",
+                                    "Use type: integer for offset/page parameters"));
+                }
+            }
+
+            // Check sort/sortBy parameters
+            if (nameLower.equals("sort") || nameLower.equals("sortby")) {
+                if (!"string".equals(param.getSchema().getType())) {
+                    violations.add(
+                            new Violation(
+                                    "reservedParameterNamesFollowConvention",
+                                    "Sort parameters SHOULD be string type",
+                                    "paths."
+                                            + path
+                                            + "."
+                                            + method
+                                            + ".parameters."
+                                            + param.getName(),
+                                    null,
+                                    "Type: " + param.getSchema().getType(),
+                                    "Type: string",
+                                    "Use type: string for sort/sortBy parameters"));
+                }
+            }
+        }
+
+        @Override
+        public String name() {
+            return "reservedParameterNamesFollowConvention";
+        }
+    }
+}

@@ -1,0 +1,38 @@
+openapi: 3.0.0
+info:
+  title: Bulk API Missing Item-Level Results
+  version: 1.0.0
+paths:
+  /documents:
+    post:
+      operationId: bulkCreateDocuments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/DocumentRequest'
+      responses:
+        '201':
+          description: Documents created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkDocumentResponse'
+components:
+  schemas:
+    DocumentRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+    BulkDocumentResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+        message:
+          type: string

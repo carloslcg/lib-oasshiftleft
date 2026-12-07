@@ -1,0 +1,98 @@
+openapi: 3.0.0
+info:
+  title: SaaS API with Advanced Features
+  version: 1.0.0
+paths:
+  /subscriptions/{subscriptionId}:
+    put:
+      operationId: updateSubscription
+      description: |
+        Updates a subscription. This operation is idempotent - making the same update
+        multiple times will have the same effect as making it once.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plan:
+                  type: string
+      responses:
+        '200':
+          description: Subscription updated
+  /users:
+    post:
+      operationId: bulkProvisionUsers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              maxItems: 50
+              items:
+                type: object
+                properties:
+                  email:
+                    type: string
+      responses:
+        '200':
+          description: Bulk provisioning completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: string
+                        user:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+        '207':
+          description: Partial success
+        '413':
+          description: Too many users
+  /accounts/{accountId}:
+    get:
+      operationId: getAccount
+      description: |
+        Retrieves account information. This operation is idempotent and safe to retry
+        without side effects - multiple identical requests will return the same result.
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Account with links
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  links:
+                    type: object
+                    properties:
+                      self:
+                        type: object
+                        properties:
+                          rel:
+                            type: string
+                          href:
+                            type: string

@@ -1,0 +1,67 @@
+openapi: 3.0.0
+info:
+  title: API with HAL Format
+  version: 1.0.0
+paths:
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order in HAL format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HALOrder'
+components:
+  schemas:
+    HALOrder:
+      type: object
+      properties:
+        id:
+          type: string
+        total:
+          type: number
+        status:
+          type: string
+        _links:
+          type: object
+          properties:
+            self:
+              $ref: '#/components/schemas/HALLink'
+            customer:
+              $ref: '#/components/schemas/HALLink'
+            items:
+              $ref: '#/components/schemas/HALLink'
+        _embedded:
+          type: object
+          properties:
+            customer:
+              $ref: '#/components/schemas/HALCustomer'
+    HALLink:
+      type: object
+      properties:
+        href:
+          type: string
+        rel:
+          type: string
+        type:
+          type: string
+    HALCustomer:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        _links:
+          type: object
+          properties:
+            self:
+              $ref: '#/components/schemas/HALLink'

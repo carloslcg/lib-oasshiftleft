@@ -1,0 +1,119 @@
+openapi: 3.0.3
+info:
+  title: Filtering Violations Test API
+  version: 1.0.0
+  description: API demonstrating filter parameter documentation violations
+
+paths:
+  # Violation: Filter parameters without descriptions
+  /users:
+    get:
+      summary: List users
+      operationId: listUsers
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+          # Missing description - VIOLATION
+        - name: type
+          in: query
+          schema:
+            type: string
+          # Missing description - VIOLATION
+        - name: limit
+          in: query
+          description: Maximum number of results
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: User list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+
+  # Violation: Multiple undocumented filters
+  /products:
+    get:
+      summary: List products
+      operationId: listProducts
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+          # Missing description - VIOLATION
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+          # Missing description - VIOLATION
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+          # Missing description - VIOLATION
+        - name: isActive
+          in: query
+          schema:
+            type: boolean
+          # Missing description - VIOLATION
+      responses:
+        '200':
+          description: Product list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
+  # Violation: Search and filter without docs
+  /orders:
+    get:
+      summary: Search orders
+      operationId: searchOrders
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+          # Missing description - VIOLATION
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+          # Missing description - VIOLATION
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+          # Missing description - VIOLATION
+      responses:
+        '200':
+          description: Order list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        status:
+          type: string

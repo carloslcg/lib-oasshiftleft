@@ -1,0 +1,305 @@
+openapi: 3.0.3
+info:
+  title: Query Parameter Valid Test API
+  version: 1.0.0
+  description: API demonstrating proper query parameter standards
+
+paths:
+  # Valid: Consistent camelCase naming
+  /v1/camel-case-users:
+    get:
+      summary: Get users with camelCase parameters
+      operationId: getCamelCaseUsers
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: string
+        - name: orderDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+        - name: isActive
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+
+  # Valid: Consistent camelCase naming for orders
+  /v1/orders:
+    get:
+      summary: Get orders with camelCase parameters
+      operationId: getOrders
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: string
+        - name: orderDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+        - name: isActive
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+
+  # Valid: Proper date/time parameter types
+  /v1/events:
+    get:
+      summary: Get events with proper date/time parameters
+      operationId: getEvents
+      parameters:
+        - name: createdAt
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Filter by creation date/time
+        - name: updatedAt
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Filter by update date/time
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Filter by start date
+        - name: before
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Events before this date/time
+        - name: after
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Events after this date/time
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Event'
+
+  # Valid: Proper boolean parameter types
+  /v1/products:
+    get:
+      summary: Get products with proper boolean parameters
+      operationId: getProducts
+      parameters:
+        - name: isActive
+          in: query
+          schema:
+            type: boolean
+          description: Filter by active status
+        - name: hasDiscount
+          in: query
+          schema:
+            type: boolean
+          description: Filter products with discounts
+        - name: enabled
+          in: query
+          schema:
+            type: boolean
+          description: Filter enabled products
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+
+  # Valid: Reserved parameter names with proper types
+  /v1/items:
+    get:
+      summary: Get items with proper reserved parameters
+      operationId: getItems
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Maximum number of items to return
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+          description: Number of items to skip
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Page number
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Items per page
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [name, date, price]
+          description: Sort field
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+          description: Sort criteria
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Item'
+
+  # Valid: No query parameters (should not trigger any rules)
+  /v1/status:
+    get:
+      summary: Get system status
+      operationId: getStatus
+      responses:
+        '200':
+          description: System status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Status'
+
+components:
+  schemas:
+    User:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+
+    Order:
+      type: object
+      required:
+        - id
+        - userId
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        total:
+          type: number
+
+    Event:
+      type: object
+      required:
+        - id
+        - title
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    Product:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+        isActive:
+          type: boolean
+
+    Item:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+
+    Status:
+      type: object
+      properties:
+        healthy:
+          type: boolean
+        timestamp:
+          type: string
+          format: date-time

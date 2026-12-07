@@ -1,0 +1,96 @@
+openapi: 3.0.3
+info:
+  title: Rate Limiting Violations Test API
+  version: 1.0.0
+  description: API demonstrating rate limiting standard violations
+
+paths:
+  # Violation: No rate limit headers
+  /v1/no-headers:
+    get:
+      summary: Get resource without rate limit headers
+      operationId: getNoHeaders
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+
+  # Violation: No 429 response defined
+  /v1/no-429:
+    post:
+      summary: Create resource without 429 response
+      operationId: createNo429
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Created
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            X-RateLimit-Reset:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+
+  # Violation: 429 response without Retry-After header
+  /v1/429-no-retry-after:
+    put:
+      summary: Update resource with incomplete 429
+      operationId: update429NoRetryAfter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Updated
+          headers:
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+            X-RateLimit-Reset:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                type: object
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+
+components:
+  schemas:
+    Resource:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string

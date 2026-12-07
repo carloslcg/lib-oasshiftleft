@@ -1,0 +1,87 @@
+openapi: 3.0.0
+info:
+  title: HTTP Method Violations API
+  version: 1.0.0
+  description: Test fixture for HTTP method semantic violations
+
+paths:
+  /v1/users/{userId}:
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Get user with request body (violation)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Success
+
+  /v1/users/{userId}/activate:  # Unsafe GET operation
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Activate user (unsafe GET operation)
+      description: This endpoint activates a user account
+      responses:
+        '200':
+          description: User activated
+
+  /v1/products:
+    post:
+      summary: Create product without 201 response
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':  # Should be 201 for creation
+          description: Success
+
+  /v1/orders/{orderId}:
+    parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+    delete:
+      summary: Delete order without proper idempotent responses
+      responses:
+        '200':  # Should have both 204 and 404
+          description: Deleted
+
+    put:
+      summary: Partial update (should use PATCH)
+      description: Updates some fields of the order
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Updated
+
+    patch:
+      summary: Full replacement (should use PUT)
+      description: Replaces the entire order resource
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Replaced

@@ -1,0 +1,40 @@
+openapi: 3.0.0
+info:
+  title: API with X-Idempotency-Key Header (Alternative)
+  version: 1.0.0
+paths:
+  /charges:
+    post:
+      operationId: createCharge
+      parameters:
+        - name: X-Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChargeRequest'
+      responses:
+        '201':
+          description: Charge created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Charge'
+components:
+  schemas:
+    ChargeRequest:
+      type: object
+      properties:
+        amount:
+          type: number
+    Charge:
+      type: object
+      properties:
+        id:
+          type: string
+        amount:
+          type: number

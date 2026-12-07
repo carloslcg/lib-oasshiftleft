@@ -1,0 +1,49 @@
+openapi: 3.0.0
+info:
+  title: Collection API Missing Pagination Links
+  version: 1.0.0
+paths:
+  /products:
+    get:
+      operationId: listProducts
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Products list without pagination links
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductCollectionWithoutLinks'
+components:
+  schemas:
+    ProductCollectionWithoutLinks:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        meta:
+          type: object
+          properties:
+            total:
+              type: integer
+            page:
+              type: integer
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        price:
+          type: number

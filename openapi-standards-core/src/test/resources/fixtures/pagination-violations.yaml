@@ -1,0 +1,104 @@
+openapi: 3.0.0
+info:
+  title: Pagination Violations API
+  version: 1.0.0
+  description: Test fixture for pagination standard violations
+
+servers:
+  - url: https://api.example.com/v1
+
+paths:
+  # Violation: Collection endpoint without pagination
+  /v1/users:
+    get:
+      summary: Get all users (no pagination)
+      responses:
+        '200':
+          description: All users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+
+  # Violation: Has limit but no maximum
+  /v1/products:
+    get:
+      summary: Get products with limit but no maximum
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer  # No maximum defined
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
+  # Violation: Maximum too high
+  /v1/orders:
+    get:
+      summary: Get orders with excessive maximum
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            maximum: 10000  # Way too high
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
+  # Violation: Paginated endpoint without metadata
+  /v1/customers:
+    get:
+      summary: Get customers (no metadata in response)
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            maximum: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Customers (just array, no metadata)
+          content:
+            application/json:
+              schema:
+                type: array  # Should be wrapped in object with metadata
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string

@@ -1,0 +1,544 @@
+openapi: 3.0.3
+info:
+  title: Manifesto Compliant API
+  version: 1.0.0
+  description: |
+    A fully manifesto-compliant OpenAPI specification for testing SDK generation.
+
+    This API demonstrates all manifesto standards:
+    - Plural collection names
+    - Versioned paths (/v1/)
+    - Standard error response format
+    - Pagination support
+    - Rate limiting
+    - HTTPS enforcement
+    - Complete documentation
+  contact:
+    name: API Support Team
+    email: api@example.com
+    url: https://api.example.com/support
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://api.example.com/v1
+    description: Production server (HTTPS enforced)
+  - url: https://staging.api.example.com/v1
+    description: Staging server
+
+security:
+  - bearerAuth: []
+  - apiKey: []
+
+paths:
+  /v1/users:
+    get:
+      operationId: listUsers
+      summary: List all users
+      description: |
+        Retrieve a paginated list of all users in the system.
+        Supports offset-based pagination with limit and offset parameters.
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          description: Maximum number of users to return (default 20, max 100)
+          schema:
+            type: integer
+            format: int32
+            default: 20
+            minimum: 1
+            maximum: 100
+        - name: offset
+          in: query
+          description: Number of users to skip for pagination
+          schema:
+            type: integer
+            format: int32
+            default: 0
+            minimum: 0
+        - name: firstName
+          in: query
+          description: Filter by first name (camelCase parameter)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response with paginated user list
+          headers:
+            X-RateLimit-Limit:
+              description: Request limit per hour
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              description: Remaining requests in current period
+              schema:
+                type: integer
+            X-RateLimit-Reset:
+              description: Time when rate limit resets (Unix timestamp)
+              schema:
+                type: integer
+                format: int64
+            Link:
+              description: Pagination links (RFC 5988)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      operationId: createUser
+      summary: Create a new user
+      description: Create a new user account in the system
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '201':
+          description: User created successfully
+          headers:
+            Location:
+              description: URL of the newly created user resource
+              schema:
+                type: string
+                format: uri
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /v1/users/{userId}:
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        description: Unique identifier for the user (UUID format)
+        schema:
+          type: string
+          format: uuid
+
+    get:
+      operationId: getUserById
+      summary: Get user by ID
+      description: Retrieve detailed information about a specific user
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User found and returned
+          headers:
+            ETag:
+              description: Entity tag for optimistic concurrency control
+              schema:
+                type: string
+            X-RateLimit-Limit:
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      operationId: updateUser
+      summary: Replace user (full update)
+      description: Replace the entire user resource with new data
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: If-Match
+          in: header
+          description: ETag for optimistic concurrency control
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+      responses:
+        '200':
+          description: User updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          description: Precondition failed (ETag mismatch)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+    patch:
+      operationId: patchUser
+      summary: Update user (partial update)
+      description: Update specific user fields (partial update)
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchUserRequest'
+      responses:
+        '200':
+          description: User updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+    delete:
+      operationId: deleteUser
+      summary: Delete user
+      description: Permanently delete a user account from the system
+      tags:
+        - Users
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: User deleted successfully (no content)
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT bearer token authentication
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: API key authentication
+
+  schemas:
+    User:
+      type: object
+      description: User account representation
+      required:
+        - id
+        - email
+        - firstName
+        - lastName
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier for the user (UUID v4)
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        email:
+          type: string
+          format: email
+          description: User's email address (must be unique)
+          example: "user@example.com"
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: User's first name
+          example: "John"
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: User's last name
+          example: "Doe"
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when the user was created (ISO 8601 format)
+          example: "2025-01-24T10:30:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Timestamp when the user was last updated (ISO 8601 format)
+          example: "2025-01-24T12:45:00Z"
+
+    CreateUserRequest:
+      type: object
+      description: Request payload for creating a new user
+      required:
+        - email
+        - firstName
+        - lastName
+      properties:
+        email:
+          type: string
+          format: email
+          description: User's email address (must be unique)
+          example: "newuser@example.com"
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: User's first name
+          example: "Jane"
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: User's last name
+          example: "Smith"
+
+    UpdateUserRequest:
+      type: object
+      description: Request payload for full user replacement (PUT)
+      required:
+        - email
+        - firstName
+        - lastName
+      properties:
+        email:
+          type: string
+          format: email
+          description: User's email address
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: User's first name
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: User's last name
+
+    PatchUserRequest:
+      type: object
+      description: Request payload for partial user update (PATCH)
+      properties:
+        email:
+          type: string
+          format: email
+          description: User's email address (optional for PATCH)
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: User's first name (optional for PATCH)
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: User's last name (optional for PATCH)
+
+    Error:
+      type: object
+      description: |
+        Standard error response format (RFC 7807 Problem Details).
+        Manifesto-compliant error schema with required fields.
+      required:
+        - status
+        - title
+        - detail
+      properties:
+        status:
+          type: integer
+          format: int32
+          description: HTTP status code (e.g., 400, 404, 500)
+          example: 400
+        title:
+          type: string
+          description: Brief, human-readable error title
+          example: "Bad Request"
+        detail:
+          type: string
+          description: Detailed explanation of the error
+          example: "The request body contained invalid JSON"
+        instance:
+          type: string
+          format: uri
+          description: URI reference identifying the specific occurrence of this error
+          example: "/v1/users/550e8400-e29b-41d4-a716-446655440000"
+        errors:
+          type: array
+          description: Field-level validation errors (for 422 responses)
+          items:
+            $ref: '#/components/schemas/FieldError'
+
+    FieldError:
+      type: object
+      description: Field-level validation error details
+      required:
+        - field
+        - message
+        - code
+      properties:
+        field:
+          type: string
+          description: Name of the field that caused the error
+          example: "email"
+        message:
+          type: string
+          description: Human-readable error message
+          example: "Email address is not valid"
+        code:
+          type: string
+          description: Machine-readable error code
+          example: "INVALID_FORMAT"
+
+  responses:
+    BadRequest:
+      description: Bad request (malformed syntax or invalid parameters)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            status: 400
+            title: "Bad Request"
+            detail: "Invalid JSON in request body"
+
+    Unauthorized:
+      description: Unauthorized (missing or invalid authentication)
+      headers:
+        WWW-Authenticate:
+          description: Authentication challenge
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            status: 401
+            title: "Unauthorized"
+            detail: "Missing or invalid authentication token"
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            status: 404
+            title: "Not Found"
+            detail: "User with the specified ID was not found"
+
+    ValidationError:
+      description: Validation error (invalid field values)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            status: 422
+            title: "Validation Error"
+            detail: "One or more fields failed validation"
+            errors:
+              - field: "email"
+                message: "Email address is not valid"
+                code: "INVALID_FORMAT"
+              - field: "firstName"
+                message: "First name is required"
+                code: "REQUIRED_FIELD"
+
+    TooManyRequests:
+      description: Rate limit exceeded
+      headers:
+        X-RateLimit-Limit:
+          schema:
+            type: integer
+        X-RateLimit-Remaining:
+          schema:
+            type: integer
+        X-RateLimit-Reset:
+          schema:
+            type: integer
+            format: int64
+        Retry-After:
+          description: Seconds to wait before retrying
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            status: 429
+            title: "Too Many Requests"
+            detail: "Rate limit exceeded. Please retry after 3600 seconds."
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            status: 500
+            title: "Internal Server Error"
+            detail: "An unexpected error occurred while processing the request"

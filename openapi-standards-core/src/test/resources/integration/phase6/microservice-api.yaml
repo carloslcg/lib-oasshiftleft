@@ -1,0 +1,74 @@
+openapi: 3.0.0
+info:
+  title: Microservice API with Advanced Patterns
+  version: 1.0.0
+paths:
+  /services/{serviceId}:
+    get:
+      operationId: getService
+      description: |
+        Retrieves service details. This operation is idempotent and safe to retry
+        in a distributed system with service mesh.
+      parameters:
+        - name: serviceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Service with discovery links
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  links:
+                    type: object
+                    properties:
+                      self:
+                        type: object
+                        properties:
+                          rel:
+                            type: string
+                          href:
+                            type: string
+                      health:
+                        type: object
+                        properties:
+                          rel:
+                            type: string
+                          href:
+                            type: string
+  /operations:
+    post:
+      operationId: bulkExecuteOperations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: object
+                properties:
+                  action:
+                    type: string
+      responses:
+        '200':
+          description: Operations executed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        status:
+                          type: string
+                        result:
+                          type: object

@@ -1,0 +1,22 @@
+openapi: 3.0.0
+info:
+  title: Empty API Specification
+  version: 1.0.0
+  description: Minimal OpenAPI spec with no paths for testing edge cases
+
+servers:
+  - url: https://api.example.com/v1
+    description: Production server
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+# No paths defined - empty API
+paths: {}

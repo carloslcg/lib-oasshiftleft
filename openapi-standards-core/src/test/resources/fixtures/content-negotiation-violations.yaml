@@ -1,0 +1,78 @@
+openapi: 3.0.3
+info:
+  title: Content Negotiation Violations Test API
+  version: 1.0.0
+  description: API demonstrating content negotiation standard violations
+
+paths:
+  # Violation: Response with only XML, no JSON support
+  /v1/xml-only:
+    get:
+      summary: Get resource with XML only
+      operationId: getXmlOnly
+      responses:
+        '200':
+          description: Success
+          content:
+            application/xml:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+
+  # Violation: Response with plain text only
+  /v1/text-only:
+    post:
+      summary: Create resource with text response
+      operationId: createTextOnly
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+      responses:
+        '201':
+          description: Created
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  # Violation: Multiple content types but no JSON
+  /v1/no-json:
+    put:
+      summary: Update resource without JSON support
+      operationId: updateNoJson
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/xml:
+              schema:
+                type: object
+            text/html:
+              schema:
+                type: string
+
+components:
+  schemas:
+    Resource:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string

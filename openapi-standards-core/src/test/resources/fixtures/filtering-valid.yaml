@@ -1,0 +1,207 @@
+openapi: 3.0.3
+info:
+  title: Filtering Valid Test API
+  version: 1.0.0
+  description: API demonstrating proper filter parameter documentation
+
+paths:
+  # Valid: All filter parameters have descriptions
+  /users:
+    get:
+      summary: List users with filtering
+      operationId: listUsers
+      parameters:
+        - name: status
+          in: query
+          description: "Filter users by account status. Accepts: active, inactive, suspended"
+          schema:
+            type: string
+            enum: [active, inactive, suspended]
+        - name: type
+          in: query
+          description: "Filter by user type (admin, member, guest). Supports multiple values comma-separated."
+          schema:
+            type: string
+        - name: limit
+          in: query
+          description: Maximum number of results to return
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+      responses:
+        '200':
+          description: User list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+
+  # Valid: Well-documented filtering with examples
+  /products:
+    get:
+      summary: List products with advanced filtering
+      operationId: listProducts
+      parameters:
+        - name: category
+          in: query
+          description: "Filter by product category. Example: electronics, clothing, books"
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          description: "Minimum price filter (inclusive). Example: 10.50"
+          schema:
+            type: number
+            minimum: 0
+        - name: maxPrice
+          in: query
+          description: "Maximum price filter (inclusive). Example: 99.99"
+          schema:
+            type: number
+            minimum: 0
+        - name: isActive
+          in: query
+          description: "Filter by active status. true = only active products, false = only inactive products"
+          schema:
+            type: boolean
+        - name: tag
+          in: query
+          description: "Filter by product tags. Supports partial matching. Example: 'summer-sale'"
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Product list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+
+  # Valid: Search with comprehensive documentation
+  /orders:
+    get:
+      summary: Search and filter orders
+      operationId: searchOrders
+      parameters:
+        - name: q
+          in: query
+          description: "Full-text search query. Searches order ID, customer name, and product names. Supports wildcards (*)."
+          schema:
+            type: string
+        - name: startDate
+          in: query
+          description: "Filter orders created on or after this date. Format: YYYY-MM-DD. Example: 2025-01-01"
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          description: "Filter orders created on or before this date. Format: YYYY-MM-DD. Example: 2025-12-31"
+          schema:
+            type: string
+            format: date
+        - name: status
+          in: query
+          description: "Filter by order status. Multiple statuses can be specified comma-separated. Valid: pending, processing, shipped, delivered, cancelled"
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
+  # Valid: No filters (not a collection endpoint)
+  /users/{userId}:
+    get:
+      summary: Get specific user
+      operationId: getUser
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: User details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  # Valid: Pagination params aren't filter params (should not require descriptions about filtering)
+  /items:
+    get:
+      summary: List items with pagination only
+      operationId: listItems
+      parameters:
+        - name: limit
+          in: query
+          description: Number of items per page
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          description: Number of items to skip
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Item list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
+components:
+  schemas:
+    User:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        status:
+          type: string
+        type:
+          type: string
+
+    Product:
+      type: object
+      required:
+        - id
+        - name
+        - price
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+        category:
+          type: string
+        isActive:
+          type: boolean
+        tags:
+          type: array
+          items:
+            type: string

@@ -1,0 +1,40 @@
+openapi: 3.0.0
+info:
+  title: Bulk API Missing 207 Multi-Status
+  version: 1.0.0
+paths:
+  /records:
+    post:
+      operationId: bulkCreateRecords
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/RecordRequest'
+      responses:
+        '201':
+          description: All records created
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Record'
+        '400':
+          description: All records failed
+components:
+  schemas:
+    RecordRequest:
+      type: object
+      properties:
+        data:
+          type: string
+    Record:
+      type: object
+      properties:
+        id:
+          type: string
+        data:
+          type: string

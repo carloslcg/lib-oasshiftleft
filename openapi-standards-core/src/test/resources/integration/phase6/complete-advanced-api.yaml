@@ -1,0 +1,244 @@
+openapi: 3.0.0
+info:
+  title: Complete Advanced REST API
+  version: 1.0.0
+  description: Comprehensive API demonstrating all Phase 6 advanced features
+paths:
+  /api/v1/resources:
+    get:
+      operationId: listResources
+      description: |
+        Retrieves a paginated list of resources. This operation is idempotent
+        and safe to retry without side effects.
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Resources retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResourceCollection'
+    post:
+      operationId: bulkCreateResources
+      description: |
+        Creates multiple resources in a single request. This operation is idempotent
+        when using the Idempotency-Key header to prevent duplicate creations.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              maxItems: 100
+              items:
+                $ref: '#/components/schemas/ResourceRequest'
+      responses:
+        '201':
+          description: All resources created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkResourceResponse'
+        '207':
+          description: Multi-Status - Partial success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkResourceResponse'
+        '409':
+          description: Duplicate Idempotency-Key
+        '413':
+          description: Payload Too Large
+  /api/v1/resources/{resourceId}:
+    get:
+      operationId: getResource
+      description: |
+        Retrieves a single resource. This operation is idempotent and safe to retry.
+      parameters:
+        - name: resourceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Resource retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResourceWithLinks'
+        '404':
+          description: Resource not found
+    put:
+      operationId: updateResource
+      description: |
+        Updates a resource. This operation is idempotent - making the same request
+        multiple times will have the same effect as making it once.
+      parameters:
+        - name: resourceId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResourceUpdate'
+      responses:
+        '200':
+          description: Resource updated successfully
+    delete:
+      operationId: deleteResource
+      description: |
+        Deletes a resource. This operation is idempotent - deleting the same resource
+        multiple times will result in 404 for subsequent requests.
+      parameters:
+        - name: resourceId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Resource deleted successfully
+        '404':
+          description: Resource not found
+components:
+  schemas:
+    ResourceCollection:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResourceWithLinks'
+        links:
+          type: object
+          properties:
+            self:
+              $ref: '#/components/schemas/Link'
+            next:
+              $ref: '#/components/schemas/Link'
+            prev:
+              $ref: '#/components/schemas/Link'
+            first:
+              $ref: '#/components/schemas/Link'
+            last:
+              $ref: '#/components/schemas/Link'
+        meta:
+          type: object
+          properties:
+            total:
+              type: integer
+            page:
+              type: integer
+    ResourceWithLinks:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        links:
+          type: object
+          properties:
+            self:
+              $ref: '#/components/schemas/Link'
+            update:
+              $ref: '#/components/schemas/Link'
+            delete:
+              $ref: '#/components/schemas/Link'
+            related:
+              $ref: '#/components/schemas/Link'
+    ResourceRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+    ResourceUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+    BulkResourceResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResourceResult'
+        summary:
+          type: object
+          properties:
+            total:
+              type: integer
+            successful:
+              type: integer
+            failed:
+              type: integer
+        links:
+          type: object
+          properties:
+            self:
+              $ref: '#/components/schemas/Link'
+    ResourceResult:
+      type: object
+      properties:
+        index:
+          type: integer
+        status:
+          type: string
+        statusCode:
+          type: integer
+        resource:
+          $ref: '#/components/schemas/ResourceWithLinks'
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+    Link:
+      type: object
+      properties:
+        rel:
+          type: string
+        href:
+          type: string
+          format: uri
+        type:
+          type: string

@@ -1,0 +1,40 @@
+openapi: 3.0.0
+info:
+  title: POST Missing Complete Idempotency Support
+  version: 1.0.0
+paths:
+  /accounts:
+    post:
+      operationId: createAccount
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountRequest'
+      responses:
+        '201':
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          description: Bad request
+components:
+  schemas:
+    AccountRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+    Account:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string

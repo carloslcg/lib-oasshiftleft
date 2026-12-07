@@ -1,0 +1,165 @@
+openapi: 3.1.0
+info:
+  title: Webhook Valid Test API
+  version: 1.0.0
+  description: API demonstrating proper webhook security standards
+
+webhooks:
+  # Valid: Has security requirement
+  orderCreated:
+    post:
+      summary: Webhook called when order is created
+      operationId: onOrderCreated
+      security:
+        - apiKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderWebhook'
+      responses:
+        '200':
+          description: Webhook received successfully
+        '401':
+          description: Unauthorized
+
+  # Valid: Uses OAuth2 security
+  paymentProcessed:
+    post:
+      summary: Webhook called when payment is processed
+      operationId: onPaymentProcessed
+      security:
+        - oauth2: [webhooks:receive]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentWebhook'
+      responses:
+        '200':
+          description: Webhook received
+        '403':
+          description: Forbidden
+
+  # Valid: Uses global security (defined at root level)
+  userUpdated:
+    post:
+      summary: Webhook for user updates
+      operationId: onUserUpdated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserWebhook'
+      responses:
+        '200':
+          description: Success
+
+  # Valid: HMAC signature verification documented
+  inventoryChanged:
+    post:
+      summary: Webhook for inventory changes with HMAC verification
+      operationId: onInventoryChanged
+      description: |
+        Webhook endpoint that requires HMAC signature verification.
+
+        The webhook includes an X-Signature header containing an HMAC-SHA256
+        signature of the request body using a shared secret key.
+      security:
+        - apiKey: []
+      parameters:
+        - name: X-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+          description: HMAC-SHA256 signature for request verification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sku:
+                  type: string
+                quantity:
+                  type: integer
+      responses:
+        '200':
+          description: Webhook verified and processed
+        '401':
+          description: Invalid signature
+
+# Global security applies to webhooks without explicit security
+security:
+  - apiKey: []
+
+paths:
+  /orders:
+    post:
+      summary: Create order
+      operationId: createOrder
+      security:
+        - apiKey: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Created
+
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+    oauth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.example.com/token
+          scopes:
+            webhooks:receive: Receive webhook notifications
+
+  schemas:
+    OrderWebhook:
+      type: object
+      required:
+        - orderId
+        - status
+      properties:
+        orderId:
+          type: string
+        status:
+          type: string
+          enum: [created, confirmed, shipped]
+        timestamp:
+          type: string
+          format: date-time
+
+    PaymentWebhook:
+      type: object
+      required:
+        - paymentId
+        - amount
+      properties:
+        paymentId:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+
+    UserWebhook:
+      type: object
+      properties:
+        userId:
+          type: string
+        action:
+          type: string
+          enum: [created, updated, deleted]

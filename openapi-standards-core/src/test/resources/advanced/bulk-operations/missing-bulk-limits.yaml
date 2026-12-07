@@ -1,0 +1,44 @@
+openapi: 3.0.0
+info:
+  title: Bulk API Missing Request Limits
+  version: 1.0.0
+paths:
+  /tasks:
+    post:
+      operationId: bulkCreateTasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/TaskRequest'
+      responses:
+        '201':
+          description: Tasks created
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+        '400':
+          description: Bad request
+components:
+  schemas:
+    TaskRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string

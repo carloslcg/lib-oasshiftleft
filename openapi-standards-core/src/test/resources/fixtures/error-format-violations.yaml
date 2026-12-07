@@ -1,0 +1,67 @@
+openapi: 3.0.0
+info:
+  title: Error Format Violations API
+  version: 1.0.0
+  description: Test fixture for error response format violations
+
+paths:
+  /v1/users:
+    post:
+      summary: Create user with non-standard error responses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Created
+        '400':  # Validation error without field details
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+        '422':  # Validation error without field details
+          description: Unprocessable entity
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+
+  /v1/products/{productId}:
+    parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Get product with inline error schema
+      responses:
+        '200':
+          description: Success
+        '404':  # Error response without standard schema reference
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        '500':  # Error response without standard schema reference
+          description: Server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string

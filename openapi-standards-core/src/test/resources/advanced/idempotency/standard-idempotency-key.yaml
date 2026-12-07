@@ -1,0 +1,40 @@
+openapi: 3.0.0
+info:
+  title: API with Standard Idempotency-Key Header
+  version: 1.0.0
+paths:
+  /invoices:
+    post:
+      operationId: createInvoice
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvoiceRequest'
+      responses:
+        '201':
+          description: Invoice created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+components:
+  schemas:
+    InvoiceRequest:
+      type: object
+      properties:
+        amount:
+          type: number
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: string
+        amount:
+          type: number

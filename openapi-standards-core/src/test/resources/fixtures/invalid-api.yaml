@@ -1,0 +1,49 @@
+openapi: 3.0.0
+info:
+  title: Invalid API
+  version: 1.0.0
+  # Missing description and contact
+
+servers:
+  - url: http://api.example.com/v1  # Using HTTP instead of HTTPS
+    description: Production server
+
+# No global security requirement
+
+paths:
+  /user:  # Should be plural /users
+    get:
+      # Missing summary and description
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
+  /user_profiles:  # Should use kebab-case /user-profiles
+    get:
+      # Missing summary and description
+      # No security requirement
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
+  /userSettings:  # Should use kebab-case /user-settings
+    get:
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object

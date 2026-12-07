@@ -1,0 +1,313 @@
+openapi: 3.0.3
+info:
+  title: Caching Valid Test API
+  version: 1.0.0
+  description: API demonstrating proper HTTP caching standards
+
+paths:
+  # Valid: GET with Cache-Control and conditional request support
+  /v1/users/{userId}:
+    get:
+      summary: Get user with proper caching
+      operationId: getUserWithCaching
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: User data with cache headers
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: "private, max-age=300"
+              description: Cache for 5 minutes, private
+            ETag:
+              schema:
+                type: string
+              description: Entity tag for conditional requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '304':
+          description: Not Modified - resource unchanged
+
+  # Valid: POST with cache prevention
+  /v1/users:
+    post:
+      summary: Create user with cache prevention
+      operationId: createUserWithCachePrevention
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+      responses:
+        '201':
+          description: User created
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: "no-cache"
+              description: Prevent caching of mutation
+            Location:
+              schema:
+                type: string
+              description: URI of created resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  # Valid: GET with Last-Modified, PUT with optimistic locking
+  /v1/products/{productId}:
+    get:
+      summary: Get product with Last-Modified
+      operationId: getProductWithLastModified
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: If-Modified-Since
+          in: header
+          schema:
+            type: string
+            format: date-time
+          description: Conditional request header
+      responses:
+        '200':
+          description: Product data with Last-Modified
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: "public, max-age=3600"
+              description: Cache for 1 hour, public
+            Last-Modified:
+              schema:
+                type: string
+                format: date-time
+              description: Last modification timestamp
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '304':
+          description: Not Modified - resource unchanged
+    put:
+      summary: Update product with optimistic locking
+      operationId: updateProductWithOptimisticLocking
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: If-Match
+          in: header
+          required: true
+          schema:
+            type: string
+          description: ETag for optimistic locking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+      responses:
+        '200':
+          description: Product updated
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: "no-cache"
+              description: Prevent caching
+            ETag:
+              schema:
+                type: string
+              description: New ETag after update
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '412':
+          description: Precondition Failed - ETag mismatch
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  # Valid: PATCH with optimistic locking, DELETE with cache prevention
+  /v1/orders/{orderId}:
+    patch:
+      summary: Patch order with optimistic locking
+      operationId: patchOrderWithOptimisticLocking
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: If-Match
+          in: header
+          required: true
+          schema:
+            type: string
+          description: ETag for optimistic locking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderPatch'
+      responses:
+        '200':
+          description: Order patched
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: "no-store"
+              description: Prevent caching completely
+            ETag:
+              schema:
+                type: string
+              description: Updated ETag
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '412':
+          description: Precondition Failed - concurrent modification detected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Delete order with cache prevention
+      operationId: deleteOrderWithCachePrevention
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Order deleted
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: "no-cache"
+              description: Prevent caching of deletion
+
+  # Valid: Immutable resource with long cache
+  /v1/assets/{assetId}:
+    get:
+      summary: Get immutable asset
+      operationId: getAsset
+      parameters:
+        - name: assetId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Immutable asset with long cache
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: "public, max-age=31536000, immutable"
+              description: Cache for 1 year, immutable
+            ETag:
+              schema:
+                type: string
+              description: Asset version tag
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '304':
+          description: Not Modified
+
+components:
+  schemas:
+    User:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+
+    UserCreate:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+
+    Product:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+
+    Order:
+      type: object
+      required:
+        - id
+        - userId
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        total:
+          type: number
+
+    OrderPatch:
+      type: object
+      properties:
+        total:
+          type: number
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string

@@ -1,0 +1,45 @@
+openapi: 3.0.0
+info:
+  title: API with Invalid Link Format
+  version: 1.0.0
+paths:
+  /items/{itemId}:
+    get:
+      operationId: getItem
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Item retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemWithInvalidLinks'
+components:
+  schemas:
+    ItemWithInvalidLinks:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        links:
+          type: object
+          properties:
+            self:
+              $ref: '#/components/schemas/InvalidLink'
+            related:
+              $ref: '#/components/schemas/InvalidLink'
+    InvalidLink:
+      type: object
+      properties:
+        url:
+          type: string
+          description: Missing required 'rel' and 'href' properties
+        title:
+          type: string

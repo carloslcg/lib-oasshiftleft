@@ -1,0 +1,204 @@
+openapi: 3.0.3
+info:
+  title: Query Parameter Violations Test API
+  version: 1.0.0
+  description: API demonstrating query parameter standard violations
+
+paths:
+  # Violation: Mixed naming conventions (camelCase and snake_case)
+  /v1/mixed-naming:
+    get:
+      summary: Mixed naming conventions
+      operationId: getMixedNaming
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: string
+        - name: order_date
+          in: query
+          schema:
+            type: string
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+        - name: sort_by
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
+  # Violation: Non-standard naming (kebab-case, PascalCase)
+  /v1/non-standard-naming:
+    get:
+      summary: Non-standard naming conventions
+      operationId: getNonStandardNaming
+      parameters:
+        - name: user-id
+          in: query
+          schema:
+            type: string
+        - name: OrderDate
+          in: query
+          schema:
+            type: string
+        - name: Page_Size
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
+  # Violation: Query parameters with schema but no type
+  /v1/missing-type:
+    get:
+      summary: Query parameters with schema but no type
+      operationId: getMissingType
+      parameters:
+        - name: status
+          in: query
+          schema:
+            description: Status filter
+        - name: category
+          in: query
+          schema:
+            description: Category filter
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
+  # Violation: Date/time parameters without proper type/format
+  /v1/improper-date-types:
+    get:
+      summary: Date/time parameters with improper types
+      operationId: getImproperDateTypes
+      parameters:
+        - name: createdAt
+          in: query
+          schema:
+            type: string
+        - name: updatedDate
+          in: query
+          schema:
+            type: integer
+        - name: startTime
+          in: query
+          schema:
+            type: string
+        - name: before
+          in: query
+          schema:
+            type: string
+        - name: after
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
+  # Violation: Boolean parameters with wrong type
+  /v1/improper-boolean-types:
+    get:
+      summary: Boolean parameters with improper types
+      operationId: getImproperBooleanTypes
+      parameters:
+        - name: isActive
+          in: query
+          schema:
+            type: string
+        - name: hasPermission
+          in: query
+          schema:
+            type: integer
+        - name: enabled
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
+  # Violation: Reserved parameter names with wrong types
+  /v1/improper-reserved-types:
+    get:
+      summary: Reserved parameters with improper types
+      operationId: getImproperReservedTypes
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: string
+        - name: offset
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: string
+        - name: pageSize
+          in: query
+          schema:
+            type: string
+        - name: sort
+          in: query
+          schema:
+            type: integer
+        - name: sortBy
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
+components:
+  schemas:
+    GenericItem:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string

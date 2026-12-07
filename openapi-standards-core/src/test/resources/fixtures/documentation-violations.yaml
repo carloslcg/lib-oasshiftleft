@@ -1,0 +1,56 @@
+openapi: 3.0.0
+info:
+  title: Documentation Violations API
+  version: 1.0.0
+  description: Test fixture for documentation standard violations
+
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:  # Missing description
+          type: string
+        email:  # Missing description
+          type: string
+        name:
+          type: string
+          description: User's full name
+
+paths:
+  /v1/users:
+    post:
+      summary: Create user
+      # Missing operationId
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+            # Missing examples
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              # Missing examples
+
+  /v1/products/{productId}:
+    parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      # Missing summary and operationId
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+              # Missing examples

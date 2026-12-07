@@ -1,0 +1,331 @@
+openapi: 3.1.0
+info:
+  title: E-Commerce API - Violations Example
+  version: 1.0.0
+  description: |
+    This specification demonstrates common OpenAPI standard violations.
+
+    **WARNING**: This is an ANTI-PATTERN example showing what NOT to do.
+    Use ecommerce-api-complete.yaml for correct implementation.
+
+servers:
+  - url: https://api.example.com/v1
+
+# VIOLATION: Missing global security requirement
+# Rule: securityRequirementsDefined
+
+paths:
+  # VIOLATION: Non-plural collection endpoint
+  # Rule: collectionPathsPlural
+  /product:
+    get:
+      summary: Get products
+      # VIOLATION: Missing description
+      # Rule: allOperationsDocumented
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              # VIOLATION: Missing schema
+              # Rule: responseSchemasDefined
+              schema: {}
+
+  # VIOLATION: Mixing singular/plural conventions
+  /products/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        # VIOLATION: Missing description
+        # Rule: allParametersDocumented
+        schema:
+          type: string
+    get:
+      summary: Get product
+      responses:
+        '200':
+          description: Product details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        # VIOLATION: Missing error responses
+        # Rule: commonErrorResponsesDefined (missing 401, 404, 500)
+
+    # VIOLATION: POST on singular resource
+    # Rule: httpMethodSemantics
+    post:
+      summary: Create something?
+      responses:
+        '200':
+          # VIOLATION: POST returning 200 instead of 201
+          # Rule: httpMethodSemantics
+          description: Created?
+
+  # VIOLATION: Overly nested resources (>3 levels)
+  # Rule: resourceNestingDepth
+  /customers/{customerId}/orders/{orderId}/items/{itemId}/reviews/{reviewId}:
+    get:
+      responses:
+        '200':
+          description: Review
+
+  # VIOLATION: Non-RESTful action in path
+  # Rule: pathsFollowRestConventions
+  /products/{id}/doCalculation:
+    post:
+      responses:
+        '200':
+          description: Calculated
+
+  # VIOLATION: Missing pagination on collection
+  # Rule: collectionPaginationDefined
+  /orders:
+    get:
+      summary: List all orders
+      # No limit/offset parameters defined
+      responses:
+        '200':
+          description: All orders (could be millions!)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+          # VIOLATION: Missing pagination headers
+          # Rule: paginationHeadersPresent (no X-Total-Count, Link)
+
+  # VIOLATION: Missing filter documentation
+  # Rule: allFilterParametersDocumented
+  /products:
+    get:
+      summary: List products
+      parameters:
+        - name: category
+          in: query
+          # VIOLATION: No description for filter parameter
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          # VIOLATION: No description
+          schema:
+            type: number
+      responses:
+        '200':
+          description: Products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+          # VIOLATION: Missing cache headers
+          # Rule: cacheHeadersDefined
+
+  # VIOLATION: Missing rate limiting headers
+  # Rule: rateLimitHeadersPresent
+  /customers/{id}:
+    get:
+      responses:
+        '200':
+          description: Customer
+          # No X-RateLimit-* headers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+
+  # VIOLATION: DELETE returning content
+  # Rule: httpMethodSemantics
+  /products/{id}:
+    delete:
+      responses:
+        '200':
+          # Should be 204 with no content
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deleted:
+                    type: boolean
+
+  # VIOLATION: PUT without complete replacement semantics
+  # Rule: httpMethodSemantics
+  /orders/{id}/status:
+    put:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+      responses:
+        '200':
+          description: Updated
+
+  # VIOLATION: Missing content negotiation
+  # Rule: contentNegotiationSupported
+  /reports/sales:
+    get:
+      responses:
+        '200':
+          description: Sales report
+          # Only supports JSON, no CSV or other formats
+          content:
+            application/json:
+              schema:
+                type: object
+
+# VIOLATION: Webhook without security
+# Rule: webhookSecurityValidation
+webhooks:
+  orderCreated:
+    post:
+      summary: Order created
+      # VIOLATION: No security requirement
+      requestBody:
+        content:
+          application/json:
+            # VIOLATION: No schema for callback
+            # Rule: callbackSchemaValidation
+            schema: {}
+      responses:
+        '200':
+          description: OK
+
+components:
+  securitySchemes:
+    # Security schemes defined but not required globally
+    apiKey:
+      type: apiKey
+      name: X-API-Key
+      in: header
+
+  schemas:
+    # VIOLATION: Inline schema instead of component reference
+    # Rule: schemasDefinedInComponents (when used in multiple places)
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          # VIOLATION: Missing description
+          # Rule: schemaPropertiesDocumented
+        price:
+          type: number
+          # VIOLATION: No minimum constraint for price
+          # VIOLATION: No format specification
+        category:
+          type: string
+          # VIOLATION: No enum for known categories
+        createdAt:
+          type: string
+          # VIOLATION: Missing format: date-time
+          # Rule: dateTimeFormatsCorrect
+
+    Order:
+      type: object
+      properties:
+        id:
+          type: string
+        customerId:
+          type: string
+        items:
+          type: array
+          items:
+            # VIOLATION: Inline schema instead of reference
+            type: object
+            properties:
+              productId:
+                type: string
+              quantity:
+                type: integer
+        # VIOLATION: Missing required fields specification
+        totalAmount:
+          type: number
+
+    Customer:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          # VIOLATION: No format: email validation
+        phone:
+          type: string
+          # VIOLATION: No pattern validation for phone
+
+    # VIOLATION: Inconsistent error format
+    # Rule: errorFormatConsistent
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        # Missing: code, details, traceId
+
+  responses:
+    # VIOLATION: Non-standard error response structure
+    BadRequestResponse:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              # Different structure from other errors
+
+    # VIOLATION: Missing WWW-Authenticate header
+    # Rule: authenticationErrorHeaders
+    UnauthorizedResponse:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            type: string
+
+    # VIOLATION: Missing Retry-After header
+    # Rule: rateLimitHeadersPresent
+    TooManyRequestsResponse:
+      description: Rate limited
+      content:
+        text/plain:
+          schema:
+            type: string
+
+# Additional violations to demonstrate:
+
+# VIOLATION: Deprecated endpoint without sunset information
+# Rule: deprecationDocumented
+#/old-api/products:
+#  get:
+#    deprecated: true
+#    # Missing: x-sunset-date, description explaining alternative
+
+# VIOLATION: Missing CORS headers documentation
+# Rule: corsHeadersDocumented
+# (No OPTIONS methods defined for CORS preflight)
+
+# VIOLATION: Inconsistent versioning
+# Rule: versioningStrategyConsistent
+# (Using /v1 in URL but also version in header would be inconsistent)
+
+# VIOLATION: Missing examples in schemas
+# Rule: schemasHaveExamples
+# (Most schemas above lack example values)
+
+# VIOLATION: Query parameters without proper constraints
+# Rule: queryParametersValidated
+# (Missing: minimum, maximum, pattern, enum where applicable)

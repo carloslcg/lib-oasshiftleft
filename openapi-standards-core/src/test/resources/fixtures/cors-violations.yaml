@@ -1,0 +1,91 @@
+openapi: 3.0.3
+info:
+  title: CORS Violations Test API
+  version: 1.0.0
+  description: API demonstrating CORS security standard violations
+
+paths:
+  # Violation: Wildcard origin with credentials
+  /v1/unsafe-wildcard:
+    get:
+      summary: Get resource with unsafe CORS configuration
+      operationId: getUnsafeWildcard
+      responses:
+        '200':
+          description: Success
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Access-Control-Allow-Credentials:
+              schema:
+                type: string
+                example: "true"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+
+  # Violation: POST with wildcard and credentials
+  /v1/unsafe-post:
+    post:
+      summary: Create resource with unsafe CORS
+      operationId: createUnsafePost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Created
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                default: "*"
+            Access-Control-Allow-Credentials:
+              schema:
+                type: string
+                default: "true"
+          content:
+            application/json:
+              schema:
+                type: object
+
+  # Violation: OPTIONS preflight with wildcard and credentials
+  /v1/unsafe-preflight:
+    options:
+      summary: Preflight with unsafe CORS
+      operationId: optionsUnsafePreflight
+      responses:
+        '204':
+          description: No Content
+          headers:
+            Access-Control-Allow-Origin:
+              schema:
+                type: string
+                example: "*"
+            Access-Control-Allow-Credentials:
+              schema:
+                type: string
+                example: "true"
+            Access-Control-Allow-Methods:
+              schema:
+                type: string
+                example: "GET, POST, PUT, DELETE"
+
+components:
+  schemas:
+    Resource:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string

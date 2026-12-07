@@ -1,0 +1,64 @@
+openapi: 3.0.0
+info:
+  title: Bulk API with Item-Level Results
+  version: 1.0.0
+paths:
+  /contacts:
+    post:
+      operationId: bulkCreateContacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/ContactRequest'
+      responses:
+        '200':
+          description: Bulk operation completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkContactResponse'
+components:
+  schemas:
+    ContactRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+    BulkContactResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContactResult'
+        summary:
+          type: object
+          properties:
+            successful:
+              type: integer
+            failed:
+              type: integer
+    ContactResult:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [success, error]
+        contact:
+          $ref: '#/components/schemas/Contact'
+        error:
+          type: string
+    Contact:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string

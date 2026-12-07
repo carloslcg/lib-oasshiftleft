@@ -1,0 +1,215 @@
+openapi: 3.0.3
+info:
+  title: Deprecation Violations Test API
+  version: 1.0.0
+  description: API demonstrating deprecation standard violations
+
+paths:
+  # Violation: Deprecated without Sunset header
+  /v1/legacy/users:
+    get:
+      summary: Get legacy users (deprecated without Sunset)
+      operationId: getLegacyUsers
+      deprecated: true
+      responses:
+        '200':
+          description: Legacy user list without Sunset header
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+
+  # Violation: Deprecated without Deprecation header
+  /v1/legacy/products:
+    get:
+      summary: Get legacy products (Sunset but no Deprecation header)
+      operationId: getLegacyProducts
+      deprecated: true
+      responses:
+        '200':
+          description: Legacy products with Sunset but no Deprecation header
+          headers:
+            Sunset:
+              schema:
+                type: string
+                format: date-time
+              description: Endpoint removal date
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+
+  # Violation: Deprecated without migration guidance
+  /v1/legacy/orders:
+    post:
+      summary: Create legacy order (no migration guidance)
+      operationId: createLegacyOrder
+      deprecated: true
+      description: This endpoint is deprecated.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreate'
+      responses:
+        '201':
+          description: Order created
+          headers:
+            Sunset:
+              schema:
+                type: string
+                format: date-time
+              description: Endpoint removal date
+            Deprecation:
+              schema:
+                type: string
+              description: Deprecation notice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+
+  # Multiple violations: No Sunset, no Deprecation, no migration
+  /v1/legacy/invoices/{invoiceId}:
+    delete:
+      summary: Delete legacy invoice (multiple violations)
+      operationId: deleteLegacyInvoice
+      deprecated: true
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Invoice deleted
+
+  # Violation: PUT deprecated without proper headers
+  /v1/legacy/settings:
+    put:
+      summary: Update legacy settings
+      operationId: updateLegacySettings
+      deprecated: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Settings'
+      responses:
+        '200':
+          description: Settings updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+
+  # Violation: PATCH deprecated without migration guidance
+  /v1/legacy/profile:
+    patch:
+      summary: Patch legacy profile
+      operationId: patchLegacyProfile
+      deprecated: true
+      description: Deprecated endpoint.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfilePatch'
+      responses:
+        '200':
+          description: Profile updated
+          headers:
+            Sunset:
+              schema:
+                type: string
+                format: date-time
+            Deprecation:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+
+components:
+  schemas:
+    User:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+
+    Product:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+
+    Order:
+      type: object
+      required:
+        - id
+        - userId
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        total:
+          type: number
+
+    OrderCreate:
+      type: object
+      required:
+        - userId
+      properties:
+        userId:
+          type: string
+        items:
+          type: array
+          items:
+            type: object
+
+    Settings:
+      type: object
+      properties:
+        theme:
+          type: string
+        language:
+          type: string
+
+    Profile:
+      type: object
+      properties:
+        displayName:
+          type: string
+        avatar:
+          type: string
+
+    ProfilePatch:
+      type: object
+      properties:
+        displayName:
+          type: string

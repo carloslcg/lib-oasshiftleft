@@ -1,0 +1,85 @@
+openapi: 3.0.0
+info:
+  title: Invalid Test API
+  version: 1.0.0
+  # Missing description, contact, license
+
+servers:
+  - url: http://api.example.com  # HTTP instead of HTTPS
+    description: Production server
+
+# No security defined
+
+paths:
+  /user:  # Singular instead of plural
+    get:
+      summary: Get users
+      # Missing description
+      # Missing operationId
+      # No security requirement
+      requestBody:  # GET should not have request body
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Success
+          # Missing examples
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  # Inline schema instead of component reference
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                      # Missing description
+
+  /user/{userId}/activate:  # Unsafe GET (mutative action)
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        # Missing description
+        schema:
+          type: string
+    get:
+      summary: Activate user account
+      responses:
+        '200':
+          description: User activated
+
+  /userProfile:  # camelCase instead of kebab-case
+    post:
+      summary: Create user profile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':  # Should be 201 for creation
+          description: Profile created
+          # Missing Location header
+
+  /user-data/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    delete:
+      summary: Delete user data
+      responses:
+        '200':  # DELETE should have 204/404
+          description: Deleted
+          # Missing 404 response
+
+components:
+  schemas: {}  # No schemas defined (inline schemas used instead)

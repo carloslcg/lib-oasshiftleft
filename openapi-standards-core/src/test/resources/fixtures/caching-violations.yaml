@@ -1,0 +1,264 @@
+openapi: 3.0.3
+info:
+  title: Caching Violations Test API
+  version: 1.0.0
+  description: API demonstrating caching standard violations
+
+paths:
+  # Violations: GET without Cache-Control, POST without cache prevention
+  /v1/users:
+    get:
+      summary: Get user (no Cache-Control)
+      operationId: getUsersNoCacheControl
+      responses:
+        '200':
+          description: User data without cache headers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+    post:
+      summary: Create user (no cache prevention)
+      operationId: createUserNoCacheControl
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        '201':
+          description: User created without cache prevention
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  # Violations: GET without ETag, PUT/PATCH without cache prevention and optimistic locking
+  /v1/products/{productId}:
+    get:
+      summary: Get product (no conditional request support)
+      operationId: getProductNoConditional
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Product without ETag or Last-Modified
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: Cache control header
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+    put:
+      summary: Update product (no cache prevention)
+      operationId: updateProductNoCacheControl
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+      responses:
+        '200':
+          description: Product updated without cache prevention
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+    patch:
+      summary: Patch product (no optimistic locking, no cache prevention)
+      operationId: patchProductNoOptimisticLocking
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductPatch'
+      responses:
+        '200':
+          description: Product patched without optimistic locking and cache prevention
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+
+  # Violations: GET with ETag but no 304, DELETE without cache prevention, PATCH with If-Match but no 412
+  /v1/orders/{orderId}:
+    get:
+      summary: Get order (ETag but no 304 response)
+      operationId: getOrderNoNotModified
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order with ETag but missing 304
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: Entity tag
+            Cache-Control:
+              schema:
+                type: string
+              description: Cache control
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+    delete:
+      summary: Delete order (no cache prevention)
+      operationId: deleteOrderNoCacheControl
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Order deleted without cache prevention
+    patch:
+      summary: Patch order (If-Match but no 412)
+      operationId: patchOrderNo412
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: If-Match
+          in: header
+          schema:
+            type: string
+          description: ETag for optimistic locking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderPatch'
+      responses:
+        '200':
+          description: Order patched but missing 412 response
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: Cache control
+            ETag:
+              schema:
+                type: string
+              description: Updated ETag
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+
+  # Violation: PUT without optimistic locking support
+  /v1/users/{userId}:
+    put:
+      summary: Update user (no optimistic locking)
+      operationId: updateUserNoOptimisticLocking
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        '200':
+          description: User updated without optimistic locking
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: Cache control
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+components:
+  schemas:
+    User:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+
+    Product:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+
+    ProductPatch:
+      type: object
+      properties:
+        name:
+          type: string
+        price:
+          type: number
+
+    Order:
+      type: object
+      required:
+        - id
+        - userId
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        total:
+          type: number
+
+    OrderPatch:
+      type: object
+      properties:
+        total:
+          type: number

@@ -1,0 +1,55 @@
+openapi: 3.0.0
+info:
+  title: API with RFC 8288 Compliant Links
+  version: 1.0.0
+paths:
+  /resources/{resourceId}:
+    get:
+      operationId: getResource
+      parameters:
+        - name: resourceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Resource retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResourceWithRFC8288Links'
+components:
+  schemas:
+    ResourceWithRFC8288Links:
+      type: object
+      properties:
+        id:
+          type: string
+        data:
+          type: string
+        links:
+          type: object
+          properties:
+            self:
+              $ref: '#/components/schemas/RFC8288Link'
+            next:
+              $ref: '#/components/schemas/RFC8288Link'
+            prev:
+              $ref: '#/components/schemas/RFC8288Link'
+    RFC8288Link:
+      type: object
+      properties:
+        rel:
+          type: string
+          description: Relation type as per RFC 8288
+        href:
+          type: string
+          format: uri
+          description: Target URI
+        type:
+          type: string
+          description: Media type hint
+        title:
+          type: string
+          description: Human-readable link title
