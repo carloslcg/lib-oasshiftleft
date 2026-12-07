@@ -1,6 +1,7 @@
 package org.acme.openapi.rules;
 
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.ArrayList;
 import java.util.List;
@@ -93,10 +94,7 @@ public final class VersioningRules {
         }
 
         private void checkOperationRemoval(
-                String path,
-                io.swagger.v3.oas.models.PathItem oldPath,
-                io.swagger.v3.oas.models.PathItem newPath,
-                List<Violation> violations) {
+                String path, PathItem oldPath, PathItem newPath, List<Violation> violations) {
             if (oldPath.getGet() != null && newPath.getGet() == null)
                 violations.add(
                         createRemovalViolation("paths." + path + ".get", "GET operation removed"));

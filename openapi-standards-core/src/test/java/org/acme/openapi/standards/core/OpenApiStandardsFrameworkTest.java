@@ -1,7 +1,23 @@
 package org.acme.openapi.standards.core;
 
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.Paths;
+import io.swagger.v3.oas.models.media.Content;
+import io.swagger.v3.oas.models.media.MediaType;
+import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.parameters.QueryParameter;
+import io.swagger.v3.oas.models.responses.ApiResponse;
+import io.swagger.v3.oas.models.responses.ApiResponses;
+import java.util.List;
+import java.util.Set;
+import org.acme.openapi.parser.OpenApiParser;
+import org.acme.openapi.rules.RequirementLevel;
 import org.acme.openapi.standards.OpenApiStandards;
 import org.acme.openapi.violations.OpenApiValidationException;
+import org.acme.openapi.violations.Violation;
+import org.acme.openapi.violations.ViolationFormatter;
 import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.Test;
 
@@ -94,8 +110,8 @@ class OpenApiStandardsFrameworkTest implements WithAssertions {
                                         "titleMustStartWithValid",
                                         spec -> {
                                             if (!spec.getInfo().getTitle().startsWith("Valid")) {
-                                                return java.util.List.of(
-                                                        new org.acme.openapi.violations.Violation(
+                                                return List.of(
+                                                        new Violation(
                                                                 "titleMustStartWithValid",
                                                                 "Title must start with 'Valid'",
                                                                 "info.title",
@@ -104,7 +120,7 @@ class OpenApiStandardsFrameworkTest implements WithAssertions {
                                                                         + spec.getInfo().getTitle(),
                                                                 "Add 'Valid' prefix"));
                                             }
-                                            return java.util.List.of();
+                                            return List.of();
                                         })
                                 .validate())
                 .isInstanceOf(OpenApiValidationException.class);
@@ -153,9 +169,7 @@ class OpenApiStandardsFrameworkTest implements WithAssertions {
 
     @Test
     void shouldSupportDisablingReferenceResolution() {
-        var unresolved =
-                org.acme.openapi.parser.OpenApiParser.parseResource(
-                        "/fixtures/valid-api.yaml", false);
+        var unresolved = OpenApiParser.parseResource("/fixtures/valid-api.yaml", false);
 
         assertThat(unresolved).isNotNull();
         var userListSchema =
@@ -181,7 +195,7 @@ class OpenApiStandardsFrameworkTest implements WithAssertions {
                         .collectionsMustUsePluralNouns()
                         .checkDocumentation()
                         .allOperationsIncludeExamples()
-                        .getViolations(org.acme.openapi.rules.RequirementLevel.MUST);
+                        .getViolations(RequirementLevel.MUST);
 
         assertThat(mustViolations)
                 .isNotEmpty()
@@ -193,7 +207,7 @@ class OpenApiStandardsFrameworkTest implements WithAssertions {
                         .collectionsMustUsePluralNouns()
                         .checkDocumentation()
                         .allOperationsIncludeExamples()
-                        .getViolations(org.acme.openapi.rules.RequirementLevel.SHOULD);
+                        .getViolations(RequirementLevel.SHOULD);
 
         assertThat(shouldViolations)
                 .isNotEmpty()
@@ -210,44 +224,33 @@ class OpenApiStandardsFrameworkTest implements WithAssertions {
 
     @Test
     void shouldSupportOpenApi31SchemaTypesArray() {
-        var spec = new io.swagger.v3.oas.models.OpenAPI().openapi("3.1.0");
-        var limitSchema = new io.swagger.v3.oas.models.media.Schema<>();
-        limitSchema.setTypes(java.util.Set.of("integer", "null"));
+        var spec = new OpenAPI().openapi("3.1.0");
+        var limitSchema = new Schema<>();
+        limitSchema.setTypes(Set.of("integer", "null"));
 
-        var itemsSchema = new io.swagger.v3.oas.models.media.Schema<>();
-        itemsSchema.setTypes(java.util.Set.of("array", "null"));
+        var itemsSchema = new Schema<>();
+        itemsSchema.setTypes(Set.of("array", "null"));
 
         var op =
-                new io.swagger.v3.oas.models.Operation()
-                        .addParametersItem(
-                                new io.swagger.v3.oas.models.parameters.QueryParameter()
-                                        .name("limit")
-                                        .schema(limitSchema))
-                        .addParametersItem(
-                                new io.swagger.v3.oas.models.parameters.QueryParameter()
-                                        .name("offset")
-                                        .schema(limitSchema))
+                new Operation()
+                        .addParametersItem(new QueryParameter().name("limit").schema(limitSchema))
+                        .addParametersItem(new QueryParameter().name("offset").schema(limitSchema))
                         .responses(
-                                new io.swagger.v3.oas.models.responses.ApiResponses()
+                                new ApiResponses()
                                         .addApiResponse(
                                                 "200",
-                                                new io.swagger.v3.oas.models.responses.ApiResponse()
+                                                new ApiResponse()
                                                         .description("OK")
                                                         .content(
-                                                                new io.swagger.v3.oas.models.media
-                                                                                .Content()
+                                                                new Content()
                                                                         .addMediaType(
                                                                                 "application/json",
-                                                                                new io.swagger.v3
-                                                                                                .oas
-                                                                                                .models
-                                                                                                .media
-                                                                                                .MediaType()
+                                                                                new MediaType()
                                                                                         .schema(
                                                                                                 itemsSchema)))));
 
-        var paths = new io.swagger.v3.oas.models.Paths();
-        paths.addPathItem("/v1/items", new io.swagger.v3.oas.models.PathItem().get(op));
+        var paths = new Paths();
+        paths.addPathItem("/v1/items", new PathItem().get(op));
         spec.setPaths(paths);
 
         assertThatNoException()
@@ -270,7 +273,7 @@ class OpenApiStandardsFrameworkTest implements WithAssertions {
                         .collectionsMustUsePluralNouns()
                         .getViolations();
 
-        var json = org.acme.openapi.violations.ViolationFormatter.formatJson(violations);
+        var json = ViolationFormatter.formatJson(violations);
 
         assertThat(json)
                 .startsWith("{")

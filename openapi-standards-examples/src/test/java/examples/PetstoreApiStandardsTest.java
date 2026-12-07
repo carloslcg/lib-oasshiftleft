@@ -1,6 +1,8 @@
 package examples;
 
+import java.util.List;
 import org.acme.openapi.standards.OpenApiStandards;
+import org.acme.openapi.violations.Violation;
 import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.Test;
 
@@ -186,8 +188,8 @@ class PetstoreApiStandardsTest implements WithAssertions {
                         spec -> {
                             String version = spec.getInfo().getVersion();
                             if (!version.startsWith("1.")) {
-                                return java.util.List.of(
-                                        new org.acme.openapi.violations.Violation(
+                                return List.of(
+                                        new Violation(
                                                 "apiVersionMustBeV1",
                                                 "API version must be 1.x for compatibility",
                                                 "info.version",
@@ -195,7 +197,7 @@ class PetstoreApiStandardsTest implements WithAssertions {
                                                 "1.0.0",
                                                 "Update version to 1.x range"));
                             }
-                            return java.util.List.of();
+                            return List.of();
                         })
                 .validate();
     }

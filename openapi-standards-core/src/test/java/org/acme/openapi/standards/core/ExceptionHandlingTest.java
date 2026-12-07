@@ -2,8 +2,11 @@ package org.acme.openapi.standards.core;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
+import java.util.List;
 import org.acme.openapi.standards.OpenApiStandards;
+import org.acme.openapi.violations.OpenApiValidationException;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -193,7 +196,7 @@ class ExceptionHandlingTest {
                 OpenApiStandards.fromResource("/fixtures/valid-api.yaml")
                         .checkResourceNaming()
                         .collectionsMustUsePluralNouns()
-                        .checkCustom("alwaysPass", spec -> java.util.List.of())
+                        .checkCustom("alwaysPass", spec -> List.of())
                         .isValid();
 
         assertThat(withCustom).isTrue();
@@ -202,8 +205,8 @@ class ExceptionHandlingTest {
     @Test
     void validationException_shouldIncludeDocumentedJustifications() {
         var exception =
-                org.assertj.core.api.Assertions.catchThrowableOfType(
-                        org.acme.openapi.violations.OpenApiValidationException.class,
+                catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
                                         .checkSecurity()

@@ -3,6 +3,12 @@ package org.acme.openapi.standards.operational;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.Paths;
+import io.swagger.v3.oas.models.responses.ApiResponse;
+import io.swagger.v3.oas.models.responses.ApiResponses;
 import org.acme.openapi.standards.OpenApiStandards;
 import org.acme.openapi.violations.OpenApiValidationException;
 import org.junit.jupiter.api.Test;
@@ -84,21 +90,18 @@ class StatusCodeStandardsTest {
 
     @Test
     void successResponsesMustUse2xx_whenOperationHasOnlyNon2xxResponses_shouldReportViolation() {
-        var spec = new io.swagger.v3.oas.models.OpenAPI();
-        var paths = new io.swagger.v3.oas.models.Paths();
+        var spec = new OpenAPI();
+        var paths = new Paths();
         var op =
-                new io.swagger.v3.oas.models.Operation()
+                new Operation()
                         .responses(
-                                new io.swagger.v3.oas.models.responses.ApiResponses()
+                                new ApiResponses()
                                         .addApiResponse(
-                                                "302",
-                                                new io.swagger.v3.oas.models.responses.ApiResponse()
-                                                        .description("Redirect"))
+                                                "302", new ApiResponse().description("Redirect"))
                                         .addApiResponse(
                                                 "400",
-                                                new io.swagger.v3.oas.models.responses.ApiResponse()
-                                                        .description("Bad request")));
-        paths.addPathItem("/v1/items", new io.swagger.v3.oas.models.PathItem().get(op));
+                                                new ApiResponse().description("Bad request")));
+        paths.addPathItem("/v1/items", new PathItem().get(op));
         spec.setPaths(paths);
 
         var exception =

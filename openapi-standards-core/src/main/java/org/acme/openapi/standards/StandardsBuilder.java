@@ -1,6 +1,7 @@
 package org.acme.openapi.standards;
 
 import io.swagger.v3.oas.models.OpenAPI;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import org.acme.openapi.engine.RuleExecutor;
@@ -12,7 +13,7 @@ import org.acme.openapi.violations.Violation;
 public final class StandardsBuilder {
 
     private final ValidationContext context;
-    private final List<CompatibilityRule> compatibilityRules = new java.util.ArrayList<>();
+    private final List<CompatibilityRule> compatibilityRules = new ArrayList<>();
 
     public StandardsBuilder(OpenAPI spec) {
         this.context = new ValidationContext(spec);
@@ -1131,7 +1132,7 @@ public final class StandardsBuilder {
      * @param oldSpec Previous version of the specification for compatibility checks
      */
     public List<Violation> getViolations(OpenAPI oldSpec) {
-        var violations = new java.util.ArrayList<>(getViolations());
+        var violations = new ArrayList<>(getViolations());
 
         for (var rule : compatibilityRules) {
             violations.addAll(rule.validate(oldSpec, context.getSpec()));

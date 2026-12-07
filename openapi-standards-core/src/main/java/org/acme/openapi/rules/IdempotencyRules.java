@@ -2,6 +2,7 @@ package org.acme.openapi.rules;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
+import java.util.ArrayList;
 import java.util.List;
 import org.acme.openapi.violations.Violation;
 
@@ -26,7 +27,7 @@ public final class IdempotencyRules {
 
         @Override
         public List<Violation> validate(OpenAPI openApi) {
-            var violations = new java.util.ArrayList<Violation>();
+            var violations = new ArrayList<Violation>();
 
             openApi.getPaths()
                     .forEach((path, pathItem) -> {
@@ -86,7 +87,7 @@ public final class IdempotencyRules {
 
         @Override
         public List<Violation> validate(OpenAPI openApi) {
-            var violations = new java.util.ArrayList<Violation>();
+            var violations = new ArrayList<Violation>();
 
             openApi.getPaths()
                     .forEach((path, pathItem) -> {
@@ -156,7 +157,7 @@ public final class IdempotencyRules {
 
         @Override
         public List<Violation> validate(OpenAPI openApi) {
-            var violations = new java.util.ArrayList<Violation>();
+            var violations = new ArrayList<Violation>();
 
             openApi.getPaths()
                     .forEach((path, pathItem) -> {

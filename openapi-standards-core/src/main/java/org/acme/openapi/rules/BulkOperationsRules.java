@@ -2,9 +2,11 @@ package org.acme.openapi.rules;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.responses.ApiResponse;
+import java.util.ArrayList;
 import java.util.List;
 import org.acme.openapi.violations.Violation;
 
@@ -26,7 +28,7 @@ public final class BulkOperationsRules {
 
         @Override
         public List<Violation> validate(OpenAPI openApi) {
-            var violations = new java.util.ArrayList<Violation>();
+            var violations = new ArrayList<Violation>();
 
             // Check for collection endpoints that might benefit from bulk operations
             openApi.getPaths()
@@ -47,9 +49,7 @@ public final class BulkOperationsRules {
         }
 
         private void checkForBulkOperations(
-                String path,
-                io.swagger.v3.oas.models.PathItem pathItem,
-                List<Violation> violations) {
+                String path, PathItem pathItem, List<Violation> violations) {
             // Check if POST accepts array for bulk create
             var hasBulkCreate = false;
             if (pathItem.getPost() != null) {
@@ -101,7 +101,7 @@ public final class BulkOperationsRules {
 
         @Override
         public List<Violation> validate(OpenAPI openApi) {
-            var violations = new java.util.ArrayList<Violation>();
+            var violations = new ArrayList<Violation>();
 
             openApi.getPaths()
                     .forEach((path, pathItem) -> {
@@ -167,7 +167,7 @@ public final class BulkOperationsRules {
 
         @Override
         public List<Violation> validate(OpenAPI openApi) {
-            var violations = new java.util.ArrayList<Violation>();
+            var violations = new ArrayList<Violation>();
 
             openApi.getPaths()
                     .forEach((path, pathItem) -> {
@@ -249,7 +249,7 @@ public final class BulkOperationsRules {
 
         @Override
         public List<Violation> validate(OpenAPI openApi) {
-            var violations = new java.util.ArrayList<Violation>();
+            var violations = new ArrayList<Violation>();
 
             openApi.getPaths()
                     .forEach((path, pathItem) -> {

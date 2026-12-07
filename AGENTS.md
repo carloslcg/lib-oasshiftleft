@@ -33,6 +33,7 @@ For comprehensive architectural context, module maps, as-built design decisions,
    - Use **Records** for data-carrying classes (e.g., `Violation`).
    - Use **Sealed Interfaces** / pattern matching where hierarchical types apply.
    - Use `var` for local variables where the type is obvious from context.
+   - **Never Use FQDNs in Code**: Always add explicit `import` (or `import static`) statements instead of inline fully qualified class names (e.g., use `List.of(...)` with `import java.util.List;`, never `java.util.List.of(...)`).
 4. **Clean Code Mandate**:
    - Remove "what" comments (e.g., `// Set name`).
    - Use descriptive naming to make "how" comments unnecessary.
