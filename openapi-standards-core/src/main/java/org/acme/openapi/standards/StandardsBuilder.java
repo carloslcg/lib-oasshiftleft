@@ -502,6 +502,13 @@ public final class StandardsBuilder {
         return new ExceptionalRule(this, context, rule);
     }
 
+    /** MUST: Operations define at least one 2xx success status code (Manifesto §3.1). */
+    public ExceptionalRule successResponsesMustUse2xx() {
+        var rule = new StatusCodeRules.SuccessResponsesMustUse2xxRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
     /**
      * Validates that 429 Too Many Requests responses include Retry-After header.
      *
@@ -1077,7 +1084,7 @@ public final class StandardsBuilder {
         var violations = getViolations();
 
         if (!violations.isEmpty()) {
-            throw new OpenApiValidationException(violations);
+            throw new OpenApiValidationException(violations, context.getJustificationsByRuleName());
         }
     }
 
@@ -1091,13 +1098,31 @@ public final class StandardsBuilder {
         var violations = getViolations(oldSpec);
 
         if (!violations.isEmpty()) {
-            throw new OpenApiValidationException(violations);
+            throw new OpenApiValidationException(violations, context.getJustificationsByRuleName());
         }
     }
 
     /** Execute validation and return violations without throwing. */
     public List<Violation> getViolations() {
         return RuleExecutor.execute(context);
+    }
+
+    /** Execute only rules at the specified {@link RequirementLevel} and return their violations. */
+    public List<Violation> getViolations(RequirementLevel level) {
+        return RuleExecutor.execute(context, level);
+    }
+
+    /**
+     * Execute only {@link RequirementLevel#MUST} rules and throw if any MUST violations are found.
+     * SHOULD and MAY rules are ignored.
+     */
+    public void validateMustOnly() {
+        var mustViolations = getViolations(RequirementLevel.MUST);
+
+        if (!mustViolations.isEmpty()) {
+            throw new OpenApiValidationException(
+                    mustViolations, context.getJustificationsByRuleName());
+        }
     }
 
     /**

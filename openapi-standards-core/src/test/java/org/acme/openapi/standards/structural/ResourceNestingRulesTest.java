@@ -25,12 +25,12 @@ class ResourceNestingRulesTest {
     void maximumDepth_whenExceeds3Levels_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/nesting-violations.yaml")
                                         .checkResourceNesting()
                                         .maximumDepth(3)
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -70,12 +70,12 @@ class ResourceNestingRulesTest {
         // Setting limit to 4 should allow previously failing paths
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/nesting-violations.yaml")
                                         .checkResourceNesting()
                                         .maximumDepth(4)
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         // Should still have violations for 6-level path
         assertThat(exception).isNotNull();
@@ -89,12 +89,12 @@ class ResourceNestingRulesTest {
         // Depth of 1 should only allow flat paths like /users
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/nesting-violations.yaml")
                                         .checkResourceNesting()
                                         .maximumDepth(1)
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         // Should reject all nested paths
@@ -117,12 +117,12 @@ class ResourceNestingRulesTest {
         // Depth of 0 should theoretically reject all paths (edge case)
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/nesting-violations.yaml")
                                         .checkResourceNesting()
                                         .maximumDepth(0)
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations()).isNotEmpty();

@@ -138,8 +138,8 @@ public final class SchemaRules {
             }
 
             // Check if it's a complex schema (object with properties, array with items, etc.)
-            return (schema.getType() != null && schema.getType().equals("object"))
-                    || (schema.getType() != null && schema.getType().equals("array"))
+            return Schemas.hasType(schema, "object")
+                    || Schemas.hasType(schema, "array")
                     || schema.getProperties() != null;
         }
 

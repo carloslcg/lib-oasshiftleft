@@ -347,17 +347,16 @@ public final class DocumentationRules {
                 return violations;
             }
 
-            Map<String, Schema> schemas = spec.getComponents().getSchemas();
+            var schemas = spec.getComponents().getSchemas();
 
-            for (Map.Entry<String, Schema> schemaEntry : schemas.entrySet()) {
-                String schemaName = schemaEntry.getKey();
-                Schema schema = schemaEntry.getValue();
+            for (var schemaEntry : schemas.entrySet()) {
+                var schemaName = schemaEntry.getKey();
+                Schema<?> schema = schemaEntry.getValue();
 
                 if (schema.getProperties() != null) {
-                    Map<String, Schema> properties = schema.getProperties();
-                    for (Map.Entry<String, Schema> propEntry : properties.entrySet()) {
-                        String propName = propEntry.getKey();
-                        Schema propSchema = propEntry.getValue();
+                    for (var propEntry : schema.getProperties().entrySet()) {
+                        var propName = propEntry.getKey();
+                        Schema<?> propSchema = propEntry.getValue();
 
                         if (isEmpty(propSchema.getDescription())) {
                             violations.add(

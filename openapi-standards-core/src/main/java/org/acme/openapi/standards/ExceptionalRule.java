@@ -1,7 +1,12 @@
 package org.acme.openapi.standards;
 
+import io.swagger.v3.oas.models.OpenAPI;
+import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
+import org.acme.openapi.rules.RequirementLevel;
 import org.acme.openapi.rules.ValidationRule;
+import org.acme.openapi.violations.Violation;
 
 /**
  * Decorator for a registered validation rule that allows adding exceptions and justifications.
@@ -69,6 +74,47 @@ public final class ExceptionalRule {
 
     public void validate() {
         builder.validate();
+    }
+
+    public void validate(OpenAPI oldSpec) {
+        builder.validate(oldSpec);
+    }
+
+    public void validateMustOnly() {
+        builder.validateMustOnly();
+    }
+
+    public List<Violation> getViolations() {
+        return builder.getViolations();
+    }
+
+    public List<Violation> getViolations(RequirementLevel level) {
+        return builder.getViolations(level);
+    }
+
+    public List<Violation> getViolations(OpenAPI oldSpec) {
+        return builder.getViolations(oldSpec);
+    }
+
+    public boolean isValid() {
+        return builder.isValid();
+    }
+
+    public boolean isValid(OpenAPI oldSpec) {
+        return builder.isValid(oldSpec);
+    }
+
+    public StandardsBuilder detectBreakingChanges() {
+        return builder.detectBreakingChanges();
+    }
+
+    public StandardsBuilder checkCustom(Function<OpenAPI, List<Violation>> validator) {
+        return builder.checkCustom(validator);
+    }
+
+    public StandardsBuilder checkCustom(
+            String ruleName, Function<OpenAPI, List<Violation>> validator) {
+        return builder.checkCustom(ruleName, validator);
     }
 
     public StandardsBuilder checkSchema() {

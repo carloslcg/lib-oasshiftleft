@@ -24,12 +24,12 @@ class FilteringRulesTest {
     void allFilterParametersDocumented_withoutDescriptions_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/filtering-violations.yaml")
                                         .checkFiltering()
                                         .allFilterParametersDocumented()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -52,12 +52,12 @@ class FilteringRulesTest {
     void allFilterParametersDocumented_shouldDetectStatusFilterViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/filtering-violations.yaml")
                                         .checkFiltering()
                                         .allFilterParametersDocumented()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -69,12 +69,12 @@ class FilteringRulesTest {
     void allFilterParametersDocumented_shouldDetectTypeFilterViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/filtering-violations.yaml")
                                         .checkFiltering()
                                         .allFilterParametersDocumented()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -85,12 +85,12 @@ class FilteringRulesTest {
     void allFilterParametersDocumented_shouldDetectCategoryFilterViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/filtering-violations.yaml")
                                         .checkFiltering()
                                         .allFilterParametersDocumented()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -102,12 +102,12 @@ class FilteringRulesTest {
     void allFilterParametersDocumented_shouldDetectPriceRangeViolations() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/filtering-violations.yaml")
                                         .checkFiltering()
                                         .allFilterParametersDocumented()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -121,12 +121,12 @@ class FilteringRulesTest {
     void allFilterParametersDocumented_shouldDetectBooleanFilterViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/filtering-violations.yaml")
                                         .checkFiltering()
                                         .allFilterParametersDocumented()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -138,12 +138,12 @@ class FilteringRulesTest {
     void allFilterParametersDocumented_shouldDetectSearchQueryViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/filtering-violations.yaml")
                                         .checkFiltering()
                                         .allFilterParametersDocumented()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -154,12 +154,12 @@ class FilteringRulesTest {
     void allFilterParametersDocumented_shouldDetectDateRangeViolations() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/filtering-violations.yaml")
                                         .checkFiltering()
                                         .allFilterParametersDocumented()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -174,12 +174,12 @@ class FilteringRulesTest {
         // Pagination params (limit, offset) should not be flagged as filter violations
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/filtering-violations.yaml")
                                         .checkFiltering()
                                         .allFilterParametersDocumented()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         // Should not flag 'limit' parameter in /users endpoint
@@ -213,12 +213,12 @@ class FilteringRulesTest {
     void filteringRules_shouldProvideDetailedViolationInfo() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/filtering-violations.yaml")
                                         .checkFiltering()
                                         .allFilterParametersDocumented()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())

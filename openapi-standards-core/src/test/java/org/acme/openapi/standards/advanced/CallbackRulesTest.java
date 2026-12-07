@@ -25,12 +25,12 @@ class CallbackRulesTest {
     void callbackSchemaValidation_withoutSchemas_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/callback-violations.yaml")
                                         .checkCallback()
                                         .callbackSchemaValidation()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -53,12 +53,12 @@ class CallbackRulesTest {
     void callbackSchemaValidation_shouldDetectMissingRequestBodySchema() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/callback-violations.yaml")
                                         .checkCallback()
                                         .callbackSchemaValidation()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -71,12 +71,12 @@ class CallbackRulesTest {
     void callbackSchemaValidation_shouldDetectMissingResponseSchema() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/callback-violations.yaml")
                                         .checkCallback()
                                         .callbackSchemaValidation()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -89,12 +89,12 @@ class CallbackRulesTest {
     void callbackSchemaValidation_shouldDetectMultipleMissingSchemas() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/callback-violations.yaml")
                                         .checkCallback()
                                         .callbackSchemaValidation()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -135,12 +135,12 @@ class CallbackRulesTest {
     void callbackSchemaValidation_shouldValidateAllResponseCodes() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/callback-violations.yaml")
                                         .checkCallback()
                                         .callbackSchemaValidation()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         // Should detect missing schemas in both 200, 500 responses
@@ -155,12 +155,12 @@ class CallbackRulesTest {
     void callbackRules_shouldProvideDetailedViolationInfo() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/callback-violations.yaml")
                                         .checkCallback()
                                         .callbackSchemaValidation()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())

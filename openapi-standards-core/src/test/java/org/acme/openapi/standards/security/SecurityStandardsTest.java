@@ -24,12 +24,12 @@ class SecurityStandardsTest {
     void productionServersMustUseHttps_withHttpServer_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/security-violations.yaml")
                                         .checkSecurity()
                                         .productionServersMustUseHttps()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -55,12 +55,12 @@ class SecurityStandardsTest {
     void allEndpointsRequireAuthByDefault_withUnsecuredEndpoint_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/security-violations.yaml")
                                         .checkSecurity()
                                         .allEndpointsRequireAuthByDefault()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -86,12 +86,12 @@ class SecurityStandardsTest {
     void noBasicAuthOverHttp_withBasicAuthOnHttp_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/security-violations.yaml")
                                         .checkSecurity()
                                         .noBasicAuthOverHttp()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -117,12 +117,12 @@ class SecurityStandardsTest {
     void noSensitiveDataInUrls_withPasswordInQuery_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/security-violations.yaml")
                                         .checkSecurity()
                                         .noSensitiveDataInUrls()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -135,12 +135,12 @@ class SecurityStandardsTest {
     void noSensitiveDataInUrls_withSsnInPath_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/security-violations.yaml")
                                         .checkSecurity()
                                         .noSensitiveDataInUrls()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations()).hasSizeGreaterThanOrEqualTo(2);

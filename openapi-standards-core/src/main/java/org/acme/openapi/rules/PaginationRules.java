@@ -109,7 +109,7 @@ public final class PaginationRules {
             }
 
             // Check if schema is array type
-            return "array".equals(jsonContent.getSchema().getType());
+            return Schemas.hasType(jsonContent.getSchema(), "array");
         }
 
         private boolean isPaginationParam(Parameter param, String expectedName) {

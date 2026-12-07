@@ -25,12 +25,12 @@ class CorsRulesTest {
     void noWildcardOriginWithCredentials_withWildcardAndCredentials_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/cors-violations.yaml")
                                         .checkCors()
                                         .noWildcardOriginWithCredentials()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -53,12 +53,12 @@ class CorsRulesTest {
     void noWildcardOriginWithCredentials_shouldDetectGetViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/cors-violations.yaml")
                                         .checkCors()
                                         .noWildcardOriginWithCredentials()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -69,12 +69,12 @@ class CorsRulesTest {
     void noWildcardOriginWithCredentials_shouldDetectPostViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/cors-violations.yaml")
                                         .checkCors()
                                         .noWildcardOriginWithCredentials()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -85,12 +85,12 @@ class CorsRulesTest {
     void noWildcardOriginWithCredentials_shouldDetectOptionsPreflightViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/cors-violations.yaml")
                                         .checkCors()
                                         .noWildcardOriginWithCredentials()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -136,12 +136,12 @@ class CorsRulesTest {
     void corsRules_shouldProvideDetailedViolationInfo() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/cors-violations.yaml")
                                         .checkCors()
                                         .noWildcardOriginWithCredentials()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())

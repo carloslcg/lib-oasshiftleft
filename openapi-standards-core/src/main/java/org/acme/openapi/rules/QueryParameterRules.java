@@ -174,7 +174,7 @@ public final class QueryParameterRules {
                                             "Add schema with type",
                                             "Define schema with type (string, integer,"
                                                     + " boolean, array)"));
-                        } else if (p.getSchema().getType() == null) {
+                        } else if (Schemas.primaryType(p.getSchema()) == null) {
                             violations.add(
                                     new Violation(
                                             "queryParametersHaveSchema",
@@ -254,7 +254,7 @@ public final class QueryParameterRules {
                     || nameLower.endsWith("at")
                     || nameLower.endsWith("before")
                     || nameLower.endsWith("after")) {
-                if (!"string".equals(param.getSchema().getType())
+                if (!Schemas.hasType(param.getSchema(), "string")
                         || !"date-time".equals(param.getSchema().getFormat())) {
                     violations.add(
                             new Violation(
@@ -268,7 +268,7 @@ public final class QueryParameterRules {
                                             + ".parameters."
                                             + param.getName(),
                                     null,
-                                    "Type: " + param.getSchema().getType(),
+                                    "Type: " + Schemas.primaryType(param.getSchema()),
                                     "Type: string, format: date-time",
                                     "Use type: string with format: date-time for date/time"
                                             + " parameters"));
@@ -279,7 +279,7 @@ public final class QueryParameterRules {
             if (nameLower.startsWith("is")
                     || nameLower.startsWith("has")
                     || nameLower.startsWith("enable")) {
-                if (!"boolean".equals(param.getSchema().getType())) {
+                if (!Schemas.hasType(param.getSchema(), "boolean")) {
                     violations.add(
                             new Violation(
                                     "filteringParametersAreTyped",
@@ -291,7 +291,7 @@ public final class QueryParameterRules {
                                             + ".parameters."
                                             + param.getName(),
                                     null,
-                                    "Type: " + param.getSchema().getType(),
+                                    "Type: " + Schemas.primaryType(param.getSchema()),
                                     "Type: boolean",
                                     "Use type: boolean for is*/has*/enable* parameters"));
                 }
@@ -354,7 +354,7 @@ public final class QueryParameterRules {
 
             // Check limit/pageSize parameters
             if (nameLower.equals("limit") || nameLower.equals("pagesize")) {
-                if (!"integer".equals(param.getSchema().getType())) {
+                if (!Schemas.hasType(param.getSchema(), "integer")) {
                     violations.add(
                             new Violation(
                                     "reservedParameterNamesFollowConvention",
@@ -366,7 +366,7 @@ public final class QueryParameterRules {
                                             + ".parameters."
                                             + param.getName(),
                                     null,
-                                    "Type: " + param.getSchema().getType(),
+                                    "Type: " + Schemas.primaryType(param.getSchema()),
                                     "Type: integer",
                                     "Use type: integer for limit/pageSize parameters"));
                 }
@@ -374,7 +374,7 @@ public final class QueryParameterRules {
 
             // Check offset/page parameters
             if (nameLower.equals("offset") || nameLower.equals("page")) {
-                if (!"integer".equals(param.getSchema().getType())) {
+                if (!Schemas.hasType(param.getSchema(), "integer")) {
                     violations.add(
                             new Violation(
                                     "reservedParameterNamesFollowConvention",
@@ -386,7 +386,7 @@ public final class QueryParameterRules {
                                             + ".parameters."
                                             + param.getName(),
                                     null,
-                                    "Type: " + param.getSchema().getType(),
+                                    "Type: " + Schemas.primaryType(param.getSchema()),
                                     "Type: integer",
                                     "Use type: integer for offset/page parameters"));
                 }
@@ -394,7 +394,7 @@ public final class QueryParameterRules {
 
             // Check sort/sortBy parameters
             if (nameLower.equals("sort") || nameLower.equals("sortby")) {
-                if (!"string".equals(param.getSchema().getType())) {
+                if (!Schemas.hasType(param.getSchema(), "string")) {
                     violations.add(
                             new Violation(
                                     "reservedParameterNamesFollowConvention",
@@ -406,7 +406,7 @@ public final class QueryParameterRules {
                                             + ".parameters."
                                             + param.getName(),
                                     null,
-                                    "Type: " + param.getSchema().getType(),
+                                    "Type: " + Schemas.primaryType(param.getSchema()),
                                     "Type: string",
                                     "Use type: string for sort/sortBy parameters"));
                 }

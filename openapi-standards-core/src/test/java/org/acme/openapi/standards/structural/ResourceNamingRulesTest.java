@@ -24,12 +24,12 @@ class ResourceNamingRulesTest {
     void collectionsMustUsePluralNouns_withSingularResource_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
                                         .checkResourceNaming()
                                         .collectionsMustUsePluralNouns()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -66,12 +66,12 @@ class ResourceNamingRulesTest {
     void pathSegmentsMustUseKebabCase_withCamelCase_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
                                         .checkResourceNaming()
                                         .pathSegmentsMustUseKebabCase()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -84,12 +84,12 @@ class ResourceNamingRulesTest {
     void pathSegmentsMustUseKebabCase_withSnakeCase_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
                                         .checkResourceNaming()
                                         .pathSegmentsMustUseKebabCase()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations()).isNotEmpty();
@@ -112,12 +112,12 @@ class ResourceNamingRulesTest {
     void collectionsMustUsePluralNouns_shouldProvideDetailedViolationInfo() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
                                         .checkResourceNaming()
                                         .collectionsMustUsePluralNouns()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -134,12 +134,12 @@ class ResourceNamingRulesTest {
     void pathSegmentsMustUseKebabCase_shouldProvideDetailedViolationInfo() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
                                         .checkResourceNaming()
                                         .pathSegmentsMustUseKebabCase()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())

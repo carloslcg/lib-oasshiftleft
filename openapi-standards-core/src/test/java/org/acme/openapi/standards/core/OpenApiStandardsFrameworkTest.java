@@ -60,12 +60,12 @@ class OpenApiStandardsFrameworkTest implements WithAssertions {
     void shouldReportMultipleViolations() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
                                         .checkResourceNaming()
                                         .collectionsMustUsePluralNouns()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -138,16 +138,144 @@ class OpenApiStandardsFrameworkTest implements WithAssertions {
     void shouldDetectMissingVersioning() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
                                         .checkVersioning()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
                 .isNotEmpty()
                 .extracting("ruleName")
                 .contains("pathsMustIncludeVersion");
+    }
+
+    @Test
+    void shouldSupportDisablingReferenceResolution() {
+        var unresolved =
+                org.acme.openapi.parser.OpenApiParser.parseResource(
+                        "/fixtures/valid-api.yaml", false);
+
+        assertThat(unresolved).isNotNull();
+        var userListSchema =
+                unresolved
+                        .getPaths()
+                        .get("/users")
+                        .getGet()
+                        .getResponses()
+                        .get("200")
+                        .getContent()
+                        .get("application/json")
+                        .getSchema();
+        assertThat(userListSchema.get$ref()).isEqualTo("#/components/schemas/UserList");
+    }
+
+    @Test
+    void shouldSupportSeverityAwareValidation() {
+        // invalid-api.yaml has SHOULD violations (e.g., allOperationsIncludeExamples)
+        // and MUST violations (e.g., collectionsMustUsePluralNouns)
+        var mustViolations =
+                OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
+                        .checkResourceNaming()
+                        .collectionsMustUsePluralNouns()
+                        .checkDocumentation()
+                        .allOperationsIncludeExamples()
+                        .getViolations(org.acme.openapi.rules.RequirementLevel.MUST);
+
+        assertThat(mustViolations)
+                .isNotEmpty()
+                .allMatch(v -> v.ruleName().equals("collectionsMustUsePluralNouns"));
+
+        var shouldViolations =
+                OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
+                        .checkResourceNaming()
+                        .collectionsMustUsePluralNouns()
+                        .checkDocumentation()
+                        .allOperationsIncludeExamples()
+                        .getViolations(org.acme.openapi.rules.RequirementLevel.SHOULD);
+
+        assertThat(shouldViolations)
+                .isNotEmpty()
+                .allMatch(v -> v.ruleName().equals("allOperationsIncludeExamples"));
+
+        // validateMustOnly passes when only SHOULD rules fail
+        assertThatNoException()
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
+                                .checkDocumentation()
+                                .allOperationsIncludeExamples()
+                                .validateMustOnly());
+    }
+
+    @Test
+    void shouldSupportOpenApi31SchemaTypesArray() {
+        var spec = new io.swagger.v3.oas.models.OpenAPI().openapi("3.1.0");
+        var limitSchema = new io.swagger.v3.oas.models.media.Schema<>();
+        limitSchema.setTypes(java.util.Set.of("integer", "null"));
+
+        var itemsSchema = new io.swagger.v3.oas.models.media.Schema<>();
+        itemsSchema.setTypes(java.util.Set.of("array", "null"));
+
+        var op =
+                new io.swagger.v3.oas.models.Operation()
+                        .addParametersItem(
+                                new io.swagger.v3.oas.models.parameters.QueryParameter()
+                                        .name("limit")
+                                        .schema(limitSchema))
+                        .addParametersItem(
+                                new io.swagger.v3.oas.models.parameters.QueryParameter()
+                                        .name("offset")
+                                        .schema(limitSchema))
+                        .responses(
+                                new io.swagger.v3.oas.models.responses.ApiResponses()
+                                        .addApiResponse(
+                                                "200",
+                                                new io.swagger.v3.oas.models.responses.ApiResponse()
+                                                        .description("OK")
+                                                        .content(
+                                                                new io.swagger.v3.oas.models.media
+                                                                                .Content()
+                                                                        .addMediaType(
+                                                                                "application/json",
+                                                                                new io.swagger.v3
+                                                                                                .oas
+                                                                                                .models
+                                                                                                .media
+                                                                                                .MediaType()
+                                                                                        .schema(
+                                                                                                itemsSchema)))));
+
+        var paths = new io.swagger.v3.oas.models.Paths();
+        paths.addPathItem("/v1/items", new io.swagger.v3.oas.models.PathItem().get(op));
+        spec.setPaths(paths);
+
+        assertThatNoException()
+                .isThrownBy(() ->
+                        OpenApiStandards.from(spec)
+                                .checkQueryParameter()
+                                .queryParametersHaveSchema()
+                                .checkQueryParameter()
+                                .reservedParameterNamesFollowConvention()
+                                .checkPagination()
+                                .collectionsSupportPagination()
+                                .validate());
+    }
+
+    @Test
+    void shouldFormatViolationsAsJson() {
+        var violations =
+                OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
+                        .checkResourceNaming()
+                        .collectionsMustUsePluralNouns()
+                        .getViolations();
+
+        var json = org.acme.openapi.violations.ViolationFormatter.formatJson(violations);
+
+        assertThat(json)
+                .startsWith("{")
+                .contains("\"violationCount\":")
+                .contains("\"ruleName\": \"collectionsMustUsePluralNouns\"")
+                .contains("\"location\": \"paths./user\"");
     }
 }

@@ -25,12 +25,12 @@ class WebhookRulesTest {
     void webhookSecurityValidation_withoutSecurity_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/webhook-violations.yaml")
                                         .checkWebhook()
                                         .webhookSecurityValidation()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -53,12 +53,12 @@ class WebhookRulesTest {
     void webhookSecurityValidation_shouldDetectOrderCreatedViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/webhook-violations.yaml")
                                         .checkWebhook()
                                         .webhookSecurityValidation()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -69,12 +69,12 @@ class WebhookRulesTest {
     void webhookSecurityValidation_shouldDetectPaymentProcessedViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/webhook-violations.yaml")
                                         .checkWebhook()
                                         .webhookSecurityValidation()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -85,12 +85,12 @@ class WebhookRulesTest {
     void webhookSecurityValidation_shouldDetectMultipleMethodViolations() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/webhook-violations.yaml")
                                         .checkWebhook()
                                         .webhookSecurityValidation()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -135,12 +135,12 @@ class WebhookRulesTest {
     void webhookRules_shouldProvideDetailedViolationInfo() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/webhook-violations.yaml")
                                         .checkWebhook()
                                         .webhookSecurityValidation()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())

@@ -1,6 +1,6 @@
 # OpenAPI Standards — Complete Rule Reference
 
-This is the authoritative catalog of all **59 validation rules** implemented in `openapi-standards-core` (`StandardsBuilder`), covering the [OpenAPI Standards Manifesto](../OPENAPI-STANDARDS-MANIFESTO.md) plus extended Phase 5–6 REST patterns (webhooks, callbacks, HATEOAS, idempotency, and bulk operations).
+This is the authoritative catalog of all **60 validation rules** implemented in `openapi-standards-core` (`StandardsBuilder`), covering the [OpenAPI Standards Manifesto](../OPENAPI-STANDARDS-MANIFESTO.md) plus extended Phase 5–6 REST patterns (webhooks, callbacks, HATEOAS, idempotency, and bulk operations).
 
 All single-spec rules return `ExceptionalRule`, allowing path-based exceptions via `.except("/path/*").withJustification("...")`. Custom organization rules can also be registered via `.checkCustom(name, openApi -> ...)`.
 
@@ -24,7 +24,7 @@ All single-spec rules return `ExceptionalRule`, allowing path-based exceptions v
 
 ---
 
-## 2. Operational Standards (23 Rules)
+## 2. Operational Standards (24 Rules)
 
 ### HTTP Methods & Status Codes
 | Grouping Method | Rule Method | Severity | Summary |
@@ -35,6 +35,7 @@ All single-spec rules return `ExceptionalRule`, allowing path-based exceptions v
 | `checkHttpMethods()` | `putMustReplaceEntireResource()` | MUST | PUT operations represent full resource replacement. |
 | `checkHttpMethods()` | `patchMustBePartialUpdate()` | MUST | PATCH operations represent partial resource updates. |
 | `checkHttpMethods()` | `deleteMustBeIdempotent()` | MUST | DELETE operations document consistent idempotent responses (`204`/`404`). |
+| `checkStatusCodes()` | `successResponsesMustUse2xx()` | MUST | Operations define at least one 2xx success status code. |
 | `checkStatusCodes()` | `rateLimitMustIncludeRetryAfter()` | MUST | `429 Too Many Requests` responses include a `Retry-After` header. |
 | `checkStatusCodes()` | `serviceUnavailableMustIncludeRetryAfter()` | SHOULD | `503 Service Unavailable` responses include a `Retry-After` header. |
 

@@ -1,6 +1,7 @@
 package org.acme.openapi.violations;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /** Formats violations for display in test output. */
@@ -15,6 +16,17 @@ public final class ViolationFormatter {
      * @return Formatted multi-line string
      */
     public static String format(List<Violation> violations) {
+        return format(violations, Map.of());
+    }
+
+    /**
+     * Format violations grouped by rule, including any documented exception justifications.
+     *
+     * @param violations List of violations to format
+     * @param justifications Map of rule name to documented justification
+     * @return Formatted multi-line string
+     */
+    public static String format(List<Violation> violations, Map<String, String> justifications) {
         if (violations.isEmpty()) {
             return "✅ No violations found";
         }
@@ -22,7 +34,6 @@ public final class ViolationFormatter {
         var output = new StringBuilder();
         output.append("❌ OpenAPI Standards Violations\n\n");
 
-        // Group by rule name
         var byRule = violations.stream().collect(Collectors.groupingBy(Violation::ruleName));
 
         for (var entry : byRule.entrySet()) {
@@ -37,6 +48,17 @@ public final class ViolationFormatter {
                 String.format(
                         "Found %d violations across %d rules.\n",
                         violations.size(), byRule.size()));
+
+        if (justifications != null && !justifications.isEmpty()) {
+            output.append("\nDocumented Exceptions:\n");
+            for (var entry : justifications.entrySet()) {
+                output.append("- ")
+                        .append(entry.getKey())
+                        .append(": ")
+                        .append(entry.getValue())
+                        .append("\n");
+            }
+        }
 
         return output.toString();
     }
@@ -87,5 +109,55 @@ public final class ViolationFormatter {
         }
 
         return sb.toString();
+    }
+
+    /**
+     * Format violations as a structured JSON object for CI/CD integrations.
+     *
+     * @param violations List of violations to format
+     * @return JSON string containing violationCount and violations array
+     */
+    public static String formatJson(List<Violation> violations) {
+        var sb = new StringBuilder();
+        sb.append("{\n");
+        sb.append("  \"violationCount\": ").append(violations.size()).append(",\n");
+        sb.append("  \"violations\": [");
+        if (!violations.isEmpty()) {
+            sb.append("\n");
+            for (int i = 0; i < violations.size(); i++) {
+                var v = violations.get(i);
+                sb.append("    {\n");
+                sb.append("      \"ruleName\": ").append(jsonString(v.ruleName())).append(",\n");
+                sb.append("      \"ruleDescription\": ")
+                        .append(jsonString(v.ruleDescription()))
+                        .append(",\n");
+                sb.append("      \"location\": ").append(jsonString(v.location())).append(",\n");
+                sb.append("      \"lineNumber\": ").append(v.lineNumber()).append(",\n");
+                sb.append("      \"actualValue\": ")
+                        .append(jsonString(v.actualValue()))
+                        .append(",\n");
+                sb.append("      \"expectedValue\": ")
+                        .append(jsonString(v.expectedValue()))
+                        .append(",\n");
+                sb.append("      \"suggestion\": ").append(jsonString(v.suggestion())).append("\n");
+                sb.append(i < violations.size() - 1 ? "    },\n" : "    }\n");
+            }
+            sb.append("  ");
+        }
+        sb.append("]\n}");
+        return sb.toString();
+    }
+
+    private static String jsonString(String value) {
+        if (value == null) {
+            return "null";
+        }
+        var escaped =
+                value.replace("\\", "\\\\")
+                        .replace("\"", "\\\"")
+                        .replace("\n", "\\n")
+                        .replace("\r", "\\r")
+                        .replace("\t", "\\t");
+        return "\"" + escaped + "\"";
     }
 }

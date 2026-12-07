@@ -2,25 +2,74 @@ package org.acme.openapi.rules;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
-import io.swagger.v3.oas.models.PathItem;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import org.acme.openapi.violations.Violation;
 
 /** Validation rules for HTTP status code usage. */
 public final class StatusCodeRules {
 
-    private StatusCodeRules() {
-        // Utility class
+    private StatusCodeRules() {}
+
+    /** Rule: Operations MUST define at least one 2xx success status code (Manifesto §3.1). */
+    public static final class SuccessResponsesMustUse2xxRule implements ValidationRule {
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+
+            if (spec.getPaths() == null) {
+                return violations;
+            }
+
+            for (var pathEntry : spec.getPaths().entrySet()) {
+                var path = pathEntry.getKey();
+                for (var opEntry : PathItems.operations(pathEntry.getValue()).entrySet()) {
+                    var method = opEntry.getKey();
+                    var operation = opEntry.getValue();
+
+                    if (!has2xxResponse(operation)) {
+                        var defined =
+                                operation.getResponses() != null
+                                        ? String.join(", ", operation.getResponses().keySet())
+                                        : "none";
+                        violations.add(
+                                new Violation(
+                                        name(),
+                                        "Operations MUST define an appropriate 2xx success status"
+                                                + " code",
+                                        "paths." + path + "." + method + ".responses",
+                                        "Defined responses: " + defined,
+                                        "At least one 2xx status code (e.g., 200, 201, 202, 204)",
+                                        "Add an appropriate 2xx response status code for this"
+                                                + " operation"));
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        private boolean has2xxResponse(Operation operation) {
+            if (operation.getResponses() == null || operation.getResponses().isEmpty()) {
+                return false;
+            }
+            return operation.getResponses().keySet().stream()
+                    .anyMatch(code -> code.startsWith("2") && code.length() == 3);
+        }
+
+        @Override
+        public String name() {
+            return "successResponsesMustUse2xx";
+        }
+
+        @Override
+        public String description() {
+            return "Validates that operations define at least one 2xx success status code";
+        }
     }
 
-    /**
-     * Rule: Rate limiting MUST use 429 Too Many Requests status code with Retry-After header.
-     *
-     * <p>Rationale: 429 is the standard HTTP status code for rate limiting. Retry-After header
-     * prevents thundering herd problems.
-     */
+    /** Rule: Rate limiting MUST use 429 Too Many Requests status code with Retry-After header. */
     public static final class RateLimitMustIncludeRetryAfterRule implements ValidationRule {
 
         @Override
@@ -33,9 +82,7 @@ public final class StatusCodeRules {
 
             for (var pathEntry : spec.getPaths().entrySet()) {
                 var path = pathEntry.getKey();
-                var pathItem = pathEntry.getValue();
-
-                for (var opEntry : getOperations(pathItem).entrySet()) {
+                for (var opEntry : PathItems.operations(pathEntry.getValue()).entrySet()) {
                     var method = opEntry.getKey();
                     var operation = opEntry.getValue();
 
@@ -48,25 +95,11 @@ public final class StatusCodeRules {
             return violations;
         }
 
-        private Map<String, Operation> getOperations(PathItem pathItem) {
-            return Map.of(
-                    "get", pathItem.getGet() != null ? pathItem.getGet() : new Operation(),
-                    "post", pathItem.getPost() != null ? pathItem.getPost() : new Operation(),
-                    "put", pathItem.getPut() != null ? pathItem.getPut() : new Operation(),
-                    "patch", pathItem.getPatch() != null ? pathItem.getPatch() : new Operation(),
-                    "delete",
-                            pathItem.getDelete() != null ? pathItem.getDelete() : new Operation());
-        }
-
         private boolean has429Response(Operation operation) {
             return operation.getResponses() != null && operation.getResponses().containsKey("429");
         }
 
         private boolean has429WithRetryAfter(Operation operation) {
-            if (!has429Response(operation)) {
-                return false;
-            }
-
             var response429 = operation.getResponses().get("429");
             return response429.getHeaders() != null
                     && (response429.getHeaders().containsKey("Retry-After")
@@ -94,12 +127,7 @@ public final class StatusCodeRules {
         }
     }
 
-    /**
-     * Rule: 503 Service Unavailable responses SHOULD include Retry-After header.
-     *
-     * <p>Rationale: Retry-After enables clients to intelligently schedule retries during planned
-     * maintenance or temporary unavailability.
-     */
+    /** Rule: 503 Service Unavailable responses SHOULD include Retry-After header. */
     public static final class ServiceUnavailableMustIncludeRetryAfterRule
             implements ValidationRule {
 
@@ -113,9 +141,7 @@ public final class StatusCodeRules {
 
             for (var pathEntry : spec.getPaths().entrySet()) {
                 var path = pathEntry.getKey();
-                var pathItem = pathEntry.getValue();
-
-                for (var opEntry : getOperations(pathItem).entrySet()) {
+                for (var opEntry : PathItems.operations(pathEntry.getValue()).entrySet()) {
                     var method = opEntry.getKey();
                     var operation = opEntry.getValue();
 
@@ -128,25 +154,11 @@ public final class StatusCodeRules {
             return violations;
         }
 
-        private Map<String, Operation> getOperations(PathItem pathItem) {
-            return Map.of(
-                    "get", pathItem.getGet() != null ? pathItem.getGet() : new Operation(),
-                    "post", pathItem.getPost() != null ? pathItem.getPost() : new Operation(),
-                    "put", pathItem.getPut() != null ? pathItem.getPut() : new Operation(),
-                    "patch", pathItem.getPatch() != null ? pathItem.getPatch() : new Operation(),
-                    "delete",
-                            pathItem.getDelete() != null ? pathItem.getDelete() : new Operation());
-        }
-
         private boolean has503Response(Operation operation) {
             return operation.getResponses() != null && operation.getResponses().containsKey("503");
         }
 
         private boolean has503WithRetryAfter(Operation operation) {
-            if (!has503Response(operation)) {
-                return false;
-            }
-
             var response503 = operation.getResponses().get("503");
             return response503.getHeaders() != null
                     && (response503.getHeaders().containsKey("Retry-After")

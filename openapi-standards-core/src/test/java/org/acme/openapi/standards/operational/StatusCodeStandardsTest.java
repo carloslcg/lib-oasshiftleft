@@ -24,13 +24,13 @@ class StatusCodeStandardsTest {
     void rateLimitMustIncludeRetryAfter_when429WithoutRetryAfter_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/status-code-violations.yaml")
                                         .checkStatusCodes()
                                         .rateLimitMustIncludeRetryAfter()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -56,13 +56,13 @@ class StatusCodeStandardsTest {
     void serviceUnavailableMustIncludeRetryAfter_when503WithoutRetryAfter_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/status-code-violations.yaml")
                                         .checkStatusCodes()
                                         .serviceUnavailableMustIncludeRetryAfter()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -80,5 +80,48 @@ class StatusCodeStandardsTest {
                 .validate();
 
         // No exception thrown = test passes
+    }
+
+    @Test
+    void successResponsesMustUse2xx_whenOperationHasOnlyNon2xxResponses_shouldReportViolation() {
+        var spec = new io.swagger.v3.oas.models.OpenAPI();
+        var paths = new io.swagger.v3.oas.models.Paths();
+        var op =
+                new io.swagger.v3.oas.models.Operation()
+                        .responses(
+                                new io.swagger.v3.oas.models.responses.ApiResponses()
+                                        .addApiResponse(
+                                                "302",
+                                                new io.swagger.v3.oas.models.responses.ApiResponse()
+                                                        .description("Redirect"))
+                                        .addApiResponse(
+                                                "400",
+                                                new io.swagger.v3.oas.models.responses.ApiResponse()
+                                                        .description("Bad request")));
+        paths.addPathItem("/v1/items", new io.swagger.v3.oas.models.PathItem().get(op));
+        spec.setPaths(paths);
+
+        var exception =
+                catchThrowableOfType(
+                        OpenApiValidationException.class,
+                        () ->
+                                OpenApiStandards.from(spec)
+                                        .checkStatusCodes()
+                                        .successResponsesMustUse2xx()
+                                        .validate());
+
+        assertThat(exception).isNotNull();
+        assertThat(exception.getViolations())
+                .hasSize(1)
+                .extracting("ruleName")
+                .containsExactly("successResponsesMustUse2xx");
+    }
+
+    @Test
+    void successResponsesMustUse2xx_whenOperationsDefine2xxResponses_shouldPass() {
+        OpenApiStandards.fromResource("/fixtures/valid-api.yaml")
+                .checkStatusCodes()
+                .successResponsesMustUse2xx()
+                .validate();
     }
 }

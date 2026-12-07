@@ -18,7 +18,11 @@ public final class OpenApiStandards {
      * @return StandardsBuilder for fluent validation
      */
     public static StandardsBuilder from(String specPath) {
-        var spec = OpenApiParser.parse(specPath);
+        return from(specPath, true);
+    }
+
+    public static StandardsBuilder from(String specPath, boolean resolveReferences) {
+        var spec = OpenApiParser.parse(specPath, resolveReferences);
         return new StandardsBuilder(spec);
     }
 
@@ -29,7 +33,11 @@ public final class OpenApiStandards {
      * @return StandardsBuilder for fluent validation
      */
     public static StandardsBuilder fromResource(String resourcePath) {
-        var spec = OpenApiParser.parseResource(resourcePath);
+        return fromResource(resourcePath, true);
+    }
+
+    public static StandardsBuilder fromResource(String resourcePath, boolean resolveReferences) {
+        var spec = OpenApiParser.parseResource(resourcePath, resolveReferences);
         return new StandardsBuilder(spec);
     }
 
@@ -40,7 +48,11 @@ public final class OpenApiStandards {
      * @return StandardsBuilder for fluent validation
      */
     public static StandardsBuilder fromUrl(String url) {
-        var spec = OpenApiParser.parseUrl(url);
+        return fromUrl(url, true);
+    }
+
+    public static StandardsBuilder fromUrl(String url, boolean resolveReferences) {
+        var spec = OpenApiParser.parseUrl(url, resolveReferences);
         return new StandardsBuilder(spec);
     }
 

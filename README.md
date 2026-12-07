@@ -4,7 +4,7 @@
 [![Version](https://img.shields.io/badge/Version-1.0--SNAPSHOT-blue.svg)](pom.xml)
 [![License: Unlicense](https://img.shields.io/badge/License-Unlicense-blue.svg)](UNLICENSE)
 
-A **TDD-driven Java 25 framework** for enforcing OpenAPI 3.x design standards against the [OpenAPI Standards Manifesto](OPENAPI-STANDARDS-MANIFESTO.md). Validate specifications against **59 implemented rules** using a fluent Java DSL or annotation-driven JUnit tests.
+A **TDD-driven Java 25 framework** for enforcing OpenAPI 3.x design standards against the [OpenAPI Standards Manifesto](OPENAPI-STANDARDS-MANIFESTO.md). Validate specifications against **60 implemented rules** using a fluent Java DSL or annotation-driven JUnit tests.
 
 ---
 
@@ -12,7 +12,7 @@ A **TDD-driven Java 25 framework** for enforcing OpenAPI 3.x design standards ag
 
 | Module | Description | Documentation |
 |--------|-------------|---------------|
-| `openapi-standards-core` | Fluent validation DSL (`OpenApiStandards` / `StandardsBuilder`), `RuleExecutor`, and 59 rules. | [README](openapi-standards-core/README.md) |
+| `openapi-standards-core` | Fluent validation DSL (`OpenApiStandards` / `StandardsBuilder`), `RuleExecutor`, and 60 rules. | [README](openapi-standards-core/README.md) |
 | `openapi-standards-junit5` | Annotation-driven JUnit extension (`@OpenApiSpec`, `@ValidateStandards`). | [README](openapi-standards-junit5/README.md) |
 | `openapi-standards-examples` | Compliant and non-compliant OpenAPI specs with runnable test suites. | [README](openapi-standards-examples/README.md) |
 
@@ -74,7 +74,7 @@ class ApiStandardsTest {
 
 - **[Architecture & Design](docs/ARCHITECTURE.md)** — Philosophy, module map, validation engine design, and quality gates.
 - **[OpenAPI Standards Manifesto](OPENAPI-STANDARDS-MANIFESTO.md)** — Authoritative API design standards.
-- **[Complete Rule Reference](docs/RULES.md)** — All 59 implemented validation rules mapped to `StandardsBuilder`.
+- **[Complete Rule Reference](docs/RULES.md)** — All 60 implemented validation rules mapped to `StandardsBuilder`.
 - **[Project Roadmap](docs/ROADMAP.md)** — Completed milestones and active priorities.
 - **[AI Assistant Guide](AGENTS.md)** — Operational workflow and coding conventions.
 

@@ -71,9 +71,9 @@ public final class SortingRules {
             var schema = sortParam.getSchema();
             var isCorrectType =
                     schema != null
-                            && "array".equals(schema.getType())
+                            && Schemas.hasType(schema, "array")
                             && schema.getItems() != null
-                            && "string".equals(schema.getItems().getType());
+                            && Schemas.hasType(schema.getItems(), "string");
 
             if (!isCorrectType) {
                 violations.add(
@@ -120,7 +120,7 @@ public final class SortingRules {
                 return false;
             }
 
-            return "array".equals(jsonContent.getSchema().getType());
+            return Schemas.hasType(jsonContent.getSchema(), "array");
         }
 
         @Override

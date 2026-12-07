@@ -116,6 +116,14 @@ public @interface ValidateStandards {
     boolean documentation() default false;
 
     /**
+     * Validate advanced REST standards (webhooks, callbacks, HATEOAS, idempotency, bulk
+     * operations).
+     *
+     * @return true to validate advanced REST standards
+     */
+    boolean advanced() default false;
+
+    /**
      * Validate all standard categories.
      *
      * <p>Equivalent to setting {@code structural=true, operational=true, security=true,

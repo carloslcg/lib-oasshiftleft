@@ -24,12 +24,12 @@ class SchemaDefinitionRulesTest {
     void noInlineSchemas_withInlineRequestBodySchema_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/schema-violations.yaml")
                                         .checkSchema()
                                         .noInlineSchemas()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -42,12 +42,12 @@ class SchemaDefinitionRulesTest {
     void noInlineSchemas_withInlineResponseSchema_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/schema-violations.yaml")
                                         .checkSchema()
                                         .noInlineSchemas()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations()).hasSizeGreaterThanOrEqualTo(2);
@@ -72,12 +72,12 @@ class SchemaDefinitionRulesTest {
     void allSchemasNamed_withGenericNames_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/schema-violations.yaml")
                                         .checkSchema()
                                         .allSchemasNamed()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())

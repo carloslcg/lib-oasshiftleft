@@ -132,6 +132,48 @@ class OpenApiStandardsExtensionTest implements WithAssertions {
         void shouldSupportExceptionsWithoutJustification() {
             // Exceptions work even without justification
         }
+
+        @Test
+        @OpenApiSpec("/fixtures/invalid-api.yaml")
+        @ValidateStandards(
+                structural = true,
+                except = {"/*"},
+                justification = "Legacy API excepted from structural checks")
+        @DisplayName("should apply exceptions to structural rules")
+        void shouldApplyExceptionsToStructuralRules() {
+            // Passes only when except={"/*"} is applied to structural rules
+        }
+    }
+
+    @Nested
+    @OpenApiSpec("/fixtures/valid-api.yaml")
+    @DisplayName("Composed Class Spec + Method Standards Tests")
+    class ComposedAnnotationTests {
+
+        @Test
+        @ValidateStandards(structural = true)
+        @DisplayName("should compose class-level @OpenApiSpec with method-level @ValidateStandards")
+        void shouldComposeClassSpecWithMethodStandards() {
+            // Uses @OpenApiSpec from class and @ValidateStandards from method
+        }
+
+        @Test
+        @OpenApiSpec(value = "/fixtures/valid-api.yaml", resolveReferences = false)
+        @ValidateStandards(structural = true)
+        @DisplayName("should honor resolveReferences=false on @OpenApiSpec")
+        void shouldHonorResolveReferencesFalse() {
+            // Validates spec without expanding $ref
+        }
+
+        @Test
+        @OpenApiSpec("/fixtures/invalid-api.yaml")
+        @ValidateStandards(
+                advanced = true,
+                except = {"/*"})
+        @DisplayName("should support advanced=true category with exceptions")
+        void shouldSupportAdvancedCategory() {
+            // Validates advanced REST rules with exceptions
+        }
     }
 
     // Class-Level Annotation Tests

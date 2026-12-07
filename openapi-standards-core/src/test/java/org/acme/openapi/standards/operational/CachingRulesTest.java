@@ -25,12 +25,12 @@ class CachingRulesTest {
     void getOperationsSpecifyCacheability_withoutCacheControl_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/caching-violations.yaml")
                                         .checkCaching()
                                         .getOperationsSpecifyCacheability()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -55,12 +55,12 @@ class CachingRulesTest {
     void mutableOperationsPreventCaching_postWithoutCacheControl_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/caching-violations.yaml")
                                         .checkCaching()
                                         .mutableOperationsPreventCaching()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -72,12 +72,12 @@ class CachingRulesTest {
     void mutableOperationsPreventCaching_putWithoutCacheControl_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/caching-violations.yaml")
                                         .checkCaching()
                                         .mutableOperationsPreventCaching()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations()).anyMatch(v -> v.location().contains("put"));
@@ -87,12 +87,12 @@ class CachingRulesTest {
     void mutableOperationsPreventCaching_patchWithoutCacheControl_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/caching-violations.yaml")
                                         .checkCaching()
                                         .mutableOperationsPreventCaching()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations()).anyMatch(v -> v.location().contains("patch"));
@@ -102,12 +102,12 @@ class CachingRulesTest {
     void mutableOperationsPreventCaching_deleteWithoutCacheControl_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/caching-violations.yaml")
                                         .checkCaching()
                                         .mutableOperationsPreventCaching()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations()).anyMatch(v -> v.location().contains("delete"));
@@ -129,12 +129,12 @@ class CachingRulesTest {
     void conditionalRequestSupport_withoutETagOrLastModified_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/caching-violations.yaml")
                                         .checkCaching()
                                         .conditionalRequestSupport()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -147,12 +147,12 @@ class CachingRulesTest {
     void conditionalRequestSupport_withETagButNo304Response_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/caching-violations.yaml")
                                         .checkCaching()
                                         .conditionalRequestSupport()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -186,12 +186,12 @@ class CachingRulesTest {
     void optimisticLockingSupport_putWithoutIfMatch_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/caching-violations.yaml")
                                         .checkCaching()
                                         .optimisticLockingSupport()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations()).anyMatch(v -> v.location().contains("put"));
@@ -201,12 +201,12 @@ class CachingRulesTest {
     void optimisticLockingSupport_patchWithoutIfMatch_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/caching-violations.yaml")
                                         .checkCaching()
                                         .optimisticLockingSupport()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -219,12 +219,12 @@ class CachingRulesTest {
     void optimisticLockingSupport_withIfMatchButNo412Response_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/caching-violations.yaml")
                                         .checkCaching()
                                         .optimisticLockingSupport()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -249,6 +249,7 @@ class CachingRulesTest {
     void allCachingRules_onViolations_shouldDetectAll() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/caching-violations.yaml")
                                         .checkCaching()
@@ -259,8 +260,7 @@ class CachingRulesTest {
                                         .conditionalRequestSupport()
                                         .checkCaching()
                                         .optimisticLockingSupport()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations()).hasSizeGreaterThanOrEqualTo(4);
@@ -294,12 +294,12 @@ class CachingRulesTest {
     void cachingRules_shouldProvideDetailedViolationInfo() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource("/fixtures/caching-violations.yaml")
                                         .checkCaching()
                                         .getOperationsSpecifyCacheability()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())

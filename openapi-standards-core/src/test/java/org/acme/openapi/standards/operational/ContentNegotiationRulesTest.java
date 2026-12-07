@@ -25,13 +25,13 @@ class ContentNegotiationRulesTest {
     void allEndpointsSupportJson_withoutJson_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/content-negotiation-violations.yaml")
                                         .checkContentNegotiation()
                                         .allEndpointsSupportJson()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -54,13 +54,13 @@ class ContentNegotiationRulesTest {
     void allEndpointsSupportJson_shouldDetectXmlOnlyEndpoint() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/content-negotiation-violations.yaml")
                                         .checkContentNegotiation()
                                         .allEndpointsSupportJson()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations()).anyMatch(v -> v.location().contains("/v1/xml-only"));
@@ -70,13 +70,13 @@ class ContentNegotiationRulesTest {
     void allEndpointsSupportJson_shouldDetectTextOnlyEndpoint() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/content-negotiation-violations.yaml")
                                         .checkContentNegotiation()
                                         .allEndpointsSupportJson()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations()).anyMatch(v -> v.location().contains("/v1/text-only"));
@@ -86,13 +86,13 @@ class ContentNegotiationRulesTest {
     void allEndpointsSupportJson_shouldDetectMultipleNonJsonTypes() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/content-negotiation-violations.yaml")
                                         .checkContentNegotiation()
                                         .allEndpointsSupportJson()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations()).anyMatch(v -> v.location().contains("/v1/no-json"));
@@ -125,13 +125,13 @@ class ContentNegotiationRulesTest {
     void contentNegotiationRules_shouldProvideDetailedViolationInfo() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/content-negotiation-violations.yaml")
                                         .checkContentNegotiation()
                                         .allEndpointsSupportJson()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())

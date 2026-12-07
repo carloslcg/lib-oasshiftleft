@@ -24,13 +24,13 @@ class DocumentationStandardsTest {
     void infoObjectComplete_withMissingContact_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/documentation-violations.yaml")
                                         .checkDocumentation()
                                         .infoObjectComplete()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -56,13 +56,13 @@ class DocumentationStandardsTest {
     void allOperationsHaveDescriptions_withMissingDescription_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/documentation-violations.yaml")
                                         .checkDocumentation()
                                         .allOperationsHaveDescriptions()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -88,13 +88,13 @@ class DocumentationStandardsTest {
     void allOperationsHaveOperationId_withMissingOperationId_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/documentation-violations.yaml")
                                         .checkDocumentation()
                                         .allOperationsHaveOperationId()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -120,13 +120,13 @@ class DocumentationStandardsTest {
     void allOperationsIncludeExamples_withoutExamples_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/documentation-violations.yaml")
                                         .checkDocumentation()
                                         .allOperationsIncludeExamples()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -153,13 +153,13 @@ class DocumentationStandardsTest {
     void allSchemaPropertiesHaveDescriptions_withUndocumentedProperties_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/documentation-violations.yaml")
                                         .checkDocumentation()
                                         .allSchemaPropertiesHaveDescriptions()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())

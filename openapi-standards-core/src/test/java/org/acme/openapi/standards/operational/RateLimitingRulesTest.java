@@ -25,13 +25,13 @@ class RateLimitingRulesTest {
     void includesRateLimitHeaders_withoutHeaders_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/rate-limiting-violations.yaml")
                                         .checkRateLimiting()
                                         .includesRateLimitHeaders()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -54,13 +54,13 @@ class RateLimitingRulesTest {
     void includesRateLimitHeaders_shouldDetectMissingHeaders() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/rate-limiting-violations.yaml")
                                         .checkRateLimiting()
                                         .includesRateLimitHeaders()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -73,13 +73,13 @@ class RateLimitingRulesTest {
     void uses429OnExceeded_without429Response_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/rate-limiting-violations.yaml")
                                         .checkRateLimiting()
                                         .uses429OnExceeded()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -102,13 +102,13 @@ class RateLimitingRulesTest {
     void uses429OnExceeded_shouldDetectMissing429() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/rate-limiting-violations.yaml")
                                         .checkRateLimiting()
                                         .uses429OnExceeded()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations()).anyMatch(v -> v.location().contains("/v1/no-429"));
@@ -118,13 +118,13 @@ class RateLimitingRulesTest {
     void uses429OnExceeded_shouldDetectMissingRetryAfter() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/rate-limiting-violations.yaml")
                                         .checkRateLimiting()
                                         .uses429OnExceeded()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -137,6 +137,7 @@ class RateLimitingRulesTest {
     void allRateLimitingRules_onViolations_shouldDetectAll() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/rate-limiting-violations.yaml")
@@ -144,8 +145,7 @@ class RateLimitingRulesTest {
                                         .includesRateLimitHeaders()
                                         .checkRateLimiting()
                                         .uses429OnExceeded()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations()).hasSizeGreaterThanOrEqualTo(2);
@@ -173,13 +173,13 @@ class RateLimitingRulesTest {
     void rateLimitingRules_shouldProvideDetailedViolationInfo() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/rate-limiting-violations.yaml")
                                         .checkRateLimiting()
                                         .uses429OnExceeded()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())

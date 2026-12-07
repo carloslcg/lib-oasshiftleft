@@ -159,4 +159,65 @@ class ExceptionHandlingTest {
                                 .except("paths\\./v1/users")
                                 .validate());
     }
+
+    @Test
+    void except_withLiteralBracesAndSubPathLocations_shouldMatchWithoutRegexEscaping() {
+        assertThatNoException()
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/security-violations.yaml")
+                                .checkSecurity()
+                                .allEndpointsRequireAuthByDefault()
+                                .except("/v1/users", "/v1/auth", "/v1/users/{userId}/ssn/{ssn}")
+                                .validate());
+    }
+
+    @Test
+    void exceptionalRule_shouldSupportTerminalAndChainingMethodsDirectly() {
+        var violations =
+                OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
+                        .checkResourceNaming()
+                        .collectionsMustUsePluralNouns()
+                        .getViolations();
+
+        assertThat(violations).isNotEmpty();
+
+        var isValid =
+                OpenApiStandards.fromResource("/fixtures/valid-api.yaml")
+                        .checkResourceNaming()
+                        .collectionsMustUsePluralNouns()
+                        .isValid();
+
+        assertThat(isValid).isTrue();
+
+        var withCustom =
+                OpenApiStandards.fromResource("/fixtures/valid-api.yaml")
+                        .checkResourceNaming()
+                        .collectionsMustUsePluralNouns()
+                        .checkCustom("alwaysPass", spec -> java.util.List.of())
+                        .isValid();
+
+        assertThat(withCustom).isTrue();
+    }
+
+    @Test
+    void validationException_shouldIncludeDocumentedJustifications() {
+        var exception =
+                org.assertj.core.api.Assertions.catchThrowableOfType(
+                        org.acme.openapi.violations.OpenApiValidationException.class,
+                        () ->
+                                OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
+                                        .checkSecurity()
+                                        .productionServersMustUseHttps()
+                                        .except("/*")
+                                        .withJustification("Local development server uses HTTP")
+                                        .checkResourceNaming()
+                                        .collectionsMustUsePluralNouns()
+                                        .validate());
+
+        assertThat(exception).isNotNull();
+        assertThat(exception.getMessage())
+                .contains("Documented Exceptions")
+                .contains("productionServersMustUseHttps")
+                .contains("Local development server uses HTTP");
+    }
 }

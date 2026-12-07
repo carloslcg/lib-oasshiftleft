@@ -24,12 +24,12 @@ class VersioningRulesTest {
     void pathsMustIncludeVersion_whenVersionMissing_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/versioning-violations.yaml")
                                         .checkVersioning()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -65,12 +65,12 @@ class VersioningRulesTest {
         // only unversioned paths should be reported as violations
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/versioning-violations.yaml")
                                         .checkVersioning()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())

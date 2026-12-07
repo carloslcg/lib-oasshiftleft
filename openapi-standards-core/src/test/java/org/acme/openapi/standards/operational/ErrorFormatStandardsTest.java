@@ -24,13 +24,13 @@ class ErrorFormatStandardsTest {
     void allErrorResponsesUseStandardSchema_withCustomErrorFormat_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/error-format-violations.yaml")
                                         .checkErrorFormat()
                                         .allErrorResponsesUseStandardSchema()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())

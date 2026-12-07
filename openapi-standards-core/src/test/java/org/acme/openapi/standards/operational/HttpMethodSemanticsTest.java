@@ -25,13 +25,13 @@ class HttpMethodSemanticsTest {
     void getCannotHaveRequestBody_whenRequestBodyPresent_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/http-method-violations.yaml")
                                         .checkHttpMethods()
                                         .getCannotHaveRequestBody()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -57,13 +57,13 @@ class HttpMethodSemanticsTest {
     void getMustBeSafeAndIdempotent_whenModifiesState_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/http-method-violations.yaml")
                                         .checkHttpMethods()
                                         .getMustBeSafeAndIdempotent()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -89,13 +89,13 @@ class HttpMethodSemanticsTest {
     void postCreationReturns201WithLocation_whenReturns200_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/http-method-violations.yaml")
                                         .checkHttpMethods()
                                         .postCreationReturns201WithLocation()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -139,13 +139,13 @@ class HttpMethodSemanticsTest {
     void deleteMustBeIdempotent_withoutIdempotentResponses_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/http-method-violations.yaml")
                                         .checkHttpMethods()
                                         .deleteMustBeIdempotent()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -171,13 +171,13 @@ class HttpMethodSemanticsTest {
     void putMustReplaceEntireResource_withPartialUpdate_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/http-method-violations.yaml")
                                         .checkHttpMethods()
                                         .putMustReplaceEntireResource()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -203,13 +203,13 @@ class HttpMethodSemanticsTest {
     void patchMustBePartialUpdate_withFullReplacement_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/http-method-violations.yaml")
                                         .checkHttpMethods()
                                         .patchMustBePartialUpdate()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())

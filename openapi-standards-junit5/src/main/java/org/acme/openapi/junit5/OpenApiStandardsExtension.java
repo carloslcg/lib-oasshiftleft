@@ -1,6 +1,7 @@
 package org.acme.openapi.junit5;
 
 import java.util.Optional;
+import org.acme.openapi.standards.ExceptionalRule;
 import org.acme.openapi.standards.OpenApiStandards;
 import org.acme.openapi.standards.StandardsBuilder;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
@@ -91,14 +92,14 @@ public class OpenApiStandardsExtension implements BeforeAllCallback, BeforeEachC
      */
     private StandardsBuilder loadSpec(OpenApiSpec spec) {
         var location = spec.value();
+        var resolveReferences = spec.resolveReferences();
 
-        // Detect location type and load accordingly
         if (location.startsWith("http://") || location.startsWith("https://")) {
-            return OpenApiStandards.fromUrl(location);
+            return OpenApiStandards.fromUrl(location, resolveReferences);
         } else if (location.startsWith("/")) {
-            return OpenApiStandards.fromResource(location);
+            return OpenApiStandards.fromResource(location, resolveReferences);
         } else {
-            return OpenApiStandards.from(location);
+            return OpenApiStandards.from(location, resolveReferences);
         }
     }
 
@@ -111,16 +112,17 @@ public class OpenApiStandardsExtension implements BeforeAllCallback, BeforeEachC
     private void configureValidationRules(StandardsBuilder builder, ValidationConfig config) {
         var standards = config.standards();
 
-        // If 'all' is set, enable all categories
         if (standards.all()) {
             applyStructuralRules(builder, standards);
             applyOperationalRules(builder, standards);
             applySecurityRules(builder, standards);
             applyDocumentationRules(builder, standards);
+            if (standards.advanced()) {
+                applyAdvancedRules(builder, standards);
+            }
             return;
         }
 
-        // Otherwise, apply only enabled categories
         if (standards.structural()) {
             applyStructuralRules(builder, standards);
         }
@@ -136,117 +138,72 @@ public class OpenApiStandardsExtension implements BeforeAllCallback, BeforeEachC
         if (standards.documentation()) {
             applyDocumentationRules(builder, standards);
         }
-    }
 
-    /**
-     * Apply structural validation rules.
-     *
-     * @param builder standards builder
-     * @param standards validation configuration
-     */
-    private void applyStructuralRules(StandardsBuilder builder, ValidateStandards standards) {
-        builder.checkResourceNaming()
-                .collectionsMustUsePluralNouns()
-                .checkResourceNaming()
-                .pathSegmentsMustUseKebabCase();
-
-        builder.checkVersioning();
-
-        builder.checkSchema().allSchemasNamed();
-
-        applyExceptions(builder, standards);
-    }
-
-    /**
-     * Apply operational validation rules.
-     *
-     * @param builder standards builder
-     * @param standards validation configuration
-     */
-    private void applyOperationalRules(StandardsBuilder builder, ValidateStandards standards) {
-        builder.checkHttpMethods()
-                .getMustBeSafeAndIdempotent()
-                .checkHttpMethods()
-                .getCannotHaveRequestBody()
-                .checkHttpMethods()
-                .postCreationReturns201WithLocation()
-                .checkHttpMethods()
-                .deleteMustBeIdempotent()
-                .checkHttpMethods()
-                .putMustReplaceEntireResource()
-                .checkHttpMethods()
-                .patchMustBePartialUpdate();
-
-        builder.checkErrorFormat().validationErrorsIncludeFieldDetails();
-
-        builder.checkPagination().collectionsSupportPagination();
-
-        applyExceptions(builder, standards);
-    }
-
-    /**
-     * Apply security validation rules.
-     *
-     * @param builder standards builder
-     * @param standards validation configuration
-     */
-    private void applySecurityRules(StandardsBuilder builder, ValidateStandards standards) {
-        builder.checkSecurity()
-                .productionServersMustUseHttps()
-                .checkSecurity()
-                .noSensitiveDataInUrls();
-
-        // Apply exceptions if specified
-        if (standards.except().length > 0) {
-            var exceptionalRule =
-                    builder.checkSecurity()
-                            .allEndpointsRequireAuthByDefault()
-                            .except(standards.except());
-
-            if (!standards.justification().isEmpty()) {
-                exceptionalRule.withJustification(standards.justification());
-            }
-        } else {
-            builder.checkSecurity().allEndpointsRequireAuthByDefault();
+        if (standards.advanced()) {
+            applyAdvancedRules(builder, standards);
         }
     }
 
-    /**
-     * Apply documentation validation rules.
-     *
-     * @param builder standards builder
-     * @param standards validation configuration
-     */
+    private void applyStructuralRules(StandardsBuilder builder, ValidateStandards standards) {
+        withExceptions(builder.checkResourceNaming().collectionsMustUsePluralNouns(), standards);
+        withExceptions(builder.checkResourceNaming().pathSegmentsMustUseKebabCase(), standards);
+        withExceptions(builder.checkResourceNesting().maximumDepth(3), standards);
+        withExceptions(builder.checkVersioning(), standards);
+        withExceptions(builder.checkSchema().allSchemasNamed(), standards);
+        withExceptions(builder.checkQueryParameter().queryParametersHaveSchema(), standards);
+    }
+
+    private void applyOperationalRules(StandardsBuilder builder, ValidateStandards standards) {
+        withExceptions(builder.checkHttpMethods().getMustBeSafeAndIdempotent(), standards);
+        withExceptions(builder.checkHttpMethods().getCannotHaveRequestBody(), standards);
+        withExceptions(builder.checkHttpMethods().postCreationReturns201WithLocation(), standards);
+        withExceptions(builder.checkHttpMethods().deleteMustBeIdempotent(), standards);
+        withExceptions(builder.checkHttpMethods().putMustReplaceEntireResource(), standards);
+        withExceptions(builder.checkHttpMethods().patchMustBePartialUpdate(), standards);
+        withExceptions(builder.checkStatusCodes().successResponsesMustUse2xx(), standards);
+        withExceptions(builder.checkStatusCodes().rateLimitMustIncludeRetryAfter(), standards);
+        withExceptions(
+                builder.checkStatusCodes().serviceUnavailableMustIncludeRetryAfter(), standards);
+        withExceptions(builder.checkErrorFormat().validationErrorsIncludeFieldDetails(), standards);
+        withExceptions(builder.checkPagination().collectionsSupportPagination(), standards);
+        withExceptions(builder.checkContentNegotiation().allEndpointsSupportJson(), standards);
+    }
+
+    private void applySecurityRules(StandardsBuilder builder, ValidateStandards standards) {
+        withExceptions(builder.checkSecurity().productionServersMustUseHttps(), standards);
+        withExceptions(builder.checkSecurity().noBasicAuthOverHttp(), standards);
+        withExceptions(builder.checkSecurity().noSensitiveDataInUrls(), standards);
+        withExceptions(builder.checkSecurity().allEndpointsRequireAuthByDefault(), standards);
+        withExceptions(builder.checkCors().noWildcardOriginWithCredentials(), standards);
+    }
+
     private void applyDocumentationRules(StandardsBuilder builder, ValidateStandards standards) {
-        builder.checkDocumentation()
-                .infoObjectComplete()
-                .checkDocumentation()
-                .allOperationsHaveDescriptions()
-                .checkDocumentation()
-                .allOperationsHaveOperationId()
-                .checkDocumentation()
-                .allSchemaPropertiesHaveDescriptions();
-
-        applyExceptions(builder, standards);
+        withExceptions(builder.checkDocumentation().infoObjectComplete(), standards);
+        withExceptions(builder.checkDocumentation().allOperationsHaveDescriptions(), standards);
+        withExceptions(builder.checkDocumentation().allOperationsHaveOperationId(), standards);
+        withExceptions(
+                builder.checkDocumentation().allSchemaPropertiesHaveDescriptions(), standards);
     }
 
-    /**
-     * Apply exception patterns to builder.
-     *
-     * @param builder standards builder
-     * @param standards validation configuration
-     */
-    private void applyExceptions(StandardsBuilder builder, ValidateStandards standards) {
-        // Exceptions are applied per-rule basis in rule-specific methods
-        // This method is a placeholder for future exception handling logic
+    private void applyAdvancedRules(StandardsBuilder builder, ValidateStandards standards) {
+        withExceptions(builder.checkWebhook().webhookSecurityValidation(), standards);
+        withExceptions(builder.checkCallback().callbackSchemaValidation(), standards);
+        withExceptions(builder.checkHateoas().includesLinkRelations(), standards);
+        withExceptions(builder.checkHateoas().linksFollowRFC8288(), standards);
+        withExceptions(
+                builder.checkIdempotency().mutationOperationsIncludeIdempotencyKey(), standards);
+        withExceptions(builder.checkBulkOperations().bulkRequestsHaveLimits(), standards);
     }
 
-    /**
-     * Get annotations from test class.
-     *
-     * @param context JUnit extension context
-     * @return validation configuration if annotations present
-     */
+    private void withExceptions(ExceptionalRule rule, ValidateStandards standards) {
+        if (standards.except().length > 0) {
+            rule.except(standards.except());
+            if (!standards.justification().isEmpty()) {
+                rule.withJustification(standards.justification());
+            }
+        }
+    }
+
     private Optional<ValidationConfig> getAnnotationsFromClass(ExtensionContext context) {
         return context.getTestClass()
                 .flatMap(testClass -> {
@@ -260,20 +217,32 @@ public class OpenApiStandardsExtension implements BeforeAllCallback, BeforeEachC
                 });
     }
 
-    /**
-     * Get annotations from test method.
-     *
-     * @param context JUnit extension context
-     * @return validation configuration if annotations present
-     */
     private Optional<ValidationConfig> getAnnotationsFromMethod(ExtensionContext context) {
         return context.getTestMethod()
                 .flatMap(testMethod -> {
-                    var spec = testMethod.getAnnotation(OpenApiSpec.class);
-                    var standards = testMethod.getAnnotation(ValidateStandards.class);
+                    var methodSpec = testMethod.getAnnotation(OpenApiSpec.class);
+                    var methodStandards = testMethod.getAnnotation(ValidateStandards.class);
 
-                    if (spec != null && standards != null) {
-                        return Optional.of(new ValidationConfig(spec, standards));
+                    if (methodSpec == null && methodStandards == null) {
+                        return Optional.empty();
+                    }
+
+                    var testClass = context.getTestClass().orElse(null);
+                    var resolvedSpec =
+                            methodSpec != null
+                                    ? methodSpec
+                                    : (testClass != null
+                                            ? testClass.getAnnotation(OpenApiSpec.class)
+                                            : null);
+                    var resolvedStandards =
+                            methodStandards != null
+                                    ? methodStandards
+                                    : (testClass != null
+                                            ? testClass.getAnnotation(ValidateStandards.class)
+                                            : null);
+
+                    if (resolvedSpec != null && resolvedStandards != null) {
+                        return Optional.of(new ValidationConfig(resolvedSpec, resolvedStandards));
                     }
                     return Optional.empty();
                 });

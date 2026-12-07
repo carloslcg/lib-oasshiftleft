@@ -76,21 +76,34 @@ public final class ValidationContext {
         return justifications.get(rule);
     }
 
+    public Map<String, String> getJustificationsByRuleName() {
+        var byName = new LinkedHashMap<String, String>();
+        for (var entry : justifications.entrySet()) {
+            byName.put(entry.getKey().name(), entry.getValue());
+        }
+        return Collections.unmodifiableMap(byName);
+    }
+
     private Pattern pathPatternToRegex(String pathPattern) {
-        // Handle wildcards: /* matches any path
         if (pathPattern.equals("/*")) {
             return Pattern.compile(".*");
         }
 
-        // If pattern starts with /, assume it's a path pattern
         if (pathPattern.startsWith("/")) {
-            // Convert /v1/health to paths\.\/v1\/health
-            // Convert /v1/* to paths\.\/v1\/.*
-            var regex = "paths\\." + pathPattern.replace("/", "\\/").replace("*", ".*");
-            return Pattern.compile(regex);
+            var parts = pathPattern.split("\\*", -1);
+            var escaped = new StringBuilder("paths\\.");
+            for (int i = 0; i < parts.length; i++) {
+                if (i > 0) {
+                    escaped.append(".*");
+                }
+                if (!parts[i].isEmpty()) {
+                    escaped.append(Pattern.quote(parts[i]));
+                }
+            }
+            escaped.append("(\\..+)?");
+            return Pattern.compile(escaped.toString());
         }
 
-        // Otherwise, treat as literal pattern with wildcard support
         var regex = pathPattern.replace("*", ".*");
         return Pattern.compile(regex);
     }

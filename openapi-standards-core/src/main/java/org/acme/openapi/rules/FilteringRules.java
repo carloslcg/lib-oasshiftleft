@@ -135,10 +135,7 @@ public final class FilteringRules {
             // Check if any content type suggests array response
             return response200.getContent().values().stream()
                     .anyMatch(mediaType -> {
-                        if (mediaType.getSchema() == null) {
-                            return false;
-                        }
-                        return "array".equals(mediaType.getSchema().getType());
+                        return Schemas.hasType(mediaType.getSchema(), "array");
                     });
         }
 

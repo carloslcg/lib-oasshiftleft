@@ -8,14 +8,21 @@ import io.swagger.v3.parser.core.models.SwaggerParseResult;
 /** Wrapper around Swagger Parser for loading OpenAPI specs. */
 public final class OpenApiParser {
 
-    private static final ParseOptions PARSE_OPTIONS = new ParseOptions();
-
-    static {
-        PARSE_OPTIONS.setResolve(true); // Resolve $ref references
-        PARSE_OPTIONS.setResolveFully(true); // Fully expand all refs
-    }
+    private static final ParseOptions RESOLVED_OPTIONS = createParseOptions(true);
+    private static final ParseOptions UNRESOLVED_OPTIONS = createParseOptions(false);
 
     private OpenApiParser() {}
+
+    private static ParseOptions createParseOptions(boolean resolveReferences) {
+        var options = new ParseOptions();
+        options.setResolve(resolveReferences);
+        options.setResolveFully(resolveReferences);
+        return options;
+    }
+
+    private static ParseOptions optionsFor(boolean resolveReferences) {
+        return resolveReferences ? RESOLVED_OPTIONS : UNRESOLVED_OPTIONS;
+    }
 
     /**
      * Parse OpenAPI spec from file path.
@@ -25,7 +32,20 @@ public final class OpenApiParser {
      * @throws OpenApiParseException if parsing fails
      */
     public static OpenAPI parse(String specPath) {
-        var result = new OpenAPIV3Parser().readLocation(specPath, null, PARSE_OPTIONS);
+        return parse(specPath, true);
+    }
+
+    /**
+     * Parse OpenAPI spec from file path with configurable {@code $ref} resolution.
+     *
+     * @param specPath Path to YAML or JSON file
+     * @param resolveReferences Whether to resolve {@code $ref} references
+     * @return Parsed OpenAPI object
+     * @throws OpenApiParseException if parsing fails
+     */
+    public static OpenAPI parse(String specPath, boolean resolveReferences) {
+        var result =
+                new OpenAPIV3Parser().readLocation(specPath, null, optionsFor(resolveReferences));
         return validateAndReturn(result, specPath);
     }
 
@@ -37,13 +57,27 @@ public final class OpenApiParser {
      * @throws OpenApiParseException if parsing fails
      */
     public static OpenAPI parseResource(String resourcePath) {
+        return parseResource(resourcePath, true);
+    }
+
+    /**
+     * Parse OpenAPI spec from classpath resource with configurable {@code $ref} resolution.
+     *
+     * @param resourcePath Classpath resource path
+     * @param resolveReferences Whether to resolve {@code $ref} references
+     * @return Parsed OpenAPI object
+     * @throws OpenApiParseException if parsing fails
+     */
+    public static OpenAPI parseResource(String resourcePath, boolean resolveReferences) {
         try (var is = OpenApiParser.class.getResourceAsStream(resourcePath)) {
             if (is == null) {
                 throw new OpenApiParseException("Resource not found: " + resourcePath);
             }
 
             var content = new String(is.readAllBytes());
-            var result = new OpenAPIV3Parser().readContents(content, null, PARSE_OPTIONS);
+            var result =
+                    new OpenAPIV3Parser()
+                            .readContents(content, null, optionsFor(resolveReferences));
             return validateAndReturn(result, resourcePath);
         } catch (OpenApiParseException e) {
             throw e;
@@ -60,7 +94,19 @@ public final class OpenApiParser {
      * @throws OpenApiParseException if parsing fails
      */
     public static OpenAPI parseUrl(String url) {
-        var result = new OpenAPIV3Parser().readLocation(url, null, PARSE_OPTIONS);
+        return parseUrl(url, true);
+    }
+
+    /**
+     * Parse OpenAPI spec from URL with configurable {@code $ref} resolution.
+     *
+     * @param url URL to YAML or JSON spec
+     * @param resolveReferences Whether to resolve {@code $ref} references
+     * @return Parsed OpenAPI object
+     * @throws OpenApiParseException if parsing fails
+     */
+    public static OpenAPI parseUrl(String url, boolean resolveReferences) {
+        var result = new OpenAPIV3Parser().readLocation(url, null, optionsFor(resolveReferences));
         return validateAndReturn(result, url);
     }
 

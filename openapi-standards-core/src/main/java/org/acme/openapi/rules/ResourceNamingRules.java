@@ -64,8 +64,7 @@ public final class ResourceNamingRules {
 
             return response.getContent().values().stream()
                     .anyMatch(mediaType -> {
-                        var schema = mediaType.getSchema();
-                        return schema != null && "array".equals(schema.getType());
+                        return Schemas.hasType(mediaType.getSchema(), "array");
                     });
         }
 

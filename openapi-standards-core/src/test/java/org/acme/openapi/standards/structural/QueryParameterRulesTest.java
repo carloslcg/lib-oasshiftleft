@@ -26,13 +26,13 @@ class QueryParameterRulesTest {
     void queryParametersFollowNamingConvention_withMixedConventions_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/query-parameter-violations.yaml")
                                         .checkQueryParameter()
                                         .queryParametersFollowNamingConvention()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -55,13 +55,13 @@ class QueryParameterRulesTest {
     void queryParametersFollowNamingConvention_shouldDetectMixedCamelAndSnake() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/query-parameter-violations.yaml")
                                         .checkQueryParameter()
                                         .queryParametersFollowNamingConvention()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -75,13 +75,13 @@ class QueryParameterRulesTest {
     void queryParametersFollowNamingConvention_shouldDetectNonStandardNaming() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/query-parameter-violations.yaml")
                                         .checkQueryParameter()
                                         .queryParametersFollowNamingConvention()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -94,13 +94,13 @@ class QueryParameterRulesTest {
     void queryParametersHaveSchema_withoutSchema_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/query-parameter-violations.yaml")
                                         .checkQueryParameter()
                                         .queryParametersHaveSchema()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -123,13 +123,13 @@ class QueryParameterRulesTest {
     void queryParametersHaveSchema_shouldDetectMissingType() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/query-parameter-violations.yaml")
                                         .checkQueryParameter()
                                         .queryParametersHaveSchema()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -143,13 +143,13 @@ class QueryParameterRulesTest {
     void filteringParametersAreTyped_withImproperDateTypes_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/query-parameter-violations.yaml")
                                         .checkQueryParameter()
                                         .filteringParametersAreTyped()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -172,13 +172,13 @@ class QueryParameterRulesTest {
     void filteringParametersAreTyped_shouldDetectDateTimeViolations() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/query-parameter-violations.yaml")
                                         .checkQueryParameter()
                                         .filteringParametersAreTyped()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         var violations = exception.getViolations();
@@ -191,13 +191,13 @@ class QueryParameterRulesTest {
     void filteringParametersAreTyped_shouldDetectBooleanViolations() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/query-parameter-violations.yaml")
                                         .checkQueryParameter()
                                         .filteringParametersAreTyped()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         var violations = exception.getViolations();
@@ -212,13 +212,13 @@ class QueryParameterRulesTest {
     void reservedParameterNamesFollowConvention_withImproperTypes_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/query-parameter-violations.yaml")
                                         .checkQueryParameter()
                                         .reservedParameterNamesFollowConvention()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -241,13 +241,13 @@ class QueryParameterRulesTest {
     void reservedParameterNamesFollowConvention_shouldDetectPaginationViolations() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/query-parameter-violations.yaml")
                                         .checkQueryParameter()
                                         .reservedParameterNamesFollowConvention()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         var violations = exception.getViolations();
@@ -260,13 +260,13 @@ class QueryParameterRulesTest {
     void reservedParameterNamesFollowConvention_shouldDetectSortViolations() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/query-parameter-violations.yaml")
                                         .checkQueryParameter()
                                         .reservedParameterNamesFollowConvention()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         var violations = exception.getViolations();
@@ -280,6 +280,7 @@ class QueryParameterRulesTest {
     void allQueryParameterRules_onViolations_shouldDetectAll() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/query-parameter-violations.yaml")
@@ -291,8 +292,7 @@ class QueryParameterRulesTest {
                                         .filteringParametersAreTyped()
                                         .checkQueryParameter()
                                         .reservedParameterNamesFollowConvention()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations()).hasSizeGreaterThanOrEqualTo(4);
@@ -326,13 +326,13 @@ class QueryParameterRulesTest {
     void queryParameterRules_shouldProvideDetailedViolationInfo() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/query-parameter-violations.yaml")
                                         .checkQueryParameter()
                                         .queryParametersHaveSchema()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())

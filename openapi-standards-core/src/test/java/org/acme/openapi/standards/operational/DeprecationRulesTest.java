@@ -25,13 +25,13 @@ class DeprecationRulesTest {
     void deprecatedOperationsMustHaveSunsetHeader_withoutSunset_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/deprecation-violations.yaml")
                                         .checkDeprecation()
                                         .deprecatedOperationsMustHaveSunsetHeader()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -54,13 +54,13 @@ class DeprecationRulesTest {
     void deprecatedOperationsMustHaveSunsetHeader_shouldDetectGetViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/deprecation-violations.yaml")
                                         .checkDeprecation()
                                         .deprecatedOperationsMustHaveSunsetHeader()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -71,13 +71,13 @@ class DeprecationRulesTest {
     void deprecatedOperationsMustHaveSunsetHeader_shouldDetectMultipleMethods() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/deprecation-violations.yaml")
                                         .checkDeprecation()
                                         .deprecatedOperationsMustHaveSunsetHeader()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         var violations = exception.getViolations();
@@ -92,13 +92,13 @@ class DeprecationRulesTest {
     void deprecationHeaderIncluded_withoutDeprecationHeader_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/deprecation-violations.yaml")
                                         .checkDeprecation()
                                         .deprecationHeaderIncluded()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -121,13 +121,13 @@ class DeprecationRulesTest {
     void deprecationHeaderIncluded_shouldDetectMissingHeader() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/deprecation-violations.yaml")
                                         .checkDeprecation()
                                         .deprecationHeaderIncluded()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -140,13 +140,13 @@ class DeprecationRulesTest {
     void deprecatedOperationsShouldProvideAlternative_withoutGuidance_shouldReportViolation() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/deprecation-violations.yaml")
                                         .checkDeprecation()
                                         .deprecatedOperationsShouldProvideAlternative()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -169,13 +169,13 @@ class DeprecationRulesTest {
     void deprecatedOperationsShouldProvideAlternative_shouldDetectMissingMigration() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/deprecation-violations.yaml")
                                         .checkDeprecation()
                                         .deprecatedOperationsShouldProvideAlternative()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
@@ -188,6 +188,7 @@ class DeprecationRulesTest {
     void allDeprecationRules_onViolations_shouldDetectAll() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/deprecation-violations.yaml")
@@ -197,8 +198,7 @@ class DeprecationRulesTest {
                                         .deprecationHeaderIncluded()
                                         .checkDeprecation()
                                         .deprecatedOperationsShouldProvideAlternative()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations()).hasSizeGreaterThanOrEqualTo(3);
@@ -229,13 +229,13 @@ class DeprecationRulesTest {
     void deprecationRules_shouldProvideDetailedViolationInfo() {
         var exception =
                 catchThrowableOfType(
+                        OpenApiValidationException.class,
                         () ->
                                 OpenApiStandards.fromResource(
                                                 "/fixtures/deprecation-violations.yaml")
                                         .checkDeprecation()
                                         .deprecatedOperationsMustHaveSunsetHeader()
-                                        .validate(),
-                        OpenApiValidationException.class);
+                                        .validate());
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
