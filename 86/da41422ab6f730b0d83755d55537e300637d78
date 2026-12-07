@@ -1,0 +1,16 @@
+docs/ARCHITECTURE.md
+  h_15058bfea153ec 32
+pom.xml
+  h_15058bfea153ec 33-36,39,44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "86da41422ab6f730b0d83755d55537e300637d78",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
