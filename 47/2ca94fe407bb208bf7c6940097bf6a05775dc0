@@ -1,0 +1,21 @@
+openapi-standards-core/src/main/java/org/acme/openapi/rules/SchemaRules.java
+  s_f5d7b13b418f68::t_b229c11df670ab 9,39-45,50,55,66,81,97-98,105,112-113,119,126-128,131,136-141,144
+openapi-standards-examples/src/test/java/examples/JUnit5ExtensionExampleTest.java
+  s_f5d7b13b418f68::t_4156de665f1a4e 262-277
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "472ca94fe407bb208bf7c6940097bf6a05775dc0",
+  "prompts": {},
+  "sessions": {
+    "s_f5d7b13b418f68": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dae0b496effevl92N14bW5skAs",
+        "model": "gemini-4-argon"
+      },
+      "human_author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
