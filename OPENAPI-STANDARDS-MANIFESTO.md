@@ -1,171 +1,144 @@
 # OpenAPI Standards Manifesto
 
-**Version**: 1.0.0
+**Version**: 2.0.0
 **Last Updated**: 2026-12-07
 **Status**: Active (Single Source of Truth)
 
-> **Implementation Mapping**: For the complete catalog of all 59 implemented validation rules (including extended Phase 5–6 rules for webhooks, callbacks, HATEOAS, idempotency, and bulk operations) mapped to `StandardsBuilder` methods, see [`docs/RULES.md`](docs/RULES.md).
+> **Implementation Mapping**: All **60 validation rules** defined in this Manifesto (`STR-*`, `OPS-*`, `SEC-*`, `DOC-*`, `ADV-*`) are implemented in `openapi-standards-core` and cataloged in [`docs/RULES.md`](docs/RULES.md).
 
 ---
 
 ## Table of Contents
 
-1. [Philosophy & Principles](#philosophy--principles)
+1. [Philosophy, Principles & Governance](#philosophy-principles--governance)
 2. [Requirement Levels](#requirement-levels)
-3. [Structural Standards](#structural-standards)
-4. [Operational Standards](#operational-standards)
-5. [Security & Compliance](#security--compliance)
-6. [Documentation Standards](#documentation-standards)
-7. [Validation Framework](#validation-framework)
-8. [Appendix: References](#appendix-references)
+3. [Structural Standards (`STR-*`)](#structural-standards-str-)
+4. [Operational Standards (`OPS-*`)](#operational-standards-ops-)
+5. [Security & Compliance (`SEC-*`)](#security--compliance-sec-)
+6. [Documentation Standards (`DOC-*`)](#documentation-standards-doc-)
+7. [Advanced REST Patterns (`ADV-*`)](#advanced-rest-patterns-adv-)
+8. [Validation Framework](#validation-framework)
+9. [Appendix: References](#appendix-references)
 
 ---
 
-## Philosophy & Principles
+## Philosophy, Principles & Governance
 
 ### Core Values
 
-This manifesto establishes OpenAPI design standards that prioritize:
+This manifesto establishes OpenAPI 3.1 design standards that prioritize:
 
-1. **Consistency**: APIs follow predictable patterns across all endpoints
-2. **Testability**: All standards are machine-validatable via automated tests
-3. **Developer Experience**: APIs are intuitive, well-documented, and easy to consume
-4. **Security-First**: Security is built into design, not added as an afterthought
-5. **Evolvability**: APIs evolve gracefully without breaking existing consumers
+1. **Consistency**: APIs follow predictable patterns across all endpoints.
+2. **Testability**: All standards are machine-validatable via automated JUnit tests.
+3. **Developer Experience**: APIs are intuitive, well-documented, and easy to consume.
+4. **Security-First**: Security is built into design, not added as an afterthought.
+5. **Evolvability**: APIs evolve gracefully without breaking existing consumers.
 
 ### Design-First Mandate
 
-**OpenAPI specifications MUST be created before implementation**. This enables:
-
-- Stakeholder review and feedback before code is written
-- Contract-driven development with clear API boundaries
-- Automated SDK generation for multiple languages
-- Early validation against organizational standards
+**OpenAPI specifications MUST be created and validated before implementation**. This enables:
+- Stakeholder review and contract-driven development before code is written
+- Automated validation against organizational standards in CI/CD
 - Parallel development of API providers and consumers
 
-### Balanced Governance Philosophy
+### Governance & Exception Policy
 
-This manifesto adopts **balanced governance**:
-
-- **MUST/REQUIRED**: Non-negotiable rules for security, breaking changes, and critical consistency
-- **SHOULD/RECOMMENDED**: Strong guidance with justifiable exceptions (document deviations)
-- **MAY/OPTIONAL**: Flexibility for context-specific decisions
+- **MUST / MUST NOT**: Non-negotiable rules for security, breaking changes, and critical interoperability.
+- **SHOULD / SHOULD NOT**: Strong defaults. Deviations require an explicit path exception (`.except("/v1/path")`) and a documented rationale (`.withJustification("...")`) reviewed in pull requests.
+- **Deprecation Policy**: Major API versions and deprecated endpoints MUST provide at least a **6-month deprecation window** communicated via `Deprecation` and `Sunset` (RFC 8594) headers before removal.
+- **Static vs. Heuristic Verification**: Rules are classified as either **Static** (100% deterministically verifiable from OpenAPI structure) or **Heuristic** (inferred from naming, paths, or descriptions). See [`docs/RULES.md`](docs/RULES.md).
 
 ---
 
 ## Requirement Levels
 
-The keywords "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" are interpreted as described in [RFC 2119](https://www.ietf.org/rfc/rfc2119.txt):
-
-- **MUST/REQUIRED/SHALL**: Absolute requirement, no exceptions
-- **MUST NOT/SHALL NOT**: Absolute prohibition, no exceptions
-- **SHOULD/RECOMMENDED**: Strong guidance; exceptions require documented justification
-- **SHOULD NOT**: Generally inadvisable; exceptions require documented justification
-- **MAY/OPTIONAL**: Truly optional; implementers choose freely
+The keywords "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" are interpreted as described in [RFC 2119](https://www.ietf.org/rfc/rfc2119.txt).
 
 ---
 
-## Structural Standards
+## Structural Standards (`STR-*`)
 
-### 1. Resource Design
+### 1. Resource Design & Query Parameters
 
-#### 1.1 Resource Naming
+#### 1.1 Resource Naming (`STR-001`)
 
 **MUST** use plural nouns for collection resources:
 
 ```yaml
-✅ COMPLIANT:
+# ✅ COMPLIANT:
 paths:
-  /users:
+  /v1/users:
     get: ...
-  /users/{userId}:
+  /v1/users/{userId}:
     get: ...
 
-❌ VIOLATION:
+# ❌ VIOLATION:
 paths:
-  /user:
+  /v1/user:
     get: ...
-  /getUser/{id}:  # Verb in path
+  /v1/getUser/{id}:  # Verb in path
     get: ...
 ```
 
-**Rationale**: Industry consensus (Microsoft, Google, Stripe, Zalando) uses plural nouns for predictability and consistency with collection semantics.
-
-**JUnit5 Validation**: `ResourceNamingRule.collectionsMustUsePluralNouns()`
+**Validation**: `checkResourceNaming().collectionsMustUsePluralNouns()`
 
 ---
 
-#### 1.2 URI Structure
+#### 1.2 URI Structure & Nesting (`STR-002`, `STR-003`)
 
-**MUST** use kebab-case for multi-word path segments:
-
-```yaml
-✅ COMPLIANT:
-  /user-profiles/{profileId}
-  /invoice-items/{itemId}
-
-❌ VIOLATION:
-  /userProfiles/{profileId}  # camelCase
-  /user_profiles/{profileId}  # snake_case
-```
-
-**SHOULD NOT** nest resources more than 3 levels deep:
+**MUST** use `kebab-case` for multi-word path segments (`STR-002`):
 
 ```yaml
-✅ RECOMMENDED:
-  /organizations/{orgId}/projects/{projectId}/tasks/{taskId}
+# ✅ COMPLIANT:
+  /v1/user-profiles/{profileId}
+  /v1/invoice-items/{itemId}
 
-⚠️ DISCOURAGED (exception requires justification):
-  /orgs/{orgId}/teams/{teamId}/projects/{projId}/tasks/{taskId}/comments/{commentId}
+# ❌ VIOLATION:
+  /v1/userProfiles/{profileId}   # camelCase
+  /v1/user_profiles/{profileId}  # snake_case
 ```
 
-**Rationale**: Deep nesting creates tight coupling and complex authorization logic. Use query parameters or separate endpoints for deeply nested relationships.
+**SHOULD NOT** nest resources more than 3 levels deep (`STR-003`):
 
-**JUnit5 Validation**: `ResourceNamingRule.pathSegmentsMustUseKebabCase()`, `ResourceNestingRule.maximumDepth(3)`
+```yaml
+# ✅ RECOMMENDED (depth 3):
+  /v1/organizations/{orgId}/projects/{projectId}/tasks/{taskId}
+
+# ⚠️ DISCOURAGED (depth 5 — requires justification):
+  /v1/orgs/{orgId}/teams/{teamId}/projects/{projId}/tasks/{taskId}/comments/{commentId}
+```
+
+**Validation**: `checkResourceNaming().pathSegmentsMustUseKebabCase()`, `checkResourceNesting().maximumDepth(3)`
 
 ---
 
-#### 1.3 Versioning Strategy
+#### 1.3 Versioning & Compatibility (`STR-004`, `STR-005`)
 
-**MUST** include API version in the URI path:
+**MUST** include the major API version in the URI path (`STR-004`):
 
 ```yaml
-✅ COMPLIANT:
+# ✅ COMPLIANT:
   /v1/users
   /v2/users
 
-❌ VIOLATION:
-  /users  # No version
+# ❌ VIOLATION:
+  /users  # Missing version prefix
 ```
 
-**SHOULD** support two consecutive major versions simultaneously during deprecation periods.
+**MUST NOT** introduce breaking changes without a major version bump (`STR-005`):
+- **Breaking changes**: removing/renaming paths, operations, parameters, or required fields; narrowing types.
+- **Non-breaking changes**: adding optional fields, new endpoints, or optional query parameters.
 
-**MUST NOT** change versions for non-breaking changes:
-
-**Breaking changes (require version bump)**:
-- Removing or renaming fields, paths, or parameters
-- Changing field types or constraints
-- Removing HTTP method support
-- Changing authentication requirements
-
-**Non-breaking changes (no version bump)**:
-- Adding new optional fields to responses
-- Adding new endpoints or operations
-- Adding new optional request parameters
-- Expanding enum values (with graceful degradation)
-
-**Rationale**: URI-based versioning provides explicit contract clarity. Header-based versioning hides critical information from API explorers and documentation.
-
-**JUnit5 Validation**: `VersioningRule.pathsMustIncludeVersion()`, `VersioningRule.detectBreakingChanges()`
+**Validation**: `checkVersioning()`, `detectBreakingChanges()` (with `validate(oldSpec)`)
 
 ---
 
-#### 1.4 Schema Modeling
+#### 1.4 Schema Modeling (`STR-006`, `STR-007`)
 
-**MUST** define all schemas globally in `components/schemas` with unique names:
+**MUST** define complex schemas globally in `components/schemas` (`STR-006`) with meaningful, non-generic names (`STR-007`):
 
 ```yaml
-✅ COMPLIANT:
+# ✅ COMPLIANT:
 components:
   schemas:
     User:
@@ -174,1118 +147,536 @@ components:
         id:
           type: string
           format: uuid
-        email:
-          type: string
-          format: email
+          description: Unique user identifier
 
 paths:
-  /users/{userId}:
+  /v1/users/{userId}:
     get:
       responses:
         '200':
+          description: User found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
-
-❌ VIOLATION (inline schema):
-paths:
-  /users/{userId}:
-    get:
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object  # Inline, not reusable
-                properties:
-                  id:
-                    type: string
 ```
 
-**SHOULD** use composition (allOf, oneOf, anyOf) for schema reuse:
-
-```yaml
-✅ RECOMMENDED:
-components:
-  schemas:
-    Entity:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        createdAt:
-          type: string
-          format: date-time
-
-    User:
-      allOf:
-        - $ref: '#/components/schemas/Entity'
-        - type: object
-          properties:
-            email:
-              type: string
-              format: email
-```
-
-**Rationale**: Global schema definitions enable SDK generation with proper type names, improve maintainability, and ensure consistency.
-
-**JUnit5 Validation**: `SchemaRule.noInlineSchemas()`, `SchemaRule.allSchemasNamed()`
+**Validation**: `checkSchema().noInlineSchemas()`, `checkSchema().allSchemasNamed()`
 
 ---
 
-### 2. HTTP Method Semantics
+#### 1.5 Query Parameter Conventions (`STR-008`..`STR-011`)
 
-#### 2.1 GET Requests
+- **`STR-008` (SHOULD)**: Query parameters MUST follow a consistent naming convention across the specification (`camelCase` recommended, or consistent `snake_case`).
+- **`STR-009` (MUST)**: Every query parameter MUST declare a `schema` with an explicit `type` (or OpenAPI 3.1 `types`).
+- **`STR-010` (SHOULD)**: Common filter parameters SHOULD use appropriate types:
+  - Date/time filters (`*At`, `*Date`, `*Time`, `*Before`, `*After`): `type: string`, `format: date-time`
+  - Boolean flags (`is*`, `has*`, `enable*`): `type: boolean`
+- **`STR-011` (SHOULD)**: Reserved pagination and sorting parameter names SHOULD use standard types (`limit`, `pageSize`, `offset`, `page` → `integer`; `sort`, `sortBy` → `string`).
 
-**MUST** be safe (no side effects) and idempotent:
-
-```yaml
-✅ COMPLIANT:
-  GET /users/{userId}  # Retrieves user, no mutations
-
-❌ VIOLATION:
-  GET /users/{userId}/activate  # Mutates state
-```
-
-**MUST NOT** include request bodies in GET operations.
-
-**Rationale**: HTTP specification requires GET safety. Caching, prefetching, and link crawlers assume GET operations are safe.
-
-**JUnit5 Validation**: `HttpMethodRule.getMustBeSafeAndIdempotent()`, `HttpMethodRule.getCannotHaveRequestBody()`
+**Validation**:
+- `checkQueryParameter().queryParametersFollowNamingConvention()`
+- `checkQueryParameter().queryParametersHaveSchema()`
+- `checkQueryParameter().filteringParametersAreTyped()`
+- `checkQueryParameter().reservedParameterNamesFollowConvention()`
 
 ---
 
-#### 2.2 POST Requests
+## Operational Standards (`OPS-*`)
 
-**SHOULD** return `201 Created` with `Location` header when creating resources:
+### 2. HTTP Method Semantics (`OPS-001`..`OPS-006`)
+
+Per [RFC 9110 (HTTP Semantics)](https://www.rfc-editor.org/rfc/rfc9110):
+
+- **GET (`OPS-001`, `OPS-002`)**: **MUST** be safe and idempotent (no mutative path segments such as `/activate`) and **MUST NOT** include a `requestBody`.
+- **POST (`OPS-003`)**: Resource creation **SHOULD** return `201 Created` with a `Location` header (or `202 Accepted` for async jobs).
+- **PUT vs. PATCH (`OPS-004`, `OPS-005`)**: **MUST** use `PUT` for full resource replacement and `PATCH` ([RFC 6902](https://www.rfc-editor.org/rfc/rfc6902) / [RFC 7396](https://www.rfc-editor.org/rfc/rfc7396)) for partial updates.
+- **DELETE (`OPS-006`)**: **MUST** be idempotent and document consistent `204`/`404` responses.
+
+**Validation**:
+- `checkHttpMethods().getMustBeSafeAndIdempotent()`
+- `checkHttpMethods().getCannotHaveRequestBody()`
+- `checkHttpMethods().postCreationReturns201WithLocation()`
+- `checkHttpMethods().putMustReplaceEntireResource()`
+- `checkHttpMethods().patchMustBePartialUpdate()`
+- `checkHttpMethods().deleteMustBeIdempotent()`
+
+---
+
+### 3. Status Code Usage (`OPS-007`..`OPS-009`)
+
+- **`OPS-007` (MUST)**: Every operation MUST define at least one `2xx` success response (`200`, `201`, `202`, `204`).
+- **`OPS-008` (MUST)**: `429 Too Many Requests` responses MUST include a `Retry-After` header.
+- **`OPS-009` (SHOULD)**: `503 Service Unavailable` responses SHOULD include a `Retry-After` header.
 
 ```yaml
-✅ COMPLIANT:
 responses:
-  '201':
-    description: User created successfully
+  '429':
+    description: Rate limit exceeded
     headers:
-      Location:
+      Retry-After:
+        description: Seconds until retry is allowed
         schema:
-          type: string
-        description: URI of created resource
-        example: /v1/users/550e8400-e29b-41d4-a716-446655440000
-    content:
-      application/json:
-        schema:
-          $ref: '#/components/schemas/User'
+          type: integer
+        example: 60
 ```
 
-**MAY** return `202 Accepted` for asynchronous processing with status tracking URI.
-
-**Rationale**: `201` provides explicit creation semantics. `Location` header enables clients to retrieve the created resource without parsing response bodies.
-
-**JUnit5 Validation**: `HttpMethodRule.postCreationReturns201WithLocation()`
-
----
-
-#### 2.3 PUT vs PATCH
-
-**MUST** use PUT for full resource replacement:
-
-```yaml
-✅ COMPLIANT (PUT):
-PUT /users/{userId}
-{
-  "email": "new@example.com",
-  "firstName": "Jane",
-  "lastName": "Doe",
-  "role": "admin"
-}
-# Replaces entire user resource
-```
-
-**MUST** use PATCH for partial updates:
-
-```yaml
-✅ COMPLIANT (PATCH):
-PATCH /users/{userId}
-{
-  "email": "new@example.com"
-}
-# Updates only email field
-```
-
-**SHOULD** support [JSON Patch (RFC 6902)](https://tools.ietf.org/html/rfc6902) or [JSON Merge Patch (RFC 7396)](https://tools.ietf.org/html/rfc7396) for PATCH operations.
-
-**Rationale**: Clear semantics prevent accidental data loss. PUT requires clients to send complete representations, PATCH allows surgical updates.
-
-**JUnit5 Validation**: `HttpMethodRule.putMustReplaceEntireResource()`, `HttpMethodRule.patchMustBePartialUpdate()`
+**Validation**:
+- `checkStatusCodes().successResponsesMustUse2xx()`
+- `checkStatusCodes().rateLimitMustIncludeRetryAfter()`
+- `checkStatusCodes().serviceUnavailableMustIncludeRetryAfter()`
 
 ---
 
-#### 2.4 DELETE Requests
+### 4. Error Response Format (`OPS-010`, `OPS-011`)
 
-**SHOULD** return `204 No Content` for successful deletion:
-
-```yaml
-✅ COMPLIANT:
-responses:
-  '204':
-    description: User deleted successfully
-```
-
-**MAY** return `200 OK` with response body containing deletion metadata.
-
-**MUST** be idempotent (deleting a non-existent resource returns `204` or `404` consistently).
-
-**Rationale**: `204` indicates success without requiring response body parsing. Idempotency ensures safe retry behavior.
-
-**JUnit5 Validation**: `HttpMethodRule.deleteMustBeIdempotent()`
-
----
-
-### 3. Status Code Usage
-
-#### 3.1 Success Codes
-
-**MUST** use appropriate 2xx status codes:
-
-| Code | Usage | Example |
-|------|-------|---------|
-| `200 OK` | Successful GET, PUT, PATCH, or POST (non-creation) | User profile retrieved |
-| `201 Created` | Successful POST creating a resource | User account created |
-| `202 Accepted` | Async operation initiated | Background job started |
-| `204 No Content` | Successful DELETE or operation with no response body | User deleted |
-
-**Rationale**: Precise status codes enable clients to handle responses correctly without inspecting bodies.
-
-**JUnit5 Validation**: `StatusCodeRule.successResponsesMustUse2xx()`
-
----
-
-#### 3.2 Client Error Codes
-
-**MUST** use appropriate 4xx status codes:
-
-| Code | Usage | Required Response Body |
-|------|-------|------------------------|
-| `400 Bad Request` | Malformed request syntax, invalid JSON | Error details with field-level validation |
-| `401 Unauthorized` | Missing or invalid authentication | Error message |
-| `403 Forbidden` | Valid auth but insufficient permissions | Error message |
-| `404 Not Found` | Resource doesn't exist at URI | Error message |
-| `409 Conflict` | Request conflicts with current state (duplicate, concurrent modification) | Error details with conflict explanation |
-| `422 Unprocessable Entity` | Validation errors on semantically invalid data | Field-level validation errors |
-| `429 Too Many Requests` | Rate limit exceeded | Retry-After header + error message |
-
-**MUST** include `Retry-After` header with `429` responses:
-
-```yaml
-✅ COMPLIANT:
-'429':
-  description: Rate limit exceeded
-  headers:
-    Retry-After:
-      schema:
-        type: integer
-      description: Seconds until retry allowed
-      example: 60
-```
-
-**Rationale**: Specific 4xx codes enable programmatic error handling. `Retry-After` prevents thundering herd problems.
-
-**JUnit5 Validation**: `StatusCodeRule.use429ForRateLimiting()`, `StatusCodeRule.rateLimitMustIncludeRetryAfter()`
-
----
-
-#### 3.3 Server Error Codes
-
-**MUST** use `500 Internal Server Error` only for unexpected server failures.
-
-**SHOULD** use `503 Service Unavailable` with `Retry-After` header for planned maintenance or temporary unavailability.
-
-**Rationale**: `500` indicates bugs; `503` indicates operational states. Clients can retry `503` intelligently with `Retry-After`.
-
-**JUnit5 Validation**: `StatusCodeRule.serviceUnavailableMustIncludeRetryAfter()`
-
----
-
-### 4. Error Response Format
-
-#### 4.1 Standard Error Schema
-
-**MUST** use consistent error response structure across all endpoints:
+Error responses (`4xx`, `5xx`) **SHOULD** use [RFC 9457 Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457) (`application/problem+json` or `application/json`) referencing a shared `Error` / `ProblemDetails` component schema (`OPS-010`), and `400`/`422` validation errors **SHOULD** include field-level error details (`OPS-011`):
 
 ```yaml
 components:
   schemas:
+    FieldError:
+      type: object
+      description: Field-level validation error
+      required: [field, message]
+      properties:
+        field:
+          type: string
+          description: Field path that failed validation
+          example: email
+        message:
+          type: string
+          description: Human-readable validation message
+          example: Email address is already in use
+        code:
+          type: string
+          description: Machine-readable validation code
+          example: EMAIL_DUPLICATE
+
     Error:
       type: object
-      required:
-        - status
-        - title
-        - detail
+      description: RFC 9457 Problem Details error representation
+      required: [status, title, detail]
       properties:
+        type:
+          type: string
+          format: uri
+          description: URI reference identifying the problem type
+          example: https://api.example.com/problems/validation-error
         status:
           type: integer
           description: HTTP status code
           example: 422
         title:
           type: string
-          description: Short, human-readable error summary
-          example: "Validation Failed"
+          description: Short, human-readable summary of the problem type
+          example: Validation Failed
         detail:
           type: string
-          description: Detailed error explanation
-          example: "Email address is already registered"
+          description: Human-readable explanation specific to this occurrence
+          example: Request contains invalid user data
         instance:
           type: string
           format: uri
-          description: URI reference identifying specific error occurrence
-          example: "/errors/validation/email-duplicate-20250122-abc123"
+          description: URI reference identifying the specific occurrence
+          example: /errors/validation-20261207-xyz789
         errors:
           type: array
           description: Field-level validation errors (for 400/422)
           items:
-            type: object
-            properties:
-              field:
-                type: string
-                example: "email"
-              message:
-                type: string
-                example: "Email address is already in use"
-              code:
-                type: string
-                example: "EMAIL_DUPLICATE"
-
-# Usage example
-paths:
-  /users:
-    post:
-      responses:
-        '422':
-          description: Validation failed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                status: 422
-                title: "Validation Failed"
-                detail: "Request contains invalid user data"
-                instance: "/errors/validation-20250122-xyz789"
-                errors:
-                  - field: "email"
-                    message: "Email address is already in use"
-                    code: "EMAIL_DUPLICATE"
-                  - field: "age"
-                    message: "Must be 18 or older"
-                    code: "AGE_MINIMUM"
+            $ref: '#/components/schemas/FieldError'
 ```
 
-**Rationale**: Consistent error format enables generic client-side error handling. Field-level errors support form validation UIs.
-
-**JUnit5 Validation**: `ErrorFormatRule.allErrorResponsesUseStandardSchema()`, `ErrorFormatRule.validationErrorsIncludeFieldDetails()`
+**Validation**:
+- `checkErrorFormat().allErrorResponsesUseStandardSchema()`
+- `checkErrorFormat().validationErrorsIncludeFieldDetails()`
 
 ---
 
-### 5. Pagination
+### 5. Content Negotiation (`OPS-012`)
 
-#### 5.1 Cursor-Based Pagination (RECOMMENDED)
+**MUST** support `application/json` for all `2xx` responses that return a payload. Text payloads MUST use UTF-8 encoding per [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259).
 
-**SHOULD** use cursor-based pagination for large collections:
+**Validation**: `checkContentNegotiation().allEndpointsSupportJson()`
+
+---
+
+### 6. Pagination & Sorting (`OPS-013`..`OPS-017`)
+
+Collection `GET` endpoints **SHOULD** support pagination (`OPS-013`), and any `limit`/`pageSize` parameter **MUST** define a `maximum` constraint (default cap: `100`) to prevent resource exhaustion (`OPS-014`).
+
+#### 6.1 Cursor-Based Pagination (`OPS-015` — Recommended)
+
+```yaml
+components:
+  schemas:
+    CursorPagination:
+      type: object
+      description: Cursor pagination metadata
+      properties:
+        nextCursor:
+          type: [string, "null"]
+          description: Opaque cursor for the next page (null on final page)
+        hasMore:
+          type: boolean
+          description: True if additional pages exist
+
+    UserCursorPage:
+      type: object
+      description: Paginated list of users (cursor-based)
+      properties:
+        data:
+          type: array
+          description: Page items
+          items:
+            $ref: '#/components/schemas/User'
+        pagination:
+          $ref: '#/components/schemas/CursorPagination'
+```
+
+#### 6.2 Offset-Based Pagination (`OPS-016` — Acceptable)
+
+Offset-based pagination responses **SHOULD** include the `total` item count alongside `offset` and `limit`.
+
+#### 6.3 Sorting (`OPS-017`)
+
+Collection endpoints supporting sorting **SHOULD** use a `sort` query parameter (`type: array`, `items: { type: string }`) documenting `-` prefix notation for descending order (e.g., `?sort=-createdAt,email`).
+
+**Validation**:
+- `checkPagination().collectionsSupportPagination()`
+- `checkPagination().limitHasMaximumValue(100)`
+- `checkPagination().cursorPaginationIncludesNextCursor()`
+- `checkPagination().offsetPaginationIncludesTotal()`
+- `checkSorting().usesSortParameter()`
+
+---
+
+### 7. Caching & Concurrency (`OPS-018`..`OPS-021`)
+
+- **`OPS-018` (SHOULD)**: `GET` responses SHOULD include `Cache-Control` headers declaring cacheability.
+- **`OPS-019` (MUST)**: Mutative operations (`POST`, `PUT`, `PATCH`, `DELETE`) MUST prevent caching (`Cache-Control: no-store` or `no-cache`).
+- **`OPS-020` (SHOULD)**: Cacheable `GET` operations SHOULD support conditional requests via `ETag` / `Last-Modified` headers and `304 Not Modified`.
+- **`OPS-021` (SHOULD)**: `PUT` and `PATCH` operations SHOULD support optimistic concurrency control via `If-Match` headers and `412 Precondition Failed`.
+
+**Validation**:
+- `checkCaching().getOperationsSpecifyCacheability()`
+- `checkCaching().mutableOperationsPreventCaching()`
+- `checkCaching().conditionalRequestSupport()`
+- `checkCaching().optimisticLockingSupport()`
+
+---
+
+### 8. API Deprecation & Lifecycle (`OPS-022`..`OPS-024`)
+
+When operations are marked `deprecated: true`:
+- **`OPS-022` (MUST)**: Responses MUST include the HTTP `Sunset` header ([RFC 8594](https://www.rfc-editor.org/rfc/rfc8594)) with an HTTP-date or ISO timestamp indicating when the endpoint will be decommissioned.
+- **`OPS-023` (SHOULD)**: Responses SHOULD include the `Deprecation` header.
+- **`OPS-024` (SHOULD)**: The operation `description`, `x-migration-guide` extension, or `Link` header SHOULD point consumers to the replacement endpoint.
 
 ```yaml
 paths:
-  /users:
+  /v1/legacy-users:
     get:
-      parameters:
-        - name: cursor
-          in: query
-          schema:
-            type: string
-          description: Opaque cursor for next page
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 100
-            default: 20
-          description: Maximum items per page
+      deprecated: true
+      summary: List users (Deprecated)
+      description: Deprecated in favor of `/v2/users`. Will be removed on 2027-06-01.
       responses:
         '200':
-          content:
-            application/json:
+          description: Legacy user list
+          headers:
+            Deprecation:
+              description: Indicates endpoint deprecation
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/User'
-                  pagination:
-                    type: object
-                    properties:
-                      nextCursor:
-                        type: string
-                        nullable: true
-                        description: Cursor for next page (null if last page)
-                      hasMore:
-                        type: boolean
+                type: string
+              example: "true"
+            Sunset:
+              description: RFC 8594 timestamp when endpoint becomes unresponsive
+              schema:
+                type: string
+              example: "Tue, 01 Jun 2027 00:00:00 GMT"
 ```
 
-**Rationale**: Cursor pagination handles real-time data changes gracefully, avoids duplicate/skipped items, and scales to large datasets.
-
-**JUnit5 Validation**: `PaginationRule.cursorPaginationIncludesNextCursor()`
+**Validation**:
+- `checkDeprecation().deprecatedOperationsMustHaveSunsetHeader()`
+- `checkDeprecation().deprecationHeaderIncluded()`
+- `checkDeprecation().deprecatedOperationsShouldProvideAlternative()`
 
 ---
 
-#### 5.2 Offset-Based Pagination (ACCEPTABLE)
+## Security & Compliance (`SEC-*`)
 
-**MAY** use offset-based pagination for smaller, stable datasets:
+### 9. Authentication, HTTPS & Sensitive Data (`SEC-001`..`SEC-004`)
 
-```yaml
-parameters:
-  - name: offset
-    in: query
-    schema:
-      type: integer
-      minimum: 0
-      default: 0
-  - name: limit
-    in: query
-    schema:
-      type: integer
-      minimum: 1
-      maximum: 100
-      default: 20
+- **`SEC-001` (MUST)**: All endpoints MUST require authentication by default (global `security` or operation-level `security`; public endpoints such as `/v1/health` must explicitly declare `security: []` and be excepted via `.except("/v1/health")`).
+- **`SEC-002` (MUST)**: Production server URLs MUST use `https://`.
+- **`SEC-003` (MUST NOT)**: HTTP Basic authentication MUST NOT be used over unencrypted `http://` servers.
+- **`SEC-004` (MUST NOT)**: Sensitive credentials or PII (`apiKey`, `token`, `password`, `secret`, `ssn`, etc.) MUST NOT appear in URL paths or query parameters.
 
-responses:
-  '200':
-    content:
-      application/json:
-        schema:
-          type: object
-          properties:
-            data:
-              type: array
-              items:
-                $ref: '#/components/schemas/User'
-            pagination:
-              type: object
-              properties:
-                offset:
-                  type: integer
-                limit:
-                  type: integer
-                total:
-                  type: integer
-                  description: Total items available
-```
-
-**Rationale**: Offset pagination is simpler but suffers from inconsistency when data changes during pagination.
-
-**JUnit5 Validation**: `PaginationRule.offsetPaginationIncludesTotal()`
+**Validation**:
+- `checkSecurity().allEndpointsRequireAuthByDefault()`
+- `checkSecurity().productionServersMustUseHttps()`
+- `checkSecurity().noBasicAuthOverHttp()`
+- `checkSecurity().noSensitiveDataInUrls()`
 
 ---
 
-### 6. Filtering and Sorting
+### 10. Rate Limiting (`SEC-005`, `SEC-006`)
 
-#### 6.1 Filtering
+- **`SEC-005` (SHOULD)**: `2xx` responses SHOULD disclose rate-limit quota headers using either IETF standard headers (`RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` / `RateLimit`, `RateLimit-Policy`) or `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`.
+- **`SEC-006` (MUST)**: Rate-limited operations MUST define a `429 Too Many Requests` response including a `Retry-After` header.
 
-**SHOULD** use query parameters for filtering with consistent naming:
-
-```yaml
-paths:
-  /users:
-    get:
-      parameters:
-        - name: status
-          in: query
-          schema:
-            type: string
-            enum: [active, inactive, suspended]
-          description: Filter by user status
-        - name: role
-          in: query
-          schema:
-            type: array
-            items:
-              type: string
-              enum: [admin, user, guest]
-          description: Filter by user roles (multiple allowed)
-        - name: createdAfter
-          in: query
-          schema:
-            type: string
-            format: date-time
-          description: Filter users created after this timestamp
-```
-
-**MUST** document all filterable fields in OpenAPI specification.
-
-**Rationale**: Query parameter filtering leverages HTTP caching and URL shareability.
-
-**JUnit5 Validation**: `FilteringRule.allFilterParametersDocumented()`
+**Validation**:
+- `checkRateLimiting().includesRateLimitHeaders()`
+- `checkRateLimiting().uses429OnExceeded()`
 
 ---
 
-#### 6.2 Sorting
+### 11. CORS Configuration (`SEC-007`)
 
-**SHOULD** use `sort` query parameter with field names:
+- **`SEC-007` (MUST NOT)**: Endpoints MUST NOT combine wildcard `Access-Control-Allow-Origin: *` with `Access-Control-Allow-Credentials: true`.
 
-```yaml
-parameters:
-  - name: sort
-    in: query
-    schema:
-      type: array
-      items:
-        type: string
-    description: "Sort fields (prefix with - for descending)"
-    example: ["-createdAt", "email"]
-```
-
-**Example**: `GET /users?sort=-createdAt,email` (descending by creation date, then ascending by email)
-
-**Rationale**: Consistent `sort` parameter with prefix notation is widely adopted (JSON:API, many REST frameworks).
-
-**JUnit5 Validation**: `SortingRule.usesSortParameter()`
+**Validation**: `checkCors().noWildcardOriginWithCredentials()`
 
 ---
 
-## Operational Standards
+## Documentation Standards (`DOC-*`)
 
-### 7. Content Negotiation
+### 12. OpenAPI Completeness (`DOC-001`..`DOC-006`)
 
-#### 7.1 Content Types
+- **`DOC-001` (MUST)**: The `info` object MUST include `title`, `version`, `description`, `contact`, and `license`.
+- **`DOC-002` (MUST)**: Every operation MUST include non-empty `summary` and `description`.
+- **`DOC-003` (SHOULD)**: Every operation SHOULD define a unique `operationId`.
+- **`DOC-004` (SHOULD)**: Operations SHOULD include request and response `example` / `examples`.
+- **`DOC-005` (MUST)**: Every property in `components/schemas` MUST include a `description`.
+- **`DOC-006` (MUST)**: Every filter query parameter on collection endpoints MUST include a `description`.
 
-**MUST** support `application/json` for all endpoints:
-
-```yaml
-✅ COMPLIANT:
-content:
-  application/json:
-    schema:
-      $ref: '#/components/schemas/User'
-```
-
-**MAY** support additional formats (XML, Protocol Buffers, MessagePack) when justified.
-
-**SHOULD** use `Accept` header for content negotiation rather than file extensions.
-
-**Rationale**: JSON is the industry standard for REST APIs. Header-based negotiation is more RESTful than URI pollution with `.json` suffixes.
-
-**JUnit5 Validation**: `ContentNegotiationRule.allEndpointsSupportJson()`
+**Validation**:
+- `checkDocumentation().infoObjectComplete()`
+- `checkDocumentation().allOperationsHaveDescriptions()`
+- `checkDocumentation().allOperationsHaveOperationId()`
+- `checkDocumentation().allOperationsIncludeExamples()`
+- `checkDocumentation().allSchemaPropertiesHaveDescriptions()`
+- `checkFiltering().allFilterParametersDocumented()`
 
 ---
 
-#### 7.2 Character Encoding
+## Advanced REST Patterns (`ADV-*`)
 
-**MUST** use UTF-8 encoding for all text content:
+### 13. Webhooks & Callbacks (`ADV-001`, `ADV-002`)
 
-```yaml
-content:
-  application/json:
-    schema:
-      ...
-  # Implicitly UTF-8 per RFC 8259
-```
+- **`ADV-001` (MUST)**: All OpenAPI `webhooks` operations MUST require authentication (`security` defined globally or on the webhook operation).
+- **`ADV-002` (MUST)**: All `callbacks` request and response payloads MUST define explicit schemas.
 
-**Rationale**: UTF-8 is the internet standard. Explicit `charset=utf-8` is redundant for JSON per RFC 8259.
+**Validation**:
+- `checkWebhook().webhookSecurityValidation()`
+- `checkCallback().callbackSchemaValidation()`
 
 ---
 
-### 8. Caching and Concurrency
+### 14. HATEOAS & Hypermedia (`ADV-003`..`ADV-005`)
 
-#### 8.1 ETag Support
+Per [RFC 8288 (Web Linking)](https://www.rfc-editor.org/rfc/rfc8288):
+- **`ADV-003` (SHOULD)**: Resource responses SHOULD include `links` or `_links` hypermedia controls.
+- **`ADV-004` (SHOULD)**: Link objects SHOULD follow RFC 8288 semantics (`rel` and `href` properties).
+- **`ADV-005` (SHOULD)**: Paginated collection responses SHOULD include navigation link relations (`self`, `first`, `last`, `next`, `prev`).
 
-**SHOULD** include `ETag` headers for GET responses on cacheable resources:
-
-```yaml
-responses:
-  '200':
-    description: User profile
-    headers:
-      ETag:
-        schema:
-          type: string
-        description: Entity tag for concurrency control
-        example: '"33a64df551425fcc55e4d42a148795d9f25f89d4"'
-    content:
-      application/json:
-        schema:
-          $ref: '#/components/schemas/User'
-```
-
-**MUST** support `If-Match` and `If-None-Match` headers for conditional requests:
-
-```yaml
-parameters:
-  - name: If-Match
-    in: header
-    schema:
-      type: string
-    description: Only modify if ETag matches (optimistic locking)
-
-responses:
-  '304':
-    description: Not Modified (ETag matches If-None-Match)
-  '412':
-    description: Precondition Failed (ETag doesn't match If-Match)
-```
-
-**Rationale**: ETags enable HTTP caching and prevent lost updates via optimistic concurrency control.
-
-**JUnit5 Validation**: `CachingRule.cacheableResourcesIncludeETag()`, `CachingRule.mutativeOperationsSupportIfMatch()`
+**Validation**:
+- `checkHateoas().includesLinkRelations()`
+- `checkHateoas().linksFollowRFC8288()`
+- `checkHateoas().paginationIncludesLinkRelations()`
 
 ---
 
-#### 8.2 Cache-Control Headers
+### 15. Idempotency (`ADV-006`..`ADV-008`)
 
-**SHOULD** include `Cache-Control` headers on GET responses:
+- **`ADV-006` (SHOULD)**: Mutative operations (`POST`, `PUT`, `PATCH`, `DELETE`) SHOULD accept an `Idempotency-Key` (or `X-Idempotency-Key`) request header.
+- **`ADV-007` (SHOULD)**: Mutative operations SHOULD document idempotent replay and conflict behavior in their description.
+- **`ADV-008` (SHOULD)**: `POST` resource-creation operations SHOULD support `Idempotency-Key` and define a `409 Conflict` response for concurrent/mismatched duplicate keys.
 
-```yaml
-responses:
-  '200':
-    headers:
-      Cache-Control:
-        schema:
-          type: string
-        example: "max-age=3600, private"
-```
-
-**Guidance**:
-- **Immutable resources**: `Cache-Control: max-age=31536000, immutable`
-- **Private user data**: `Cache-Control: max-age=3600, private`
-- **Public reference data**: `Cache-Control: max-age=86400, public`
-- **No caching**: `Cache-Control: no-store`
-
-**Rationale**: Explicit cache directives reduce server load and improve client performance.
-
-**JUnit5 Validation**: `CachingRule.getResponsesIncludeCacheControl()`
+**Validation**:
+- `checkIdempotency().mutationOperationsIncludeIdempotencyKey()`
+- `checkIdempotency().idempotentOperationsDocumented()`
+- `checkIdempotency().postCreationSupportsIdempotency()`
 
 ---
 
-## Security & Compliance
-
-### 9. Authentication & Authorization
-
-#### 9.1 Authentication Schemes
-
-**MUST** require authentication for all endpoints by default:
-
-```yaml
-security:
-  - bearerAuth: []  # Global security requirement
-
-components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-```
-
-**MAY** explicitly mark specific operations as publicly accessible:
-
-```yaml
-paths:
-  /health:
-    get:
-      security: []  # Override: no authentication required
-```
-
-**SHOULD** use OAuth 2.0 or OpenID Connect for delegated authorization:
-
-```yaml
-components:
-  securitySchemes:
-    oauth2:
-      type: oauth2
-      flows:
-        authorizationCode:
-          authorizationUrl: https://auth.example.com/oauth/authorize
-          tokenUrl: https://auth.example.com/oauth/token
-          scopes:
-            read:users: Read user information
-            write:users: Modify user information
-```
-
-**MUST NOT** use HTTP Basic authentication over unencrypted connections.
-
-**Rationale**: Default-secure prevents accidental exposure. OAuth 2.0 enables fine-grained scope-based authorization.
-
-**JUnit5 Validation**: `SecurityRule.allEndpointsRequireAuthByDefault()`, `SecurityRule.noBasicAuthOverHttp()`
-
----
-
-#### 9.2 HTTPS Enforcement
-
-**MUST** serve all production APIs exclusively over HTTPS (TLS 1.2+):
-
-```yaml
-servers:
-  - url: https://api.example.com/v1
-    description: Production server
-
-# ❌ VIOLATION:
-servers:
-  - url: http://api.example.com/v1  # Unencrypted
-```
-
-**Rationale**: HTTPS protects credentials, prevents man-in-the-middle attacks, and is required for HTTP/2 and modern browser features.
-
-**JUnit5 Validation**: `SecurityRule.productionServersMustUseHttps()`
-
----
-
-### 10. Rate Limiting
-
-#### 10.1 Rate Limit Headers
-
-**SHOULD** include rate limit information in response headers:
-
-```yaml
-responses:
-  '200':
-    headers:
-      X-RateLimit-Limit:
-        schema:
-          type: integer
-        description: Maximum requests per window
-        example: 1000
-      X-RateLimit-Remaining:
-        schema:
-          type: integer
-        description: Requests remaining in current window
-        example: 842
-      X-RateLimit-Reset:
-        schema:
-          type: integer
-        description: Unix timestamp when limit resets
-        example: 1705939200
-```
-
-**MUST** return `429 Too Many Requests` when rate limit exceeded (see [3.2](#32-client-error-codes)).
-
-**Rationale**: Proactive rate limit disclosure enables clients to implement backoff strategies before hitting limits.
-
-**JUnit5 Validation**: `RateLimitRule.includesRateLimitHeaders()`, `RateLimitRule.uses429OnExceeded()`
-
----
-
-### 11. CORS Configuration
-
-**SHOULD** explicitly define CORS policy for browser-based clients:
-
-```yaml
-# Document expected CORS headers in API description
-info:
-  description: |
-    ## CORS Policy
-    This API supports CORS with the following configuration:
-    - Allowed Origins: https://app.example.com
-    - Allowed Methods: GET, POST, PUT, PATCH, DELETE
-    - Allowed Headers: Authorization, Content-Type
-    - Max Age: 86400 seconds
-```
-
-**MUST NOT** use wildcard (`*`) for `Access-Control-Allow-Origin` when credentials are supported.
-
-**Rationale**: Explicit CORS configuration prevents unauthorized cross-origin access while enabling legitimate browser clients.
-
-**JUnit5 Validation**: `CorsRule.noWildcardOriginWithCredentials()`
-
----
-
-### 12. Sensitive Data Handling
-
-**MUST NOT** include sensitive data in URLs (query parameters or path segments):
-
-```yaml
-❌ VIOLATION:
-GET /users?apiKey=secret123  # API key in URL
-GET /users?ssn=123-45-6789   # PII in URL
-
-✅ COMPLIANT:
-GET /users
-Authorization: Bearer <token>  # Credentials in header
-```
-
-**SHOULD** mark sensitive response fields with OpenAPI vendor extensions:
-
-```yaml
-components:
-  schemas:
-    User:
-      properties:
-        email:
-          type: string
-          format: email
-          x-sensitive: true  # Custom extension for tooling
-```
-
-**Rationale**: URLs are logged, cached, and visible in browser history. Headers provide secure credential transport.
-
-**JUnit5 Validation**: `SecurityRule.noSensitiveDataInUrls()`
-
----
-
-## Documentation Standards
-
-### 13. OpenAPI Completeness
-
-#### 13.1 Metadata Requirements
-
-**MUST** include complete `info` object:
-
-```yaml
-openapi: 3.1.0
-info:
-  title: User Management API
-  version: 1.2.0
-  description: |
-    Comprehensive API for managing user accounts, authentication, and profiles.
-
-    ## Key Features
-    - User CRUD operations
-    - Role-based access control
-    - OAuth 2.0 authentication
-
-  contact:
-    name: API Support Team
-    email: api-support@example.com
-    url: https://support.example.com/api
-
-  license:
-    name: Apache 2.0
-    url: https://www.apache.org/licenses/LICENSE-2.0.html
-
-  termsOfService: https://example.com/terms
-```
-
-**Rationale**: Complete metadata enables automated documentation generation and provides legal/support information.
-
-**JUnit5 Validation**: `DocumentationRule.infoObjectComplete()`
-
----
-
-#### 13.2 Operation Descriptions
-
-**MUST** include `summary` and `description` for all operations:
-
-```yaml
-paths:
-  /users/{userId}:
-    get:
-      summary: Retrieve user by ID
-      description: |
-        Fetches detailed user information including profile, roles, and metadata.
-
-        ## Authorization
-        Requires `read:users` scope or user must be accessing their own profile.
-
-        ## Performance
-        This endpoint is cached for 5 minutes with ETag support.
-      operationId: getUserById
-      tags:
-        - Users
-```
-
-**SHOULD** include `operationId` for all operations (enables SDK method naming).
-
-**Rationale**: Descriptions guide developers. `operationId` ensures generated SDK methods have meaningful names.
-
-**JUnit5 Validation**: `DocumentationRule.allOperationsHaveDescriptions()`, `DocumentationRule.allOperationsHaveOperationId()`
-
----
-
-#### 13.3 Examples
-
-**SHOULD** include request/response examples for all operations:
-
-```yaml
-requestBody:
-  content:
-    application/json:
-      schema:
-        $ref: '#/components/schemas/UserCreateRequest'
-      examples:
-        admin:
-          summary: Create admin user
-          value:
-            email: admin@example.com
-            firstName: Jane
-            lastName: Admin
-            role: admin
-        standard:
-          summary: Create standard user
-          value:
-            email: user@example.com
-            firstName: John
-            lastName: Doe
-            role: user
-
-responses:
-  '201':
-    content:
-      application/json:
-        schema:
-          $ref: '#/components/schemas/User'
-        example:
-          id: 550e8400-e29b-41d4-a716-446655440000
-          email: admin@example.com
-          firstName: Jane
-          lastName: Admin
-          role: admin
-          createdAt: '2025-01-22T10:30:00Z'
-```
-
-**Rationale**: Examples accelerate integration by showing concrete usage patterns.
-
-**JUnit5 Validation**: `DocumentationRule.allOperationsIncludeExamples()`
-
----
-
-#### 13.4 Schema Descriptions
-
-**MUST** include descriptions for all schema properties:
-
-```yaml
-components:
-  schemas:
-    User:
-      type: object
-      description: Represents a user account in the system
-      required:
-        - id
-        - email
-      properties:
-        id:
-          type: string
-          format: uuid
-          description: Unique user identifier (UUID v4)
-          example: 550e8400-e29b-41d4-a716-446655440000
-        email:
-          type: string
-          format: email
-          description: User's email address (unique, used for login)
-          example: user@example.com
-        firstName:
-          type: string
-          minLength: 1
-          maxLength: 50
-          description: User's given name
-          example: Jane
-```
-
-**Rationale**: Property-level descriptions generate inline documentation in SDKs and API explorers.
-
-**JUnit5 Validation**: `DocumentationRule.allSchemaPropertiesHaveDescriptions()`
+### 16. Bulk Operations (`ADV-009`..`ADV-012`)
+
+- **`ADV-009` (SHOULD)**: Resource collections SHOULD support batch operations (`POST` with array body for bulk create, or `PATCH` for bulk update).
+- **`ADV-010` (MUST)**: Bulk request schemas MUST enforce batch size limits (`maxItems`) and document `413 Payload Too Large`.
+- **`ADV-011` (SHOULD)**: Bulk responses SHOULD return per-item results (`results` / `items` array with per-item status).
+- **`ADV-012` (SHOULD)**: Bulk operations SHOULD support partial success via `207 Multi-Status`.
+
+**Validation**:
+- `checkBulkOperations().bulkOperationsSupported()`
+- `checkBulkOperations().bulkRequestsHaveLimits()`
+- `checkBulkOperations().bulkResponsesIncludeItemResults()`
+- `checkBulkOperations().bulkOperationsSupportPartialSuccess()`
 
 ---
 
 ## Validation Framework
 
-### 14. JUnit5 Extension Architecture
+### 17. Fluent API & JUnit 5 Extension
 
-#### 14.1 Test Structure
-
-The validation framework provides a fluent API for testing OpenAPI documents:
+#### 17.1 Fluent Java DSL (`openapi-standards-core`)
 
 ```java
+import java.util.List;
+import org.acme.openapi.rules.RequirementLevel;
 import org.acme.openapi.standards.OpenApiStandards;
+import org.acme.openapi.violations.Violation;
+import org.acme.openapi.violations.ViolationFormatter;
 import org.junit.jupiter.api.Test;
 
 class ApiStandardsTest {
 
-    private static final String OPENAPI_SPEC = "src/main/resources/openapi.yaml";
+    private static final String OPENAPI_SPEC = "/openapi.yaml";
 
     @Test
-    void shouldConformToStructuralStandards() {
-        OpenApiStandards.from(OPENAPI_SPEC)
-            .checkResourceNaming()
+    void shouldConformToManifestoStandards() {
+        OpenApiStandards.fromResource(OPENAPI_SPEC)
+                .checkResourceNaming()
                 .collectionsMustUsePluralNouns()
+                .checkResourceNaming()
                 .pathSegmentsMustUseKebabCase()
-            .checkResourceNesting()
+                .checkResourceNesting()
                 .maximumDepth(3)
-            .checkVersioning()
-                .pathsMustIncludeVersion()
-            .checkSchemas()
+                .except("/v1/orgs/{orgId}/teams/{teamId}/projects/{projId}/tasks/{taskId}")
+                .withJustification("Legacy v1 hierarchy, flattened in v2")
+                .checkVersioning()
+                .checkSchema()
                 .noInlineSchemas()
+                .checkSchema()
                 .allSchemasNamed()
-            .validate();
-    }
-
-    @Test
-    void shouldConformToOperationalStandards() {
-        OpenApiStandards.from(OPENAPI_SPEC)
-            .checkHttpMethods()
+                .checkHttpMethods()
                 .getMustBeSafeAndIdempotent()
+                .checkHttpMethods()
                 .postCreationReturns201WithLocation()
-                .putMustReplaceEntireResource()
-                .deleteMustBeIdempotent()
-            .checkStatusCodes()
+                .checkStatusCodes()
                 .successResponsesMustUse2xx()
-                .use429ForRateLimiting()
-            .checkErrorFormat()
-                .allErrorResponsesUseStandardSchema()
-            .checkPagination()
-                .cursorPaginationIncludesNextCursor()
-            .validate();
-    }
-
-    @Test
-    void shouldConformToSecurityStandards() {
-        OpenApiStandards.from(OPENAPI_SPEC)
-            .checkSecurity()
+                .checkStatusCodes()
+                .rateLimitMustIncludeRetryAfter()
+                .checkSecurity()
                 .allEndpointsRequireAuthByDefault()
-                .productionServersMustUseHttps()
-                .noBasicAuthOverHttp()
-                .noSensitiveDataInUrls()
-            .checkRateLimiting()
-                .includesRateLimitHeaders()
-                .uses429OnExceeded()
-            .checkCors()
-                .noWildcardOriginWithCredentials()
-            .validate();
+                .except("/v1/health")
+                .withJustification("Public health probe")
+                .checkDocumentation()
+                .infoObjectComplete()
+                .validate();
     }
 
     @Test
-    void shouldConformToDocumentationStandards() {
-        OpenApiStandards.from(OPENAPI_SPEC)
-            .checkDocumentation()
-                .infoObjectComplete()
-                .allOperationsHaveDescriptions()
-                .allOperationsHaveOperationId()
-                .allOperationsIncludeExamples()
-                .allSchemaPropertiesHaveDescriptions()
-            .validate();
+    void shouldSupportMustOnlyAndStructuredJsonOutput() {
+        var builder =
+                OpenApiStandards.fromResource(OPENAPI_SPEC)
+                        .checkResourceNaming()
+                        .collectionsMustUsePluralNouns()
+                        .checkDocumentation()
+                        .allOperationsIncludeExamples();
+
+        // Fail only on MUST violations (ignore SHOULD warnings)
+        builder.validateMustOnly();
+
+        // Inspect SHOULD warnings or export JSON for CI/CD
+        List<Violation> warnings = builder.getViolations(RequirementLevel.SHOULD);
+        String jsonReport = ViolationFormatter.formatJson(warnings);
+    }
+
+    @Test
+    void shouldSupportCustomRules() {
+        OpenApiStandards.fromResource(OPENAPI_SPEC)
+                .checkCustom(
+                        "acmeTitlePrefix",
+                        spec -> {
+                            var title = spec.getInfo().getTitle();
+                            if (!title.startsWith("Acme")) {
+                                return List.of(
+                                        new Violation(
+                                                "acmeTitlePrefix",
+                                                "API title must start with 'Acme'",
+                                                "info.title",
+                                                title,
+                                                "Acme " + title,
+                                                "Prefix info.title with 'Acme'"));
+                            }
+                            return List.of();
+                        })
+                .validate();
     }
 }
 ```
 
----
+#### 17.2 Declarative JUnit Extension (`openapi-standards-junit5`)
 
-#### 14.2 Violation Reporting
+`@OpenApiSpec` and `@ValidateStandards` can be placed at the class level, method level, or composed (class-level `@OpenApiSpec` + method-level `@ValidateStandards`):
 
-Test failures provide detailed violation reports:
+```java
+import org.acme.openapi.junit5.OpenApiSpec;
+import org.acme.openapi.junit5.ValidateStandards;
+import org.junit.jupiter.api.Test;
 
+@OpenApiSpec(value = "/openapi.yaml", resolveReferences = true)
+class DeclarativeApiStandardsTest {
+
+    @Test
+    @ValidateStandards(
+            structural = true,
+            operational = true,
+            security = true,
+            documentation = true,
+            advanced = true,
+            except = {"/v1/health", "/v1/metrics"},
+            justification = "Public observability endpoints")
+    void apiConformsToAllStandards() {
+        // Executed automatically by OpenApiStandardsExtension
+    }
+}
 ```
-❌ Structural Standards Violations
+
+#### 17.3 Violation Reporting
+
+When violations occur, `OpenApiValidationException` formats violations grouped by rule along with any documented exception justifications:
+
+```text
+❌ OpenAPI Standards Violations
 
 Rule: collectionsMustUsePluralNouns()
-├─ /user (line 45)
-│  └─ Collection resource uses singular noun 'user', should be 'users'
-└─ /invoice (line 78)
-   └─ Collection resource uses singular noun 'invoice', should be 'invoices'
+Description: Collection resources MUST use plural nouns (e.g., /users not /user)
 
-Rule: pathSegmentsMustUseKebabCase()
-├─ /userProfiles/{id} (line 52)
-│  └─ Path segment 'userProfiles' uses camelCase, should be 'user-profiles'
-└─ /invoice_items/{id} (line 89)
-   └─ Path segment 'invoice_items' uses snake_case, should be 'invoice-items'
+└─ Location: paths./v1/user
+   Actual: /v1/user
+   Expected: /v1/users
+   Suggestion: Rename path to use plural noun: /v1/users
 
-Rule: maximumDepth(3)
-└─ /orgs/{orgId}/teams/{teamId}/projects/{projId}/tasks/{taskId}/comments/{cId} (line 112)
-   └─ Nesting depth of 5 exceeds maximum of 3
+Found 1 violations across 1 rules.
 
-Found 5 violations across 3 rules.
+Documented Exceptions:
+- allEndpointsRequireAuthByDefault: Public observability endpoints
 ```
-
----
-
-#### 14.3 Customization and Overrides
-
-**Exception Justification**: Document deviations from SHOULD rules:
-
-```java
-@Test
-void customStandardsWithJustifiedExceptions() {
-    OpenApiStandards.from(OPENAPI_SPEC)
-        .checkResourceNesting()
-            .maximumDepth(3)
-            .exceptPath("/legacy/deep/nested/path")  // Documented exception
-            .withJustification("Legacy endpoint, deprecated in v2")
-        .validate();
-}
-```
-
-**Custom Rules**: Extend the framework with organization-specific rules:
-
-```java
-OpenApiStandards.from(OPENAPI_SPEC)
-    .checkCustom(spec -> {
-        // Custom validation logic
-        if (!spec.getInfo().getTitle().startsWith("Acme")) {
-            throw new ValidationException("API title must start with 'Acme'");
-        }
-    })
-    .validate();
-```
-
----
-
-### 15. Validation Levels
-
-The framework supports graduated validation levels:
-
-**Level 1: Document Structure**
-- Valid OpenAPI 3.x syntax
-- Required fields present
-- Schema references resolve
-
-**Level 2: Naming Conventions**
-- Resource naming (plural nouns, kebab-case)
-- Schema naming (global definitions)
-- Operation IDs present
-
-**Level 3: HTTP Semantics**
-- Method safety and idempotency
-- Status code appropriateness
-- Header usage correctness
-
-**Level 4: Documentation Quality**
-- Descriptions present
-- Examples provided
-- Contact information complete
-
-**Level 5: Security Compliance**
-- Authentication required by default
-- HTTPS enforcement
-- No sensitive data in URLs
-
-**Level 6: Cross-Endpoint Consistency**
-- Uniform error formats
-- Consistent pagination
-- Standardized filtering/sorting
 
 ---
 
 ## Appendix: References
 
-### Standards and Specifications
+### IETF RFCs & Specifications
 
-- [RFC 2119: Key words for use in RFCs to Indicate Requirement Levels](https://www.ietf.org/rfc/rfc2119.txt)
-- [RFC 7231: HTTP/1.1 Semantics and Content](https://tools.ietf.org/html/rfc7231)
-- [RFC 6902: JSON Patch](https://tools.ietf.org/html/rfc6902)
-- [RFC 7396: JSON Merge Patch](https://tools.ietf.org/html/rfc7396)
-- [RFC 8259: JSON Data Interchange Format](https://tools.ietf.org/html/rfc8259)
 - [OpenAPI Specification 3.1.0](https://spec.openapis.org/oas/v3.1.0)
+- [RFC 2119: Key words for use in RFCs to Indicate Requirement Levels](https://www.rfc-editor.org/rfc/rfc2119)
+- [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110) *(obsoletes RFC 7231)*
+- [RFC 9457: Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457) *(obsoletes RFC 7807)*
+- [RFC 8288: Web Linking (HATEOAS)](https://www.rfc-editor.org/rfc/rfc8288)
+- [RFC 8594: The Sunset HTTP Header Field](https://www.rfc-editor.org/rfc/rfc8594)
+- [RFC 6902: JavaScript Object Notation (JSON) Patch](https://www.rfc-editor.org/rfc/rfc6902)
+- [RFC 7396: JSON Merge Patch](https://www.rfc-editor.org/rfc/rfc7396)
+- [RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format](https://www.rfc-editor.org/rfc/rfc8259)
 
 ### Industry Guidelines
 
-- [Atlassian REST API Design Guidelines](https://developer.atlassian.com/server/framework/atlassian-sdk/atlassian-rest-api-design-guidelines-version-1/)
-- [Microsoft REST API Guidelines](https://github.com/microsoft/api-guidelines/blob/vNext/Guidelines.md)
+- [Microsoft REST API Guidelines](https://github.com/microsoft/api-guidelines)
 - [Google API Design Guide](https://cloud.google.com/apis/design)
 - [Zalando RESTful API Guidelines](https://opensource.zalando.com/restful-api-guidelines/)
-- [Stripe API Design](https://stripe.com/docs/api)
-
-### Best Practices Resources
-
-- [OpenAPI Best Practices](https://learn.openapis.org/best-practices.html)
-- [14 Best Practices to Write OpenAPI for Better API Consumption](https://www.apimatic.io/blog/2022/11/14-best-practices-to-write-openapi-for-better-api-consumption)
-- [REST API Design Rulebook](https://www.oreilly.com/library/view/rest-api-design/9781449317904/) by Mark Masse
+- [Stripe API Reference](https://docs.stripe.com/api)
 
 ---
 
@@ -1293,8 +684,9 @@ The framework supports graduated validation levels:
 
 | Version | Date | Changes |
 |---------|------|---------|
-| 1.0.0 | 2025-01-22 | Initial manifesto draft with balanced governance approach |
+| 2.0.0 | 2026-12-07 | Full 60-rule coverage (`STR-*`, `OPS-*`, `SEC-*`, `DOC-*`, `ADV-*`), OpenAPI 3.1 & RFC 9110/9457/8594/8288 alignment, updated JUnit/DSL reference |
+| 1.0.0 | 2025-01-22 | Initial manifesto with balanced governance approach |
 
 ---
 
-**License**: This manifesto is released under the [Unlicense](https://unlicense.org/) (Public Domain).
+**License**: This manifesto is released under the [Unlicense](UNLICENSE) (Public Domain).

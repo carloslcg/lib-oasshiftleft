@@ -1,8 +1,20 @@
 package org.acme.openapi.standards.operational;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.Paths;
+import io.swagger.v3.oas.models.media.Content;
+import io.swagger.v3.oas.models.media.MediaType;
+import io.swagger.v3.oas.models.media.ObjectSchema;
+import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.responses.ApiResponse;
+import io.swagger.v3.oas.models.responses.ApiResponses;
 import org.acme.openapi.standards.OpenApiStandards;
 import org.acme.openapi.violations.OpenApiValidationException;
 import org.junit.jupiter.api.Test;
@@ -74,5 +86,35 @@ class ErrorFormatStandardsTest {
                 .validate();
 
         // No exception thrown = test passes
+    }
+
+    @Test
+    void errorFormatRules_withRfc9457ApplicationProblemJson_shouldPass() {
+        var spec =
+                new OpenAPI().components(new Components().addSchemas("Error", new ObjectSchema()));
+        var errorSchemaRef = new Schema<>().$ref("#/components/schemas/Error");
+        var problemContent =
+                new Content()
+                        .addMediaType(
+                                "application/problem+json", new MediaType().schema(errorSchemaRef));
+        var op =
+                new Operation()
+                        .responses(
+                                new ApiResponses()
+                                        .addApiResponse(
+                                                "422",
+                                                new ApiResponse()
+                                                        .description("Validation failed")
+                                                        .content(problemContent)));
+        spec.setPaths(new Paths().addPathItem("/v1/users", new PathItem().post(op)));
+
+        assertThatNoException()
+                .isThrownBy(() ->
+                        OpenApiStandards.from(spec)
+                                .checkErrorFormat()
+                                .allErrorResponsesUseStandardSchema()
+                                .checkErrorFormat()
+                                .validationErrorsIncludeFieldDetails()
+                                .validate());
     }
 }

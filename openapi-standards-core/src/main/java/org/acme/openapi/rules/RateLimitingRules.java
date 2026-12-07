@@ -87,10 +87,18 @@ public final class RateLimitingRules {
                 return;
             }
 
-            // Check for standard rate limit headers
-            var hasLimit = headers.containsKey("X-RateLimit-Limit");
-            var hasRemaining = headers.containsKey("X-RateLimit-Remaining");
-            var hasReset = headers.containsKey("X-RateLimit-Reset");
+            // Check for legacy X-RateLimit-* or standard IETF RateLimit* headers
+            var hasLimit =
+                    headers.containsKey("X-RateLimit-Limit")
+                            || headers.containsKey("RateLimit-Limit")
+                            || headers.containsKey("RateLimit");
+            var hasRemaining =
+                    headers.containsKey("X-RateLimit-Remaining")
+                            || headers.containsKey("RateLimit-Remaining");
+            var hasReset =
+                    headers.containsKey("X-RateLimit-Reset")
+                            || headers.containsKey("RateLimit-Reset")
+                            || headers.containsKey("RateLimit-Policy");
 
             if (!hasLimit && !hasRemaining && !hasReset) {
                 violations.add(

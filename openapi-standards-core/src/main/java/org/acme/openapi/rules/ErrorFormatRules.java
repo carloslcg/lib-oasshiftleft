@@ -1,8 +1,8 @@
 package org.acme.openapi.rules;
 
 import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +36,7 @@ public final class ErrorFormatRules {
                 var path = pathEntry.getKey();
                 var pathItem = pathEntry.getValue();
 
-                for (Map.Entry<String, Operation> opEntry : getOperations(pathItem).entrySet()) {
+                for (var opEntry : PathItems.operations(pathItem).entrySet()) {
                     var method = opEntry.getKey();
                     var operation = opEntry.getValue();
 
@@ -60,16 +60,6 @@ public final class ErrorFormatRules {
             return violations;
         }
 
-        private Map<String, Operation> getOperations(PathItem pathItem) {
-            return Map.of(
-                    "get", pathItem.getGet() != null ? pathItem.getGet() : new Operation(),
-                    "post", pathItem.getPost() != null ? pathItem.getPost() : new Operation(),
-                    "put", pathItem.getPut() != null ? pathItem.getPut() : new Operation(),
-                    "patch", pathItem.getPatch() != null ? pathItem.getPatch() : new Operation(),
-                    "delete",
-                            pathItem.getDelete() != null ? pathItem.getDelete() : new Operation());
-        }
-
         private boolean isErrorStatusCode(String statusCode) {
             if (statusCode == null || statusCode.equals("default")) {
                 return false;
@@ -84,27 +74,19 @@ public final class ErrorFormatRules {
         }
 
         private boolean referencesStandardErrorSchema(ApiResponse response) {
-            if (response.getContent() == null) {
-                return false;
-            }
-
-            var content = response.getContent();
-            var jsonMedia = content.get("application/json");
+            var jsonMedia = extractJsonErrorMediaType(response);
             if (jsonMedia == null || jsonMedia.getSchema() == null) {
                 return false;
             }
 
             var schema = jsonMedia.getSchema();
-            // Check if schema references components/schemas (using $ref)
             var ref = schema.get$ref();
             if (ref != null) {
-                // References like #/components/schemas/Error or #/components/schemas/ErrorResponse
                 var schemaName = ref.substring(ref.lastIndexOf('/') + 1);
-                return schemaName.toLowerCase().contains("error");
+                return schemaName.toLowerCase().contains("error")
+                        || schemaName.toLowerCase().contains("problem");
             }
 
-            // Inline schema should be discouraged for errors, but check if it looks like an error
-            // schema
             return false;
         }
 
@@ -154,7 +136,7 @@ public final class ErrorFormatRules {
                 var path = pathEntry.getKey();
                 var pathItem = pathEntry.getValue();
 
-                for (Map.Entry<String, Operation> opEntry : getOperations(pathItem).entrySet()) {
+                for (var opEntry : PathItems.operations(pathItem).entrySet()) {
                     var method = opEntry.getKey();
                     var operation = opEntry.getValue();
 
@@ -165,7 +147,7 @@ public final class ErrorFormatRules {
                     for (var validationCode : List.of("400", "422")) {
                         if (operation.getResponses().containsKey(validationCode)) {
                             var response = operation.getResponses().get(validationCode);
-                            if (!hasFieldLevelErrorDetails(response, spec)) {
+                            if (!hasFieldLevelErrorDetails(response)) {
                                 violations.add(createViolation(path, method, validationCode));
                             }
                         }
@@ -176,25 +158,8 @@ public final class ErrorFormatRules {
             return violations;
         }
 
-        private Map<String, Operation> getOperations(PathItem pathItem) {
-            return Map.of(
-                    "get", pathItem.getGet() != null ? pathItem.getGet() : new Operation(),
-                    "post", pathItem.getPost() != null ? pathItem.getPost() : new Operation(),
-                    "put", pathItem.getPut() != null ? pathItem.getPut() : new Operation(),
-                    "patch", pathItem.getPatch() != null ? pathItem.getPatch() : new Operation(),
-                    "delete",
-                            pathItem.getDelete() != null ? pathItem.getDelete() : new Operation());
-        }
-
-        private boolean hasFieldLevelErrorDetails(ApiResponse response, OpenAPI spec) {
-            // This is a simplified check - we'd need to fully resolve $refs and check schema
-            // properties
-            // For now, just check if response has content
-            if (response.getContent() == null) {
-                return false;
-            }
-
-            var jsonMedia = response.getContent().get("application/json");
+        private boolean hasFieldLevelErrorDetails(ApiResponse response) {
+            var jsonMedia = extractJsonErrorMediaType(response);
             return jsonMedia != null && jsonMedia.getSchema() != null;
         }
 
@@ -222,5 +187,17 @@ public final class ErrorFormatRules {
         public RequirementLevel level() {
             return RequirementLevel.SHOULD;
         }
+    }
+
+    private static MediaType extractJsonErrorMediaType(ApiResponse response) {
+        if (response == null || response.getContent() == null) {
+            return null;
+        }
+        var content = response.getContent();
+        var problemJson = content.get("application/problem+json");
+        if (problemJson != null) {
+            return problemJson;
+        }
+        return content.get("application/json");
     }
 }

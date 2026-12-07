@@ -4,6 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.Paths;
+import io.swagger.v3.oas.models.headers.Header;
+import io.swagger.v3.oas.models.responses.ApiResponse;
+import io.swagger.v3.oas.models.responses.ApiResponses;
 import org.acme.openapi.standards.OpenApiStandards;
 import org.acme.openapi.violations.OpenApiValidationException;
 import org.junit.jupiter.api.Test;
@@ -190,5 +197,32 @@ class RateLimitingRulesTest {
                     assertThat(violation.location()).startsWith("paths.");
                     assertThat(violation.suggestion()).isNotBlank();
                 });
+    }
+
+    @Test
+    void includesRateLimitHeaders_withStandardIetfRateLimitHeaders_shouldPass() {
+        var op =
+                new Operation()
+                        .responses(
+                                new ApiResponses()
+                                        .addApiResponse(
+                                                "200",
+                                                new ApiResponse()
+                                                        .description("OK")
+                                                        .addHeaderObject(
+                                                                "RateLimit-Limit", new Header())
+                                                        .addHeaderObject(
+                                                                "RateLimit-Remaining", new Header())
+                                                        .addHeaderObject(
+                                                                "RateLimit-Reset", new Header())));
+        var spec =
+                new OpenAPI().paths(new Paths().addPathItem("/v1/items", new PathItem().get(op)));
+
+        assertThatNoException()
+                .isThrownBy(() ->
+                        OpenApiStandards.from(spec)
+                                .checkRateLimiting()
+                                .includesRateLimitHeaders()
+                                .validate());
     }
 }
