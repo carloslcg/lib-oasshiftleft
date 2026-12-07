@@ -171,6 +171,7 @@ public class OpenApiStandardsExtension implements BeforeAllCallback, BeforeEachC
         withExceptions(builder.checkResourceNaming().pathSegmentsMustUseKebabCase(), standards);
         withExceptions(builder.checkResourceNesting().maximumDepth(3), standards);
         withExceptions(builder.checkVersioning(), standards);
+        withExceptions(builder.checkSchema().noInlineSchemas(), standards);
         withExceptions(builder.checkSchema().allSchemasNamed(), standards);
         withExceptions(builder.checkQueryParameter().queryParametersHaveSchema(), standards);
     }

@@ -6,6 +6,10 @@ info:
   contact:
     name: API Team
     email: api@petstore.com
+    url: https://petstore.com/support
+  license:
+    name: Unlicense
+    url: https://unlicense.org/
 
 servers:
   - url: https://api.petstore.com/v1
@@ -24,6 +28,7 @@ components:
     Pet:
       type: object
       description: Represents a pet in the store
+      additionalProperties: false
       required:
         - id
         - name
@@ -31,14 +36,18 @@ components:
         id:
           type: integer
           format: int64
+          minimum: 1
+          maximum: 999999999
           description: Unique identifier for the pet
           example: 12345
         name:
           type: string
+          maxLength: 100
           description: Name of the pet
           example: "Fluffy"
         status:
           type: string
+          maxLength: 20
           description: Availability status of the pet
           enum: [available, pending, sold]
           example: "available"
@@ -46,9 +55,11 @@ components:
     PetList:
       type: object
       description: List of pets
+      additionalProperties: false
       properties:
         data:
           type: array
+          maxItems: 100
           description: Array of pet objects
           items:
             $ref: '#/components/schemas/Pet'
@@ -59,6 +70,24 @@ paths:
       summary: List all pets
       description: Returns a list of all pets in the store
       operationId: listPets
+      parameters:
+        - name: limit
+          in: query
+          description: Maximum number of pets to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          example: 20
+        - name: offset
+          in: query
+          description: Number of pets to skip
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+          example: 0
       responses:
         '200':
           description: Successful response
@@ -120,9 +149,13 @@ paths:
       - name: petId
         in: path
         required: true
+        description: Unique pet identifier
         schema:
           type: integer
           format: int64
+          minimum: 1
+          maximum: 999999999
+        example: 12345
     get:
       summary: Get a pet by ID
       description: Returns a single pet

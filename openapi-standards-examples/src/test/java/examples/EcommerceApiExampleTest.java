@@ -7,6 +7,7 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.parser.OpenAPIV3Parser;
 import io.swagger.v3.parser.core.models.ParseOptions;
 import org.acme.openapi.standards.OpenApiStandards;
+import org.acme.openapi.violations.ViolationFormatter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -81,34 +82,39 @@ class EcommerceApiExampleTest {
     }
 
     @Test
-    @DisplayName("Violations example documents common anti-patterns")
+    @DisplayName("Violations example detects anti-patterns and computes Inditex score")
     void testViolationsApiDocumentation() {
-        // The violations YAML file demonstrates anti-patterns but has intentional
-        // OpenAPI parsing errors (missing parameter definitions, duplicate paths).
-        // This test documents what violations the file demonstrates.
+        var builder =
+                OpenApiStandards.fromResource("/ecommerce-api-violations.yaml")
+                        .useInditexConvention()
+                        .checkWebhook()
+                        .webhookSecurityValidation()
+                        .checkFiltering()
+                        .allFilterParametersDocumented();
 
-        LOGGER.log(System.Logger.Level.INFO, "\n=== E-Commerce API - Violations Example ===");
-        LOGGER.log(System.Logger.Level.INFO, "📄 File: ecommerce-api-violations.yaml");
+        var violations = builder.getViolations();
+        var score = builder.score();
+        var jsonReport = ViolationFormatter.formatJson(violations);
+
+        assertThat(violations)
+                .isNotEmpty()
+                .extracting("ruleName")
+                .contains(
+                        "pathsMustIncludeVersion",
+                        "maximumDepth",
+                        "allEndpointsRequireAuthByDefault",
+                        "webhookSecurityValidation",
+                        "allFilterParametersDocumented");
+        assertThat(score.errors()).isGreaterThan(0);
+        assertThat(score.score()).isLessThan(90.0);
+        assertThat(jsonReport).contains("\"violationCount\":");
+
         LOGGER.log(
                 System.Logger.Level.INFO,
-                "❌ This specification demonstrates common anti-patterns:");
-        LOGGER.log(
-                System.Logger.Level.INFO,
-                "   • Singular collection path: /product (should be /products)");
-        LOGGER.log(System.Logger.Level.INFO, "   • Missing global security requirements");
-        LOGGER.log(System.Logger.Level.INFO, "   • Webhooks without security");
-        LOGGER.log(System.Logger.Level.INFO, "   • Missing pagination parameters");
-        LOGGER.log(System.Logger.Level.INFO, "   • Missing parameter descriptions");
-        LOGGER.log(System.Logger.Level.INFO, "   • Overly nested resources (>3 levels)");
-        LOGGER.log(System.Logger.Level.INFO, "   • Missing required path parameters");
-        LOGGER.log(System.Logger.Level.INFO, "   • Duplicate endpoint definitions");
-        LOGGER.log(System.Logger.Level.INFO, "   • Non-RESTful action paths (/doCalculation)");
-        LOGGER.log(
-                System.Logger.Level.INFO,
-                "\n💡 Tip: Review the YAML file to see violations marked with comments");
-        LOGGER.log(
-                System.Logger.Level.INFO,
-                "✅ Use ecommerce-api-complete.yaml as the correct reference");
+                "Detected {0} violations (Score: {1}, Grade: {2})",
+                violations.size(),
+                score.score(),
+                score.grade().label());
     }
 
     @Test

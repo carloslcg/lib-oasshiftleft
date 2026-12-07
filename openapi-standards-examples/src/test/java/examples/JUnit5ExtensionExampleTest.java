@@ -259,4 +259,20 @@ class JUnit5ExtensionExampleTest {
             LOGGER.log(System.Logger.Level.INFO, "✅ Standards maintained!");
         }
     }
+
+    @Nested
+    @DisplayName("Example 7: Default Inditex Convention & Composed Annotations")
+    @OpenApiSpec("/petstore-api.yaml")
+    class DefaultInditexConventionExample {
+
+        @Test
+        @ValidateStandards
+        @DisplayName(
+                "Validates against ApiConvention.INDITEX by default with class-level @OpenApiSpec")
+        void shouldValidateWithDefaultInditexConvention() {
+            LOGGER.log(
+                    System.Logger.Level.INFO,
+                    "✅ Petstore API conforms to default Inditex convention!");
+        }
+    }
 }

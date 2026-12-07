@@ -2,11 +2,11 @@ package org.acme.openapi.rules;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
-import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -36,16 +36,23 @@ public final class SchemaRules {
                 return violations;
             }
 
+            var componentSchemas = new IdentityHashMap<Schema<?>, Boolean>();
+            if (spec.getComponents() != null && spec.getComponents().getSchemas() != null) {
+                for (Schema<?> s : spec.getComponents().getSchemas().values()) {
+                    componentSchemas.put(s, Boolean.TRUE);
+                }
+            }
+
             for (var pathEntry : spec.getPaths().entrySet()) {
                 var path = pathEntry.getKey();
                 var pathItem = pathEntry.getValue();
 
-                for (var opEntry : getOperations(pathItem).entrySet()) {
+                for (var opEntry : PathItems.operations(pathItem).entrySet()) {
                     var method = opEntry.getKey();
                     var operation = opEntry.getValue();
 
                     // Check request body for inline schemas
-                    if (hasInlineSchemaInRequestBody(operation)) {
+                    if (hasInlineSchemaInRequestBody(operation, componentSchemas)) {
                         violations.add(
                                 createViolation(path, method, "requestBody", "Request body"));
                     }
@@ -56,7 +63,7 @@ public final class SchemaRules {
                             var statusCode = respEntry.getKey();
                             var response = respEntry.getValue();
 
-                            if (hasInlineSchemaInResponse(response)) {
+                            if (hasInlineSchemaInResponse(response, componentSchemas)) {
                                 violations.add(
                                         createViolation(
                                                 path,
@@ -71,7 +78,7 @@ public final class SchemaRules {
                     if (operation.getParameters() != null) {
                         for (var i = 0; i < operation.getParameters().size(); i++) {
                             var param = operation.getParameters().get(i);
-                            if (hasInlineSchemaInParameter(param)) {
+                            if (hasInlineSchemaInParameter(param, componentSchemas)) {
                                 violations.add(
                                         createViolation(
                                                 path,
@@ -87,62 +94,54 @@ public final class SchemaRules {
             return violations;
         }
 
-        private Map<String, Operation> getOperations(PathItem pathItem) {
-            return Map.of(
-                    "get", pathItem.getGet() != null ? pathItem.getGet() : new Operation(),
-                    "post", pathItem.getPost() != null ? pathItem.getPost() : new Operation(),
-                    "put", pathItem.getPut() != null ? pathItem.getPut() : new Operation(),
-                    "patch", pathItem.getPatch() != null ? pathItem.getPatch() : new Operation(),
-                    "delete",
-                            pathItem.getDelete() != null ? pathItem.getDelete() : new Operation());
-        }
-
-        private boolean hasInlineSchemaInRequestBody(Operation operation) {
+        private boolean hasInlineSchemaInRequestBody(
+                Operation operation, Map<Schema<?>, Boolean> componentSchemas) {
             var requestBody = operation.getRequestBody();
             if (requestBody == null || requestBody.getContent() == null) {
                 return false;
             }
 
             for (var mediaType : requestBody.getContent().values()) {
-                if (isInlineSchema(mediaType.getSchema())) {
+                if (isInlineSchema(mediaType.getSchema(), componentSchemas)) {
                     return true;
                 }
             }
             return false;
         }
 
-        private boolean hasInlineSchemaInResponse(ApiResponse response) {
+        private boolean hasInlineSchemaInResponse(
+                ApiResponse response, Map<Schema<?>, Boolean> componentSchemas) {
             if (response.getContent() == null) {
                 return false;
             }
 
             for (var mediaType : response.getContent().values()) {
-                if (isInlineSchema(mediaType.getSchema())) {
+                if (isInlineSchema(mediaType.getSchema(), componentSchemas)) {
                     return true;
                 }
             }
             return false;
         }
 
-        private boolean hasInlineSchemaInParameter(Parameter param) {
-            return param.getSchema() != null && isInlineSchema(param.getSchema());
+        private boolean hasInlineSchemaInParameter(
+                Parameter param, Map<Schema<?>, Boolean> componentSchemas) {
+            return param.getSchema() != null && isInlineSchema(param.getSchema(), componentSchemas);
         }
 
-        private boolean isInlineSchema(Schema<?> schema) {
+        private boolean isInlineSchema(Schema<?> schema, Map<Schema<?>, Boolean> componentSchemas) {
             if (schema == null) {
                 return false;
             }
 
-            // Schema is considered inline if it has no $ref and defines type/properties
-            var ref = schema.get$ref();
-            if (ref != null) {
-                return false; // Has $ref, not inline
+            if (schema.get$ref() != null || componentSchemas.containsKey(schema)) {
+                return false;
             }
 
-            // Check if it's a complex schema (object with properties, array with items, etc.)
-            return Schemas.hasType(schema, "object")
-                    || Schemas.hasType(schema, "array")
-                    || schema.getProperties() != null;
+            if (Schemas.hasType(schema, "array")) {
+                return isInlineSchema(schema.getItems(), componentSchemas);
+            }
+
+            return Schemas.hasType(schema, "object") || schema.getProperties() != null;
         }
 
         private Violation createViolation(

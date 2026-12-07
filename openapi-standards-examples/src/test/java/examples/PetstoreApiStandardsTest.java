@@ -1,7 +1,10 @@
 package examples;
 
 import java.util.List;
+import org.acme.openapi.rules.RequirementLevel;
+import org.acme.openapi.standards.ApiConvention;
 import org.acme.openapi.standards.OpenApiStandards;
+import org.acme.openapi.standards.ValidationScore;
 import org.acme.openapi.violations.Violation;
 import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.Test;
@@ -28,8 +31,8 @@ class PetstoreApiStandardsTest implements WithAssertions {
                 .checkVersioning()
 
                 // Schema modeling
-                // Note: noInlineSchemas() is skipped here due to Swagger Parser
-                // resolving $ref references before validation
+                .checkSchema()
+                .noInlineSchemas()
                 .checkSchema()
                 .allSchemasNamed()
 
@@ -200,5 +203,18 @@ class PetstoreApiStandardsTest implements WithAssertions {
                             return List.of();
                         })
                 .validate();
+    }
+
+    @Test
+    void demonstrateInditexConventionAndScoring() {
+        var builder =
+                OpenApiStandards.fromResource("/petstore-api.yaml")
+                        .withConvention(ApiConvention.INDITEX);
+
+        var score = builder.score();
+        assertThat(score.score()).isEqualTo(100.0);
+        assertThat(score.grade()).isEqualTo(ValidationScore.Grade.A_PLUS);
+        assertThat(builder.getViolations(RequirementLevel.MUST)).isEmpty();
+        builder.validateMustOnly();
     }
 }

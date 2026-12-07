@@ -55,15 +55,10 @@ class SchemaDefinitionRulesTest {
 
     @Test
     void noInlineSchemas_withReferencedSchemas_shouldPass() {
-        // APIs using $ref to components/schemas should pass
-        // Use http-method-violations.yaml and exclude all paths with inline schemas
-        OpenApiStandards.fromResource("/fixtures/http-method-violations.yaml")
+        OpenApiStandards.fromResource("/fixtures/valid-api.yaml")
                 .checkSchema()
                 .noInlineSchemas()
-                .except("paths\\..*")
                 .validate();
-
-        // No exception thrown = test passes
     }
 
     // Rule: allSchemasNamed
