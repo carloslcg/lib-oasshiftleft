@@ -29,7 +29,7 @@ api-sdks/
 ## 🏛️ As-Built Design
 
 ### 1. Core Validation Engine (`openapi-standards-core`)
-- **Parser (`org.acme.openapi.parser`)**: `OpenApiParser` wraps Swagger Parser v3 (`2.1.36`) with full `$ref` resolution, exposed through `OpenApiStandards.from(...)`, `fromResource(...)`, `fromUrl(...)`, and `from(OpenAPI)`.
+- **Parser (`org.acme.openapi.parser`)**: `OpenApiParser` wraps Swagger Parser v3 (`swagger-parser-v3`) with full `$ref` resolution, exposed through `OpenApiStandards.from(...)`, `fromResource(...)`, `fromUrl(...)`, and `from(OpenAPI)`.
 - **Fluent DSL (`org.acme.openapi.standards`)**: `StandardsBuilder` exposes **59 validation rules** (58 single-spec rules returning `ExceptionalRule` for `.except("/path/*").withJustification(...)`, plus `detectBreakingChanges()` for cross-version checks via `validate(oldSpec)`) and `checkCustom(...)`. See [`docs/RULES.md`](RULES.md).
 - **Execution & Reporting (`org.acme.openapi.engine`, `org.acme.openapi.violations`)**: `RuleExecutor` evaluates registered rules against `ValidationContext`, filters justified path exceptions, and formats grouped reports via `ViolationFormatter` and `OpenApiValidationException`.
 
