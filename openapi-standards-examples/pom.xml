@@ -21,6 +21,7 @@
         <dependency>
             <groupId>org.acme</groupId>
             <artifactId>openapi-standards-core</artifactId>
+            <scope>test</scope>
         </dependency>
 
         <!-- JUnit5 Extension -->
