@@ -42,12 +42,11 @@ class CachingRulesTest {
     @Test
     void getOperationsSpecifyCacheability_withCacheControl_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/caching-valid.yaml")
-                                        .checkCaching()
-                                        .getOperationsSpecifyCacheability()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/caching-valid.yaml")
+                                .checkCaching()
+                                .getOperationsSpecifyCacheability()
+                                .validate());
     }
 
     // Rule: mutableOperationsPreventCaching
@@ -117,12 +116,11 @@ class CachingRulesTest {
     @Test
     void mutableOperationsPreventCaching_withProperCacheControl_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/caching-valid.yaml")
-                                        .checkCaching()
-                                        .mutableOperationsPreventCaching()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/caching-valid.yaml")
+                                .checkCaching()
+                                .mutableOperationsPreventCaching()
+                                .validate());
     }
 
     // Rule: conditionalRequestSupport
@@ -164,24 +162,22 @@ class CachingRulesTest {
     @Test
     void conditionalRequestSupport_withETagAnd304Response_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/caching-valid.yaml")
-                                        .checkCaching()
-                                        .conditionalRequestSupport()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/caching-valid.yaml")
+                                .checkCaching()
+                                .conditionalRequestSupport()
+                                .validate());
     }
 
     @Test
     void conditionalRequestSupport_withLastModifiedAnd304Response_shouldPass() {
         // Valid fixture has Last-Modified with 304, should pass
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/caching-valid.yaml")
-                                        .checkCaching()
-                                        .conditionalRequestSupport()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/caching-valid.yaml")
+                                .checkCaching()
+                                .conditionalRequestSupport()
+                                .validate());
     }
 
     // Rule: optimisticLockingSupport
@@ -214,10 +210,9 @@ class CachingRulesTest {
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
-                .anyMatch(
-                        v ->
-                                v.location().contains("patch")
-                                        && v.location().contains("/v1/products/{productId}"));
+                .anyMatch(v ->
+                        v.location().contains("patch")
+                                && v.location().contains("/v1/products/{productId}"));
     }
 
     @Test
@@ -233,21 +228,19 @@ class CachingRulesTest {
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
-                .anyMatch(
-                        v ->
-                                v.location().contains("/v1/orders/{orderId}.patch")
-                                        && v.actualValue().contains("412"));
+                .anyMatch(v ->
+                        v.location().contains("/v1/orders/{orderId}.patch")
+                                && v.actualValue().contains("412"));
     }
 
     @Test
     void optimisticLockingSupport_withIfMatchAnd412Response_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/caching-valid.yaml")
-                                        .checkCaching()
-                                        .optimisticLockingSupport()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/caching-valid.yaml")
+                                .checkCaching()
+                                .optimisticLockingSupport()
+                                .validate());
     }
 
     // Integration Tests
@@ -282,18 +275,17 @@ class CachingRulesTest {
     @Test
     void allCachingRules_onValidSpec_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/caching-valid.yaml")
-                                        .checkCaching()
-                                        .getOperationsSpecifyCacheability()
-                                        .checkCaching()
-                                        .mutableOperationsPreventCaching()
-                                        .checkCaching()
-                                        .conditionalRequestSupport()
-                                        .checkCaching()
-                                        .optimisticLockingSupport()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/caching-valid.yaml")
+                                .checkCaching()
+                                .getOperationsSpecifyCacheability()
+                                .checkCaching()
+                                .mutableOperationsPreventCaching()
+                                .checkCaching()
+                                .conditionalRequestSupport()
+                                .checkCaching()
+                                .optimisticLockingSupport()
+                                .validate());
     }
 
     // Violation Details
@@ -312,12 +304,11 @@ class CachingRulesTest {
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
                 .isNotEmpty()
-                .allSatisfy(
-                        violation -> {
-                            assertThat(violation.ruleName()).isNotBlank();
-                            assertThat(violation.ruleDescription()).isNotBlank();
-                            assertThat(violation.location()).startsWith("paths.");
-                            assertThat(violation.suggestion()).isNotBlank();
-                        });
+                .allSatisfy(violation -> {
+                    assertThat(violation.ruleName()).isNotBlank();
+                    assertThat(violation.ruleDescription()).isNotBlank();
+                    assertThat(violation.location()).startsWith("paths.");
+                    assertThat(violation.suggestion()).isNotBlank();
+                });
     }
 }

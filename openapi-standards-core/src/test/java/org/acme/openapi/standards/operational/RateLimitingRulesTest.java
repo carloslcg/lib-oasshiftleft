@@ -43,12 +43,11 @@ class RateLimitingRulesTest {
     @Test
     void includesRateLimitHeaders_withHeaders_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/rate-limiting-valid.yaml")
-                                        .checkRateLimiting()
-                                        .includesRateLimitHeaders()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/rate-limiting-valid.yaml")
+                                .checkRateLimiting()
+                                .includesRateLimitHeaders()
+                                .validate());
     }
 
     @Test
@@ -92,12 +91,11 @@ class RateLimitingRulesTest {
     @Test
     void uses429OnExceeded_with429Response_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/rate-limiting-valid.yaml")
-                                        .checkRateLimiting()
-                                        .uses429OnExceeded()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/rate-limiting-valid.yaml")
+                                .checkRateLimiting()
+                                .uses429OnExceeded()
+                                .validate());
     }
 
     @Test
@@ -160,14 +158,13 @@ class RateLimitingRulesTest {
     @Test
     void allRateLimitingRules_onValidSpec_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/rate-limiting-valid.yaml")
-                                        .checkRateLimiting()
-                                        .includesRateLimitHeaders()
-                                        .checkRateLimiting()
-                                        .uses429OnExceeded()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/rate-limiting-valid.yaml")
+                                .checkRateLimiting()
+                                .includesRateLimitHeaders()
+                                .checkRateLimiting()
+                                .uses429OnExceeded()
+                                .validate());
     }
 
     // Violation Details
@@ -187,12 +184,11 @@ class RateLimitingRulesTest {
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
                 .isNotEmpty()
-                .allSatisfy(
-                        violation -> {
-                            assertThat(violation.ruleName()).isNotBlank();
-                            assertThat(violation.ruleDescription()).isNotBlank();
-                            assertThat(violation.location()).startsWith("paths.");
-                            assertThat(violation.suggestion()).isNotBlank();
-                        });
+                .allSatisfy(violation -> {
+                    assertThat(violation.ruleName()).isNotBlank();
+                    assertThat(violation.ruleDescription()).isNotBlank();
+                    assertThat(violation.location()).startsWith("paths.");
+                    assertThat(violation.suggestion()).isNotBlank();
+                });
     }
 }

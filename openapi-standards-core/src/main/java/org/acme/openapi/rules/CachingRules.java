@@ -29,12 +29,11 @@ public final class CachingRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                if (pathItem.getGet() != null) {
-                                    checkCacheControl(path, "get", pathItem.getGet(), violations);
-                                }
-                            });
+                    .forEach((path, pathItem) -> {
+                        if (pathItem.getGet() != null) {
+                            checkCacheControl(path, "get", pathItem.getGet(), violations);
+                        }
+                    });
 
             return violations;
         }
@@ -96,22 +95,20 @@ public final class CachingRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                if (pathItem.getPost() != null) {
-                                    checkNoCaching(path, "post", pathItem.getPost(), violations);
-                                }
-                                if (pathItem.getPut() != null) {
-                                    checkNoCaching(path, "put", pathItem.getPut(), violations);
-                                }
-                                if (pathItem.getPatch() != null) {
-                                    checkNoCaching(path, "patch", pathItem.getPatch(), violations);
-                                }
-                                if (pathItem.getDelete() != null) {
-                                    checkNoCaching(
-                                            path, "delete", pathItem.getDelete(), violations);
-                                }
-                            });
+                    .forEach((path, pathItem) -> {
+                        if (pathItem.getPost() != null) {
+                            checkNoCaching(path, "post", pathItem.getPost(), violations);
+                        }
+                        if (pathItem.getPut() != null) {
+                            checkNoCaching(path, "put", pathItem.getPut(), violations);
+                        }
+                        if (pathItem.getPatch() != null) {
+                            checkNoCaching(path, "patch", pathItem.getPatch(), violations);
+                        }
+                        if (pathItem.getDelete() != null) {
+                            checkNoCaching(path, "delete", pathItem.getDelete(), violations);
+                        }
+                    });
 
             return violations;
         }
@@ -199,12 +196,11 @@ public final class CachingRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                if (pathItem.getGet() != null) {
-                                    checkConditionalSupport(path, pathItem.getGet(), violations);
-                                }
-                            });
+                    .forEach((path, pathItem) -> {
+                        if (pathItem.getGet() != null) {
+                            checkConditionalSupport(path, pathItem.getGet(), violations);
+                        }
+                    });
 
             return violations;
         }
@@ -279,17 +275,14 @@ public final class CachingRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                if (pathItem.getPut() != null) {
-                                    checkOptimisticLocking(
-                                            path, "put", pathItem.getPut(), violations);
-                                }
-                                if (pathItem.getPatch() != null) {
-                                    checkOptimisticLocking(
-                                            path, "patch", pathItem.getPatch(), violations);
-                                }
-                            });
+                    .forEach((path, pathItem) -> {
+                        if (pathItem.getPut() != null) {
+                            checkOptimisticLocking(path, "put", pathItem.getPut(), violations);
+                        }
+                        if (pathItem.getPatch() != null) {
+                            checkOptimisticLocking(path, "patch", pathItem.getPatch(), violations);
+                        }
+                    });
 
             return violations;
         }
@@ -330,11 +323,10 @@ public final class CachingRules {
                 return false;
             }
             return operation.getParameters().stream()
-                    .anyMatch(
-                            p ->
-                                    p.getName() != null
-                                            && p.getName().equalsIgnoreCase("if-match")
-                                            && "header".equals(p.getIn()));
+                    .anyMatch(p ->
+                            p.getName() != null
+                                    && p.getName().equalsIgnoreCase("if-match")
+                                    && "header".equals(p.getIn()));
         }
 
         @Override

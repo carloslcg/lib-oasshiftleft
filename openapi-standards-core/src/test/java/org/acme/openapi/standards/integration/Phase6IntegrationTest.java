@@ -42,28 +42,25 @@ class Phase6IntegrationTest {
         var spec = BASE_PATH + "missing-advanced-features.yaml";
 
         // Each rule should fail independently
-        assertThatThrownBy(
-                        () ->
-                                OpenApiStandards.from(spec)
-                                        .checkHateoas()
-                                        .includesLinkRelations()
-                                        .validate())
+        assertThatThrownBy(() ->
+                        OpenApiStandards.from(spec)
+                                .checkHateoas()
+                                .includesLinkRelations()
+                                .validate())
                 .isInstanceOf(OpenApiValidationException.class);
 
-        assertThatThrownBy(
-                        () ->
-                                OpenApiStandards.from(spec)
-                                        .checkIdempotency()
-                                        .mutationOperationsIncludeIdempotencyKey()
-                                        .validate())
+        assertThatThrownBy(() ->
+                        OpenApiStandards.from(spec)
+                                .checkIdempotency()
+                                .mutationOperationsIncludeIdempotencyKey()
+                                .validate())
                 .isInstanceOf(OpenApiValidationException.class);
 
-        assertThatThrownBy(
-                        () ->
-                                OpenApiStandards.from(spec)
-                                        .checkBulkOperations()
-                                        .bulkOperationsSupported()
-                                        .validate())
+        assertThatThrownBy(() ->
+                        OpenApiStandards.from(spec)
+                                .checkBulkOperations()
+                                .bulkOperationsSupported()
+                                .validate())
                 .isInstanceOf(OpenApiValidationException.class);
     }
 

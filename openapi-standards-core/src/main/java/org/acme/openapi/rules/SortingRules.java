@@ -28,12 +28,11 @@ public final class SortingRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                if (pathItem.getGet() != null) {
-                                    checkSorting(path, pathItem.getGet(), violations);
-                                }
-                            });
+                    .forEach((path, pathItem) -> {
+                        if (pathItem.getGet() != null) {
+                            checkSorting(path, pathItem.getGet(), violations);
+                        }
+                    });
 
             return violations;
         }
@@ -50,10 +49,9 @@ public final class SortingRules {
                     params == null
                             ? null
                             : params.stream()
-                                    .filter(
-                                            p ->
-                                                    "sort".equalsIgnoreCase(p.getName())
-                                                            && "query".equals(p.getIn()))
+                                    .filter(p ->
+                                            "sort".equalsIgnoreCase(p.getName())
+                                                    && "query".equals(p.getIn()))
                                     .findFirst()
                                     .orElse(null);
 

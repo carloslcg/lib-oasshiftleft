@@ -24,39 +24,35 @@ class ExceptionHandlingTest {
     void except_withWildcardPattern_shouldExcludeAllPaths() {
         // Exclude all paths - should pass even with violations in fixture
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
-                                        .checkResourceNaming()
-                                        .collectionsMustUsePluralNouns()
-                                        .except("/*")
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
+                                .checkResourceNaming()
+                                .collectionsMustUsePluralNouns()
+                                .except("/*")
+                                .validate());
     }
 
     @Test
     void except_withSpecificPathPattern_shouldExcludeOnlyMatchingPaths() {
         // Exclude only /user path - test that the exception works
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
-                                        .checkResourceNaming()
-                                        .collectionsMustUsePluralNouns()
-                                        .except("paths\\./user")
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
+                                .checkResourceNaming()
+                                .collectionsMustUsePluralNouns()
+                                .except("paths\\./user")
+                                .validate());
     }
 
     @Test
     void except_withRegexPattern_shouldMatchCorrectly() {
         // Use regex to exclude paths ending with specific patterns
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource(
-                                                "/fixtures/versioning-violations.yaml")
-                                        .checkVersioning()
-                                        .except("paths\\..*")
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/versioning-violations.yaml")
+                                .checkVersioning()
+                                .except("paths\\..*")
+                                .validate());
     }
 
     // Multiple Exceptions
@@ -65,14 +61,13 @@ class ExceptionHandlingTest {
     void except_withMultiplePatterns_shouldExcludeAll() {
         // Test that multiple .except() calls accumulate
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
-                                        .checkResourceNaming()
-                                        .collectionsMustUsePluralNouns()
-                                        .except("paths\\./user")
-                                        .except("paths\\./user_profiles")
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
+                                .checkResourceNaming()
+                                .collectionsMustUsePluralNouns()
+                                .except("paths\\./user")
+                                .except("paths\\./user_profiles")
+                                .validate());
     }
 
     // Exception with Justification
@@ -81,34 +76,32 @@ class ExceptionHandlingTest {
     void except_withJustification_shouldStoreReason() {
         // Exceptions with justifications should work the same way
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/security-violations.yaml")
-                                        .checkSecurity()
-                                        .productionServersMustUseHttps()
-                                        .except("/*")
-                                        .withJustification("Development environment")
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/security-violations.yaml")
+                                .checkSecurity()
+                                .productionServersMustUseHttps()
+                                .except("/*")
+                                .withJustification("Development environment")
+                                .validate());
     }
 
     @Test
     void except_withJustificationForMultipleRules_shouldApplyToAll() {
         // Justification should apply to multiple exception patterns
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/security-violations.yaml")
-                                        .checkSecurity()
-                                        .productionServersMustUseHttps()
-                                        .except("/*")
-                                        .withJustification("Legacy system migration in progress")
-                                        .checkSecurity()
-                                        .allEndpointsRequireAuthByDefault()
-                                        .except("paths\\./v1/users.get")
-                                        .except("paths\\./v1/auth.post")
-                                        .except("paths\\./v1/users/\\{userId\\}/ssn/\\{ssn\\}.get")
-                                        .withJustification("All endpoints excepted for testing")
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/security-violations.yaml")
+                                .checkSecurity()
+                                .productionServersMustUseHttps()
+                                .except("/*")
+                                .withJustification("Legacy system migration in progress")
+                                .checkSecurity()
+                                .allEndpointsRequireAuthByDefault()
+                                .except("paths\\./v1/users.get")
+                                .except("paths\\./v1/auth.post")
+                                .except("paths\\./v1/users/\\{userId\\}/ssn/\\{ssn\\}.get")
+                                .withJustification("All endpoints excepted for testing")
+                                .validate());
     }
 
     // Edge Cases
@@ -142,30 +135,28 @@ class ExceptionHandlingTest {
     void except_acrossMultipleCheckers_shouldWorkIndependently() {
         // Each checker's exceptions should be independent
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
-                                        .checkResourceNaming()
-                                        .collectionsMustUsePluralNouns()
-                                        .except("/*")
-                                        .checkResourceNaming()
-                                        .pathSegmentsMustUseKebabCase()
-                                        .except("/*")
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
+                                .checkResourceNaming()
+                                .collectionsMustUsePluralNouns()
+                                .except("/*")
+                                .checkResourceNaming()
+                                .pathSegmentsMustUseKebabCase()
+                                .except("/*")
+                                .validate());
     }
 
     @Test
     void except_withPartialPathMatching_shouldExcludeCorrectly() {
         // Test partial path matching with regex - exclude all paths with sensitive data
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/security-violations.yaml")
-                                        .checkSecurity()
-                                        .noSensitiveDataInUrls()
-                                        .except("paths\\./v1/users/.*ssn.*")
-                                        .except("paths\\./v1/auth")
-                                        .except("paths\\./v1/users")
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/security-violations.yaml")
+                                .checkSecurity()
+                                .noSensitiveDataInUrls()
+                                .except("paths\\./v1/users/.*ssn.*")
+                                .except("paths\\./v1/auth")
+                                .except("paths\\./v1/users")
+                                .validate());
     }
 }

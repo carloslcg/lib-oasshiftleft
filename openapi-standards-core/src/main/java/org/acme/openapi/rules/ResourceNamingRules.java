@@ -63,11 +63,10 @@ public final class ResourceNamingRules {
             }
 
             return response.getContent().values().stream()
-                    .anyMatch(
-                            mediaType -> {
-                                var schema = mediaType.getSchema();
-                                return schema != null && "array".equals(schema.getType());
-                            });
+                    .anyMatch(mediaType -> {
+                        var schema = mediaType.getSchema();
+                        return schema != null && "array".equals(schema.getType());
+                    });
         }
 
         private boolean appearsSingular(String path) {

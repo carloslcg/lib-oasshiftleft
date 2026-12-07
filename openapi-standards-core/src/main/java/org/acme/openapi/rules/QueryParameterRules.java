@@ -40,34 +40,21 @@ public final class QueryParameterRules {
             var otherParams = new HashSet<String>();
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                categorizeParameters(
-                                        pathItem.getGet(),
-                                        camelCaseParams,
-                                        snakeCaseParams,
-                                        otherParams);
-                                categorizeParameters(
-                                        pathItem.getPost(),
-                                        camelCaseParams,
-                                        snakeCaseParams,
-                                        otherParams);
-                                categorizeParameters(
-                                        pathItem.getPut(),
-                                        camelCaseParams,
-                                        snakeCaseParams,
-                                        otherParams);
-                                categorizeParameters(
-                                        pathItem.getPatch(),
-                                        camelCaseParams,
-                                        snakeCaseParams,
-                                        otherParams);
-                                categorizeParameters(
-                                        pathItem.getDelete(),
-                                        camelCaseParams,
-                                        snakeCaseParams,
-                                        otherParams);
-                            });
+                    .forEach((path, pathItem) -> {
+                        categorizeParameters(
+                                pathItem.getGet(), camelCaseParams, snakeCaseParams, otherParams);
+                        categorizeParameters(
+                                pathItem.getPost(), camelCaseParams, snakeCaseParams, otherParams);
+                        categorizeParameters(
+                                pathItem.getPut(), camelCaseParams, snakeCaseParams, otherParams);
+                        categorizeParameters(
+                                pathItem.getPatch(), camelCaseParams, snakeCaseParams, otherParams);
+                        categorizeParameters(
+                                pathItem.getDelete(),
+                                camelCaseParams,
+                                snakeCaseParams,
+                                otherParams);
+                    });
 
             // Check for mixed conventions
             var hasCamelCase = !camelCaseParams.isEmpty();
@@ -116,17 +103,16 @@ public final class QueryParameterRules {
 
             operation.getParameters().stream()
                     .filter(p -> "query".equals(p.getIn()) && p.getName() != null)
-                    .forEach(
-                            p -> {
-                                var name = p.getName();
-                                if (CAMEL_CASE.matcher(name).matches()) {
-                                    camelCase.add(name);
-                                } else if (SNAKE_CASE.matcher(name).matches()) {
-                                    snakeCase.add(name);
-                                } else {
-                                    other.add(name);
-                                }
-                            });
+                    .forEach(p -> {
+                        var name = p.getName();
+                        if (CAMEL_CASE.matcher(name).matches()) {
+                            camelCase.add(name);
+                        } else if (SNAKE_CASE.matcher(name).matches()) {
+                            snakeCase.add(name);
+                        } else {
+                            other.add(name);
+                        }
+                    });
         }
 
         @Override
@@ -152,14 +138,13 @@ public final class QueryParameterRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                checkOperation(path, "get", pathItem.getGet(), violations);
-                                checkOperation(path, "post", pathItem.getPost(), violations);
-                                checkOperation(path, "put", pathItem.getPut(), violations);
-                                checkOperation(path, "patch", pathItem.getPatch(), violations);
-                                checkOperation(path, "delete", pathItem.getDelete(), violations);
-                            });
+                    .forEach((path, pathItem) -> {
+                        checkOperation(path, "get", pathItem.getGet(), violations);
+                        checkOperation(path, "post", pathItem.getPost(), violations);
+                        checkOperation(path, "put", pathItem.getPut(), violations);
+                        checkOperation(path, "patch", pathItem.getPatch(), violations);
+                        checkOperation(path, "delete", pathItem.getDelete(), violations);
+                    });
 
             return violations;
         }
@@ -172,42 +157,41 @@ public final class QueryParameterRules {
 
             operation.getParameters().stream()
                     .filter(p -> "query".equals(p.getIn()))
-                    .forEach(
-                            p -> {
-                                if (p.getSchema() == null) {
-                                    violations.add(
-                                            new Violation(
-                                                    "queryParametersHaveSchema",
-                                                    "Query parameters MUST have schema with type",
-                                                    "paths."
-                                                            + path
-                                                            + "."
-                                                            + method
-                                                            + ".parameters."
-                                                            + p.getName(),
-                                                    null,
-                                                    "No schema defined",
-                                                    "Add schema with type",
-                                                    "Define schema with type (string, integer,"
-                                                            + " boolean, array)"));
-                                } else if (p.getSchema().getType() == null) {
-                                    violations.add(
-                                            new Violation(
-                                                    "queryParametersHaveSchema",
-                                                    "Query parameter schema MUST define type",
-                                                    "paths."
-                                                            + path
-                                                            + "."
-                                                            + method
-                                                            + ".parameters."
-                                                            + p.getName(),
-                                                    null,
-                                                    "Schema without type",
-                                                    "Add type to schema",
-                                                    "Specify type in schema (string, integer,"
-                                                            + " boolean, array)"));
-                                }
-                            });
+                    .forEach(p -> {
+                        if (p.getSchema() == null) {
+                            violations.add(
+                                    new Violation(
+                                            "queryParametersHaveSchema",
+                                            "Query parameters MUST have schema with type",
+                                            "paths."
+                                                    + path
+                                                    + "."
+                                                    + method
+                                                    + ".parameters."
+                                                    + p.getName(),
+                                            null,
+                                            "No schema defined",
+                                            "Add schema with type",
+                                            "Define schema with type (string, integer,"
+                                                    + " boolean, array)"));
+                        } else if (p.getSchema().getType() == null) {
+                            violations.add(
+                                    new Violation(
+                                            "queryParametersHaveSchema",
+                                            "Query parameter schema MUST define type",
+                                            "paths."
+                                                    + path
+                                                    + "."
+                                                    + method
+                                                    + ".parameters."
+                                                    + p.getName(),
+                                            null,
+                                            "Schema without type",
+                                            "Add type to schema",
+                                            "Specify type in schema (string, integer,"
+                                                    + " boolean, array)"));
+                        }
+                    });
         }
 
         @Override
@@ -233,14 +217,13 @@ public final class QueryParameterRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                checkOperation(path, "get", pathItem.getGet(), violations);
-                                checkOperation(path, "post", pathItem.getPost(), violations);
-                                checkOperation(path, "put", pathItem.getPut(), violations);
-                                checkOperation(path, "patch", pathItem.getPatch(), violations);
-                                checkOperation(path, "delete", pathItem.getDelete(), violations);
-                            });
+                    .forEach((path, pathItem) -> {
+                        checkOperation(path, "get", pathItem.getGet(), violations);
+                        checkOperation(path, "post", pathItem.getPost(), violations);
+                        checkOperation(path, "put", pathItem.getPut(), violations);
+                        checkOperation(path, "patch", pathItem.getPatch(), violations);
+                        checkOperation(path, "delete", pathItem.getDelete(), violations);
+                    });
 
             return violations;
         }
@@ -338,14 +321,13 @@ public final class QueryParameterRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                checkOperation(path, "get", pathItem.getGet(), violations);
-                                checkOperation(path, "post", pathItem.getPost(), violations);
-                                checkOperation(path, "put", pathItem.getPut(), violations);
-                                checkOperation(path, "patch", pathItem.getPatch(), violations);
-                                checkOperation(path, "delete", pathItem.getDelete(), violations);
-                            });
+                    .forEach((path, pathItem) -> {
+                        checkOperation(path, "get", pathItem.getGet(), violations);
+                        checkOperation(path, "post", pathItem.getPost(), violations);
+                        checkOperation(path, "put", pathItem.getPut(), violations);
+                        checkOperation(path, "patch", pathItem.getPatch(), violations);
+                        checkOperation(path, "delete", pathItem.getDelete(), violations);
+                    });
 
             return violations;
         }

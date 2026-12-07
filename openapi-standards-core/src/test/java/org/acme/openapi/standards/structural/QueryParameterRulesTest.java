@@ -44,13 +44,11 @@ class QueryParameterRulesTest {
     @Test
     void queryParametersFollowNamingConvention_withCamelCase_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource(
-                                                "/fixtures/query-parameter-valid.yaml")
-                                        .checkQueryParameter()
-                                        .queryParametersFollowNamingConvention()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/query-parameter-valid.yaml")
+                                .checkQueryParameter()
+                                .queryParametersFollowNamingConvention()
+                                .validate());
     }
 
     @Test
@@ -67,11 +65,10 @@ class QueryParameterRulesTest {
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
-                .anyMatch(
-                        v ->
-                                v.actualValue() != null
-                                        && v.actualValue().contains("camelCase")
-                                        && v.actualValue().contains("snake_case"));
+                .anyMatch(v ->
+                        v.actualValue() != null
+                                && v.actualValue().contains("camelCase")
+                                && v.actualValue().contains("snake_case"));
     }
 
     @Test
@@ -115,13 +112,11 @@ class QueryParameterRulesTest {
     @Test
     void queryParametersHaveSchema_withSchema_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource(
-                                                "/fixtures/query-parameter-valid.yaml")
-                                        .checkQueryParameter()
-                                        .queryParametersHaveSchema()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/query-parameter-valid.yaml")
+                                .checkQueryParameter()
+                                .queryParametersHaveSchema()
+                                .validate());
     }
 
     @Test
@@ -166,13 +161,11 @@ class QueryParameterRulesTest {
     @Test
     void filteringParametersAreTyped_withProperTypes_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource(
-                                                "/fixtures/query-parameter-valid.yaml")
-                                        .checkQueryParameter()
-                                        .filteringParametersAreTyped()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/query-parameter-valid.yaml")
+                                .checkQueryParameter()
+                                .filteringParametersAreTyped()
+                                .validate());
     }
 
     @Test
@@ -237,13 +230,11 @@ class QueryParameterRulesTest {
     @Test
     void reservedParameterNamesFollowConvention_withProperTypes_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource(
-                                                "/fixtures/query-parameter-valid.yaml")
-                                        .checkQueryParameter()
-                                        .reservedParameterNamesFollowConvention()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/query-parameter-valid.yaml")
+                                .checkQueryParameter()
+                                .reservedParameterNamesFollowConvention()
+                                .validate());
     }
 
     @Test
@@ -316,19 +307,17 @@ class QueryParameterRulesTest {
     @Test
     void allQueryParameterRules_onValidSpec_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource(
-                                                "/fixtures/query-parameter-valid.yaml")
-                                        .checkQueryParameter()
-                                        .queryParametersFollowNamingConvention()
-                                        .checkQueryParameter()
-                                        .queryParametersHaveSchema()
-                                        .checkQueryParameter()
-                                        .filteringParametersAreTyped()
-                                        .checkQueryParameter()
-                                        .reservedParameterNamesFollowConvention()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/query-parameter-valid.yaml")
+                                .checkQueryParameter()
+                                .queryParametersFollowNamingConvention()
+                                .checkQueryParameter()
+                                .queryParametersHaveSchema()
+                                .checkQueryParameter()
+                                .filteringParametersAreTyped()
+                                .checkQueryParameter()
+                                .reservedParameterNamesFollowConvention()
+                                .validate());
     }
 
     // Violation Details
@@ -348,31 +337,28 @@ class QueryParameterRulesTest {
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
                 .isNotEmpty()
-                .allSatisfy(
-                        violation -> {
-                            assertThat(violation.ruleName()).isNotBlank();
-                            assertThat(violation.ruleDescription()).isNotBlank();
-                            assertThat(violation.location()).startsWith("paths.");
-                            assertThat(violation.suggestion()).isNotBlank();
-                        });
+                .allSatisfy(violation -> {
+                    assertThat(violation.ruleName()).isNotBlank();
+                    assertThat(violation.ruleDescription()).isNotBlank();
+                    assertThat(violation.location()).startsWith("paths.");
+                    assertThat(violation.suggestion()).isNotBlank();
+                });
     }
 
     @Test
     void queryParameterRules_shouldNotFlagEndpointsWithoutParameters() {
         // query-parameter-valid.yaml has /v1/status with no query parameters
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource(
-                                                "/fixtures/query-parameter-valid.yaml")
-                                        .checkQueryParameter()
-                                        .queryParametersFollowNamingConvention()
-                                        .checkQueryParameter()
-                                        .queryParametersHaveSchema()
-                                        .checkQueryParameter()
-                                        .filteringParametersAreTyped()
-                                        .checkQueryParameter()
-                                        .reservedParameterNamesFollowConvention()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/query-parameter-valid.yaml")
+                                .checkQueryParameter()
+                                .queryParametersFollowNamingConvention()
+                                .checkQueryParameter()
+                                .queryParametersHaveSchema()
+                                .checkQueryParameter()
+                                .filteringParametersAreTyped()
+                                .checkQueryParameter()
+                                .reservedParameterNamesFollowConvention()
+                                .validate());
     }
 }

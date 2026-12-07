@@ -103,16 +103,15 @@ class EcommerceApiExampleTest {
     void testCompleteApiPassesValidation() {
         // The complete API should pass basic structural validations
         // Note: Paths don't include /v1 because it's in the server URL
-        assertThatCode(
-                        () ->
-                                OpenApiStandards.fromResource("/ecommerce-api-complete.yaml")
-                                        .checkResourceNaming()
-                                        .collectionsMustUsePluralNouns()
-                                        .checkResourceNesting()
-                                        .maximumDepth(3)
-                                        .checkSecurity()
-                                        .allEndpointsRequireAuthByDefault()
-                                        .validate())
+        assertThatCode(() ->
+                        OpenApiStandards.fromResource("/ecommerce-api-complete.yaml")
+                                .checkResourceNaming()
+                                .collectionsMustUsePluralNouns()
+                                .checkResourceNesting()
+                                .maximumDepth(3)
+                                .checkSecurity()
+                                .allEndpointsRequireAuthByDefault()
+                                .validate())
                 .as("Complete API should pass structural validations")
                 .doesNotThrowAnyException();
 

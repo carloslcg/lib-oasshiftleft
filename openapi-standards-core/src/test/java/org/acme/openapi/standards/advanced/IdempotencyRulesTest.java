@@ -23,12 +23,11 @@ class IdempotencyRulesTest {
 
     @Test
     void shouldFailWhenMutationOperationsMissingIdempotencyKey() {
-        assertThatThrownBy(
-                        () ->
-                                OpenApiStandards.from(BASE_PATH + "missing-idempotency-key.yaml")
-                                        .checkIdempotency()
-                                        .mutationOperationsIncludeIdempotencyKey()
-                                        .validate())
+        assertThatThrownBy(() ->
+                        OpenApiStandards.from(BASE_PATH + "missing-idempotency-key.yaml")
+                                .checkIdempotency()
+                                .mutationOperationsIncludeIdempotencyKey()
+                                .validate())
                 .isInstanceOf(OpenApiValidationException.class)
                 .hasMessageContaining("mutationOperationsIncludeIdempotencyKey")
                 .hasMessageContaining("missing idempotency key support");
@@ -45,14 +44,11 @@ class IdempotencyRulesTest {
 
     @Test
     void shouldFailWhenIdempotentOperationsMissingDocumentation() {
-        assertThatThrownBy(
-                        () ->
-                                OpenApiStandards.from(
-                                                BASE_PATH
-                                                        + "missing-idempotency-documentation.yaml")
-                                        .checkIdempotency()
-                                        .idempotentOperationsDocumented()
-                                        .validate())
+        assertThatThrownBy(() ->
+                        OpenApiStandards.from(BASE_PATH + "missing-idempotency-documentation.yaml")
+                                .checkIdempotency()
+                                .idempotentOperationsDocumented()
+                                .validate())
                 .isInstanceOf(OpenApiValidationException.class)
                 .hasMessageContaining("idempotentOperationsDocumented")
                 .hasMessageContaining("missing idempotency documentation");
@@ -69,13 +65,11 @@ class IdempotencyRulesTest {
 
     @Test
     void shouldFailWhenPostCreationMissingIdempotencySupport() {
-        assertThatThrownBy(
-                        () ->
-                                OpenApiStandards.from(
-                                                BASE_PATH + "post-missing-idempotency-support.yaml")
-                                        .checkIdempotency()
-                                        .postCreationSupportsIdempotency()
-                                        .validate())
+        assertThatThrownBy(() ->
+                        OpenApiStandards.from(BASE_PATH + "post-missing-idempotency-support.yaml")
+                                .checkIdempotency()
+                                .postCreationSupportsIdempotency()
+                                .validate())
                 .isInstanceOf(OpenApiValidationException.class)
                 .hasMessageContaining("postCreationSupportsIdempotency")
                 .hasMessageContaining("missing complete idempotency support");

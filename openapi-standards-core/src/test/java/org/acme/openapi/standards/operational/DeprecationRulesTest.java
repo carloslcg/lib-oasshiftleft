@@ -43,12 +43,11 @@ class DeprecationRulesTest {
     @Test
     void deprecatedOperationsMustHaveSunsetHeader_withSunset_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/deprecation-valid.yaml")
-                                        .checkDeprecation()
-                                        .deprecatedOperationsMustHaveSunsetHeader()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/deprecation-valid.yaml")
+                                .checkDeprecation()
+                                .deprecatedOperationsMustHaveSunsetHeader()
+                                .validate());
     }
 
     @Test
@@ -111,12 +110,11 @@ class DeprecationRulesTest {
     @Test
     void deprecationHeaderIncluded_withDeprecationHeader_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/deprecation-valid.yaml")
-                                        .checkDeprecation()
-                                        .deprecationHeaderIncluded()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/deprecation-valid.yaml")
+                                .checkDeprecation()
+                                .deprecationHeaderIncluded()
+                                .validate());
     }
 
     @Test
@@ -160,12 +158,11 @@ class DeprecationRulesTest {
     @Test
     void deprecatedOperationsShouldProvideAlternative_withMigrationGuide_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/deprecation-valid.yaml")
-                                        .checkDeprecation()
-                                        .deprecatedOperationsShouldProvideAlternative()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/deprecation-valid.yaml")
+                                .checkDeprecation()
+                                .deprecatedOperationsShouldProvideAlternative()
+                                .validate());
     }
 
     @Test
@@ -215,16 +212,15 @@ class DeprecationRulesTest {
     @Test
     void allDeprecationRules_onValidSpec_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/deprecation-valid.yaml")
-                                        .checkDeprecation()
-                                        .deprecatedOperationsMustHaveSunsetHeader()
-                                        .checkDeprecation()
-                                        .deprecationHeaderIncluded()
-                                        .checkDeprecation()
-                                        .deprecatedOperationsShouldProvideAlternative()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/deprecation-valid.yaml")
+                                .checkDeprecation()
+                                .deprecatedOperationsMustHaveSunsetHeader()
+                                .checkDeprecation()
+                                .deprecationHeaderIncluded()
+                                .checkDeprecation()
+                                .deprecatedOperationsShouldProvideAlternative()
+                                .validate());
     }
 
     // Violation Details
@@ -244,28 +240,26 @@ class DeprecationRulesTest {
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
                 .isNotEmpty()
-                .allSatisfy(
-                        violation -> {
-                            assertThat(violation.ruleName()).isNotBlank();
-                            assertThat(violation.ruleDescription()).isNotBlank();
-                            assertThat(violation.location()).startsWith("paths.");
-                            assertThat(violation.suggestion()).isNotBlank();
-                        });
+                .allSatisfy(violation -> {
+                    assertThat(violation.ruleName()).isNotBlank();
+                    assertThat(violation.ruleDescription()).isNotBlank();
+                    assertThat(violation.location()).startsWith("paths.");
+                    assertThat(violation.suggestion()).isNotBlank();
+                });
     }
 
     @Test
     void deprecationRules_shouldNotFlagNonDeprecatedOperations() {
         // deprecation-valid.yaml has /v2/users which is not deprecated
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/deprecation-valid.yaml")
-                                        .checkDeprecation()
-                                        .deprecatedOperationsMustHaveSunsetHeader()
-                                        .checkDeprecation()
-                                        .deprecationHeaderIncluded()
-                                        .checkDeprecation()
-                                        .deprecatedOperationsShouldProvideAlternative()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/deprecation-valid.yaml")
+                                .checkDeprecation()
+                                .deprecatedOperationsMustHaveSunsetHeader()
+                                .checkDeprecation()
+                                .deprecationHeaderIncluded()
+                                .checkDeprecation()
+                                .deprecatedOperationsShouldProvideAlternative()
+                                .validate());
     }
 }

@@ -81,34 +81,31 @@ public final class WebhookRules {
 
                 // Check all HTTP methods in the webhook
                 pathItem.readOperationsMap()
-                        .forEach(
-                                (method, operation) -> {
-                                    if (operation == null) {
-                                        return;
-                                    }
+                        .forEach((method, operation) -> {
+                            if (operation == null) {
+                                return;
+                            }
 
-                                    // Check if operation has security requirement
-                                    var security = operation.getSecurity();
-                                    var hasGlobalSecurity =
-                                            spec.getSecurity() != null
-                                                    && !spec.getSecurity().isEmpty();
+                            // Check if operation has security requirement
+                            var security = operation.getSecurity();
+                            var hasGlobalSecurity =
+                                    spec.getSecurity() != null && !spec.getSecurity().isEmpty();
 
-                                    if ((security == null || security.isEmpty())
-                                            && !hasGlobalSecurity) {
-                                        violations.add(
-                                                new Violation(
-                                                        name(),
-                                                        description(),
-                                                        "webhooks."
-                                                                + webhookName
-                                                                + "."
-                                                                + method.name().toLowerCase(),
-                                                        "No security requirement defined",
-                                                        "security: [apiKey: []] or security: [oauth2: [scope]]",
-                                                        "Add security requirement (e.g., apiKey, oauth2) to webhook operation. "
-                                                                + "Consider implementing HMAC signature verification for additional security."));
-                                    }
-                                });
+                            if ((security == null || security.isEmpty()) && !hasGlobalSecurity) {
+                                violations.add(
+                                        new Violation(
+                                                name(),
+                                                description(),
+                                                "webhooks."
+                                                        + webhookName
+                                                        + "."
+                                                        + method.name().toLowerCase(),
+                                                "No security requirement defined",
+                                                "security: [apiKey: []] or security: [oauth2: [scope]]",
+                                                "Add security requirement (e.g., apiKey, oauth2) to webhook operation. "
+                                                        + "Consider implementing HMAC signature verification for additional security."));
+                            }
+                        });
             }
 
             return violations;

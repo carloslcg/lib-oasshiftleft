@@ -122,13 +122,12 @@ class ResourceNamingRulesTest {
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
                 .isNotEmpty()
-                .allSatisfy(
-                        violation -> {
-                            // All violations should have these fields populated
-                            assertThat(violation.ruleName()).isNotBlank();
-                            assertThat(violation.ruleDescription()).isNotBlank();
-                            assertThat(violation.location()).isNotBlank();
-                        });
+                .allSatisfy(violation -> {
+                    // All violations should have these fields populated
+                    assertThat(violation.ruleName()).isNotBlank();
+                    assertThat(violation.ruleDescription()).isNotBlank();
+                    assertThat(violation.location()).isNotBlank();
+                });
     }
 
     @Test
@@ -145,13 +144,11 @@ class ResourceNamingRulesTest {
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
                 .isNotEmpty()
-                .allSatisfy(
-                        violation -> {
-                            assertThat(violation.ruleName())
-                                    .isEqualTo("pathSegmentsMustUseKebabCase");
-                            assertThat(violation.ruleDescription()).contains("kebab-case");
-                            assertThat(violation.location()).startsWith("paths.");
-                        });
+                .allSatisfy(violation -> {
+                    assertThat(violation.ruleName()).isEqualTo("pathSegmentsMustUseKebabCase");
+                    assertThat(violation.ruleDescription()).contains("kebab-case");
+                    assertThat(violation.location()).startsWith("paths.");
+                });
     }
 
     // Multiple Violations
@@ -181,9 +178,8 @@ class ResourceNamingRulesTest {
         assertThat(violations).hasSizeGreaterThanOrEqualTo(2);
         assertThat(violations)
                 .extracting("location")
-                .anyMatch(
-                        location ->
-                                location.toString().contains("user_profiles")
-                                        || location.toString().contains("userSettings"));
+                .anyMatch(location ->
+                        location.toString().contains("user_profiles")
+                                || location.toString().contains("userSettings"));
     }
 }

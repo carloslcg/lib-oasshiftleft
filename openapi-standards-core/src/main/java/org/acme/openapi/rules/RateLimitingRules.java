@@ -30,14 +30,13 @@ public final class RateLimitingRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                checkOperation(path, "get", pathItem.getGet(), violations);
-                                checkOperation(path, "post", pathItem.getPost(), violations);
-                                checkOperation(path, "put", pathItem.getPut(), violations);
-                                checkOperation(path, "patch", pathItem.getPatch(), violations);
-                                checkOperation(path, "delete", pathItem.getDelete(), violations);
-                            });
+                    .forEach((path, pathItem) -> {
+                        checkOperation(path, "get", pathItem.getGet(), violations);
+                        checkOperation(path, "post", pathItem.getPost(), violations);
+                        checkOperation(path, "put", pathItem.getPut(), violations);
+                        checkOperation(path, "patch", pathItem.getPatch(), violations);
+                        checkOperation(path, "delete", pathItem.getDelete(), violations);
+                    });
 
             return violations;
         }
@@ -51,13 +50,11 @@ public final class RateLimitingRules {
             // Check all successful responses for rate limit headers
             operation
                     .getResponses()
-                    .forEach(
-                            (statusCode, response) -> {
-                                if (isSuccessResponse(statusCode)) {
-                                    checkRateLimitHeaders(
-                                            path, method, statusCode, response, violations);
-                                }
-                            });
+                    .forEach((statusCode, response) -> {
+                        if (isSuccessResponse(statusCode)) {
+                            checkRateLimitHeaders(path, method, statusCode, response, violations);
+                        }
+                    });
         }
 
         private boolean isSuccessResponse(String statusCode) {
@@ -133,14 +130,13 @@ public final class RateLimitingRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                checkOperation(path, "get", pathItem.getGet(), violations);
-                                checkOperation(path, "post", pathItem.getPost(), violations);
-                                checkOperation(path, "put", pathItem.getPut(), violations);
-                                checkOperation(path, "patch", pathItem.getPatch(), violations);
-                                checkOperation(path, "delete", pathItem.getDelete(), violations);
-                            });
+                    .forEach((path, pathItem) -> {
+                        checkOperation(path, "get", pathItem.getGet(), violations);
+                        checkOperation(path, "post", pathItem.getPost(), violations);
+                        checkOperation(path, "put", pathItem.getPut(), violations);
+                        checkOperation(path, "patch", pathItem.getPatch(), violations);
+                        checkOperation(path, "delete", pathItem.getDelete(), violations);
+                    });
 
             return violations;
         }

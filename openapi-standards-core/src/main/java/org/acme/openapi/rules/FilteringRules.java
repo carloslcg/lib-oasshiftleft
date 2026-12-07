@@ -97,21 +97,19 @@ public final class FilteringRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                if (pathItem == null) {
-                                    return;
-                                }
+                    .forEach((path, pathItem) -> {
+                        if (pathItem == null) {
+                            return;
+                        }
 
-                                // Only check GET operations on collection endpoints
-                                var getOperation = pathItem.getGet();
-                                if (getOperation == null
-                                        || !isCollectionEndpoint(path, getOperation)) {
-                                    return;
-                                }
+                        // Only check GET operations on collection endpoints
+                        var getOperation = pathItem.getGet();
+                        if (getOperation == null || !isCollectionEndpoint(path, getOperation)) {
+                            return;
+                        }
 
-                                validateFilterParameters(path, getOperation, violations);
-                            });
+                        validateFilterParameters(path, getOperation, violations);
+                    });
 
             return violations;
         }
@@ -136,13 +134,12 @@ public final class FilteringRules {
 
             // Check if any content type suggests array response
             return response200.getContent().values().stream()
-                    .anyMatch(
-                            mediaType -> {
-                                if (mediaType.getSchema() == null) {
-                                    return false;
-                                }
-                                return "array".equals(mediaType.getSchema().getType());
-                            });
+                    .anyMatch(mediaType -> {
+                        if (mediaType.getSchema() == null) {
+                            return false;
+                        }
+                        return "array".equals(mediaType.getSchema().getType());
+                    });
         }
 
         private void validateFilterParameters(

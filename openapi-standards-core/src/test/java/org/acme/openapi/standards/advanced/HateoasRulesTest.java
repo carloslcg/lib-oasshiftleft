@@ -23,12 +23,11 @@ class HateoasRulesTest {
 
     @Test
     void shouldFailWhenResponseMissingLinkRelations() {
-        assertThatThrownBy(
-                        () ->
-                                OpenApiStandards.from(BASE_PATH + "missing-links.yaml")
-                                        .checkHateoas()
-                                        .includesLinkRelations()
-                                        .validate())
+        assertThatThrownBy(() ->
+                        OpenApiStandards.from(BASE_PATH + "missing-links.yaml")
+                                .checkHateoas()
+                                .includesLinkRelations()
+                                .validate())
                 .isInstanceOf(OpenApiValidationException.class)
                 .hasMessageContaining("includesLinkRelations")
                 .hasMessageContaining("missing hypermedia links");
@@ -45,12 +44,11 @@ class HateoasRulesTest {
 
     @Test
     void shouldFailWhenLinksMissingRequiredProperties() {
-        assertThatThrownBy(
-                        () ->
-                                OpenApiStandards.from(BASE_PATH + "invalid-link-format.yaml")
-                                        .checkHateoas()
-                                        .linksFollowRFC8288()
-                                        .validate())
+        assertThatThrownBy(() ->
+                        OpenApiStandards.from(BASE_PATH + "invalid-link-format.yaml")
+                                .checkHateoas()
+                                .linksFollowRFC8288()
+                                .validate())
                 .isInstanceOf(OpenApiValidationException.class)
                 .hasMessageContaining("linksFollowRFC8288")
                 .hasMessageContaining("missing required RFC 8288 properties");
@@ -67,12 +65,11 @@ class HateoasRulesTest {
 
     @Test
     void shouldFailWhenCollectionMissingPaginationLinks() {
-        assertThatThrownBy(
-                        () ->
-                                OpenApiStandards.from(BASE_PATH + "missing-pagination-links.yaml")
-                                        .checkHateoas()
-                                        .paginationIncludesLinkRelations()
-                                        .validate())
+        assertThatThrownBy(() ->
+                        OpenApiStandards.from(BASE_PATH + "missing-pagination-links.yaml")
+                                .checkHateoas()
+                                .paginationIncludesLinkRelations()
+                                .validate())
                 .isInstanceOf(OpenApiValidationException.class)
                 .hasMessageContaining("paginationIncludesLinkRelations")
                 .hasMessageContaining("missing pagination links");

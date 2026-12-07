@@ -42,12 +42,11 @@ class CorsRulesTest {
     @Test
     void noWildcardOriginWithCredentials_withSafeConfiguration_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/cors-valid.yaml")
-                                        .checkCors()
-                                        .noWildcardOriginWithCredentials()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/cors-valid.yaml")
+                                .checkCors()
+                                .noWildcardOriginWithCredentials()
+                                .validate());
     }
 
     @Test
@@ -102,36 +101,33 @@ class CorsRulesTest {
     void noWildcardOriginWithCredentials_shouldAllowExplicitOriginWithCredentials() {
         // Explicit origins with credentials are safe
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/cors-valid.yaml")
-                                        .checkCors()
-                                        .noWildcardOriginWithCredentials()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/cors-valid.yaml")
+                                .checkCors()
+                                .noWildcardOriginWithCredentials()
+                                .validate());
     }
 
     @Test
     void noWildcardOriginWithCredentials_shouldAllowWildcardWithoutCredentials() {
         // Wildcard without credentials is acceptable
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/cors-valid.yaml")
-                                        .checkCors()
-                                        .noWildcardOriginWithCredentials()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/cors-valid.yaml")
+                                .checkCors()
+                                .noWildcardOriginWithCredentials()
+                                .validate());
     }
 
     @Test
     void noWildcardOriginWithCredentials_shouldAllowNoCorsHeaders() {
         // No CORS headers is acceptable (internal APIs)
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/cors-valid.yaml")
-                                        .checkCors()
-                                        .noWildcardOriginWithCredentials()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/cors-valid.yaml")
+                                .checkCors()
+                                .noWildcardOriginWithCredentials()
+                                .validate());
     }
 
     // Violation Details
@@ -150,14 +146,12 @@ class CorsRulesTest {
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
                 .isNotEmpty()
-                .allSatisfy(
-                        violation -> {
-                            assertThat(violation.ruleName()).isNotBlank();
-                            assertThat(violation.ruleDescription()).isNotBlank();
-                            assertThat(violation.location()).startsWith("paths.");
-                            assertThat(violation.suggestion()).isNotBlank();
-                            assertThat(violation.actualValue())
-                                    .contains("Access-Control-Allow-Origin");
-                        });
+                .allSatisfy(violation -> {
+                    assertThat(violation.ruleName()).isNotBlank();
+                    assertThat(violation.ruleDescription()).isNotBlank();
+                    assertThat(violation.location()).startsWith("paths.");
+                    assertThat(violation.suggestion()).isNotBlank();
+                    assertThat(violation.actualValue()).contains("Access-Control-Allow-Origin");
+                });
     }
 }

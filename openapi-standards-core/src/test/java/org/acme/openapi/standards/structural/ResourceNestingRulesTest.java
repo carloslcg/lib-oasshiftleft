@@ -105,12 +105,11 @@ class ResourceNestingRulesTest {
     void maximumDepth_withDepth10_shouldAllowDeeplyNestedPaths() {
         // Very high depth limit should allow all reasonable nesting
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/nesting-violations.yaml")
-                                        .checkResourceNesting()
-                                        .maximumDepth(10)
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/nesting-violations.yaml")
+                                .checkResourceNesting()
+                                .maximumDepth(10)
+                                .validate());
     }
 
     @Test
@@ -141,11 +140,10 @@ class ResourceNestingRulesTest {
         // Should detect multiple violations
         assertThat(violations).hasSizeGreaterThanOrEqualTo(2);
         assertThat(violations)
-                .allSatisfy(
-                        violation -> {
-                            assertThat(violation.ruleName()).isEqualTo("maximumDepth");
-                            assertThat(violation.ruleDescription()).isNotBlank();
-                            assertThat(violation.location()).startsWith("paths.");
-                        });
+                .allSatisfy(violation -> {
+                    assertThat(violation.ruleName()).isEqualTo("maximumDepth");
+                    assertThat(violation.ruleDescription()).isNotBlank();
+                    assertThat(violation.location()).startsWith("paths.");
+                });
     }
 }

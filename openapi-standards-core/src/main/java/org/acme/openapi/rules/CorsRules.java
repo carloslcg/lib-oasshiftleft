@@ -30,16 +30,15 @@ public final class CorsRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                checkOperation(path, "get", pathItem.getGet(), violations);
-                                checkOperation(path, "post", pathItem.getPost(), violations);
-                                checkOperation(path, "put", pathItem.getPut(), violations);
-                                checkOperation(path, "patch", pathItem.getPatch(), violations);
-                                checkOperation(path, "delete", pathItem.getDelete(), violations);
-                                // Check OPTIONS for preflight
-                                checkOperation(path, "options", pathItem.getOptions(), violations);
-                            });
+                    .forEach((path, pathItem) -> {
+                        checkOperation(path, "get", pathItem.getGet(), violations);
+                        checkOperation(path, "post", pathItem.getPost(), violations);
+                        checkOperation(path, "put", pathItem.getPut(), violations);
+                        checkOperation(path, "patch", pathItem.getPatch(), violations);
+                        checkOperation(path, "delete", pathItem.getDelete(), violations);
+                        // Check OPTIONS for preflight
+                        checkOperation(path, "options", pathItem.getOptions(), violations);
+                    });
 
             return violations;
         }
@@ -52,10 +51,9 @@ public final class CorsRules {
 
             operation
                     .getResponses()
-                    .forEach(
-                            (statusCode, response) -> {
-                                checkCorsHeaders(path, method, statusCode, response, violations);
-                            });
+                    .forEach((statusCode, response) -> {
+                        checkCorsHeaders(path, method, statusCode, response, violations);
+                    });
         }
 
         private void checkCorsHeaders(

@@ -42,12 +42,11 @@ class CallbackRulesTest {
     @Test
     void callbackSchemaValidation_withSchemas_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/callback-valid.yaml")
-                                        .checkCallback()
-                                        .callbackSchemaValidation()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/callback-valid.yaml")
+                                .checkCallback()
+                                .callbackSchemaValidation()
+                                .validate());
     }
 
     @Test
@@ -63,10 +62,9 @@ class CallbackRulesTest {
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
-                .anyMatch(
-                        v ->
-                                v.location().contains("callbacks.onData")
-                                        && v.location().contains("requestBody"));
+                .anyMatch(v ->
+                        v.location().contains("callbacks.onData")
+                                && v.location().contains("requestBody"));
     }
 
     @Test
@@ -82,10 +80,9 @@ class CallbackRulesTest {
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
-                .anyMatch(
-                        v ->
-                                v.location().contains("callbacks.onEvent")
-                                        && v.location().contains("responses"));
+                .anyMatch(v ->
+                        v.location().contains("callbacks.onEvent")
+                                && v.location().contains("responses"));
     }
 
     @Test
@@ -107,34 +104,31 @@ class CallbackRulesTest {
     @Test
     void callbackSchemaValidation_shouldAllowReferencedSchemas() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/callback-valid.yaml")
-                                        .checkCallback()
-                                        .callbackSchemaValidation()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/callback-valid.yaml")
+                                .checkCallback()
+                                .callbackSchemaValidation()
+                                .validate());
     }
 
     @Test
     void callbackSchemaValidation_shouldAllowInlineSchemas() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/callback-valid.yaml")
-                                        .checkCallback()
-                                        .callbackSchemaValidation()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/callback-valid.yaml")
+                                .checkCallback()
+                                .callbackSchemaValidation()
+                                .validate());
     }
 
     @Test
     void callbackSchemaValidation_shouldAllowEndpointsWithoutCallbacks() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/callback-valid.yaml")
-                                        .checkCallback()
-                                        .callbackSchemaValidation()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/callback-valid.yaml")
+                                .checkCallback()
+                                .callbackSchemaValidation()
+                                .validate());
     }
 
     @Test
@@ -171,12 +165,11 @@ class CallbackRulesTest {
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
                 .isNotEmpty()
-                .allSatisfy(
-                        violation -> {
-                            assertThat(violation.ruleName()).isNotBlank();
-                            assertThat(violation.ruleDescription()).isNotBlank();
-                            assertThat(violation.location()).contains("callbacks");
-                            assertThat(violation.suggestion()).isNotBlank();
-                        });
+                .allSatisfy(violation -> {
+                    assertThat(violation.ruleName()).isNotBlank();
+                    assertThat(violation.ruleDescription()).isNotBlank();
+                    assertThat(violation.location()).contains("callbacks");
+                    assertThat(violation.suggestion()).isNotBlank();
+                });
     }
 }

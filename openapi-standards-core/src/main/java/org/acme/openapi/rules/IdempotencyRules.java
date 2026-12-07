@@ -29,13 +29,12 @@ public final class IdempotencyRules {
             var violations = new java.util.ArrayList<Violation>();
 
             openApi.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                checkOperation(path, "POST", pathItem.getPost(), violations);
-                                checkOperation(path, "PUT", pathItem.getPut(), violations);
-                                checkOperation(path, "PATCH", pathItem.getPatch(), violations);
-                                checkOperation(path, "DELETE", pathItem.getDelete(), violations);
-                            });
+                    .forEach((path, pathItem) -> {
+                        checkOperation(path, "POST", pathItem.getPost(), violations);
+                        checkOperation(path, "PUT", pathItem.getPut(), violations);
+                        checkOperation(path, "PATCH", pathItem.getPatch(), violations);
+                        checkOperation(path, "DELETE", pathItem.getDelete(), violations);
+                    });
 
             return violations;
         }
@@ -48,10 +47,9 @@ public final class IdempotencyRules {
             if (operation.getParameters() != null) {
                 hasIdempotencyKey =
                         operation.getParameters().stream()
-                                .anyMatch(
-                                        p ->
-                                                "header".equals(p.getIn())
-                                                        && isIdempotencyKeyHeader(p.getName()));
+                                .anyMatch(p ->
+                                        "header".equals(p.getIn())
+                                                && isIdempotencyKeyHeader(p.getName()));
             }
 
             if (!hasIdempotencyKey) {
@@ -91,23 +89,17 @@ public final class IdempotencyRules {
             var violations = new java.util.ArrayList<Violation>();
 
             openApi.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                // Check idempotent methods
-                                checkIdempotentOperation(
-                                        path, "GET", pathItem.getGet(), violations);
-                                checkIdempotentOperation(
-                                        path, "PUT", pathItem.getPut(), violations);
-                                checkIdempotentOperation(
-                                        path, "DELETE", pathItem.getDelete(), violations);
+                    .forEach((path, pathItem) -> {
+                        // Check idempotent methods
+                        checkIdempotentOperation(path, "GET", pathItem.getGet(), violations);
+                        checkIdempotentOperation(path, "PUT", pathItem.getPut(), violations);
+                        checkIdempotentOperation(path, "DELETE", pathItem.getDelete(), violations);
 
-                                // Check POST for idempotency documentation if key is present
-                                if (pathItem.getPost() != null
-                                        && hasIdempotencyKey(pathItem.getPost())) {
-                                    checkIdempotentOperation(
-                                            path, "POST", pathItem.getPost(), violations);
-                                }
-                            });
+                        // Check POST for idempotency documentation if key is present
+                        if (pathItem.getPost() != null && hasIdempotencyKey(pathItem.getPost())) {
+                            checkIdempotentOperation(path, "POST", pathItem.getPost(), violations);
+                        }
+                    });
 
             return violations;
         }
@@ -138,14 +130,11 @@ public final class IdempotencyRules {
         private boolean hasIdempotencyKey(Operation operation) {
             if (operation.getParameters() == null) return false;
             return operation.getParameters().stream()
-                    .anyMatch(
-                            p ->
-                                    "header".equals(p.getIn())
-                                            && p.getName() != null
-                                            && (p.getName().equalsIgnoreCase("Idempotency-Key")
-                                                    || p.getName()
-                                                            .equalsIgnoreCase(
-                                                                    "X-Idempotency-Key")));
+                    .anyMatch(p ->
+                            "header".equals(p.getIn())
+                                    && p.getName() != null
+                                    && (p.getName().equalsIgnoreCase("Idempotency-Key")
+                                            || p.getName().equalsIgnoreCase("X-Idempotency-Key")));
         }
     }
 
@@ -170,12 +159,11 @@ public final class IdempotencyRules {
             var violations = new java.util.ArrayList<Violation>();
 
             openApi.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                if (pathItem.getPost() != null) {
-                                    checkPostCreation(path, pathItem.getPost(), violations);
-                                }
-                            });
+                    .forEach((path, pathItem) -> {
+                        if (pathItem.getPost() != null) {
+                            checkPostCreation(path, pathItem.getPost(), violations);
+                        }
+                    });
 
             return violations;
         }
@@ -193,10 +181,9 @@ public final class IdempotencyRules {
             if (operation.getParameters() != null) {
                 hasIdempotencyKey =
                         operation.getParameters().stream()
-                                .anyMatch(
-                                        p ->
-                                                "header".equals(p.getIn())
-                                                        && isIdempotencyKeyHeader(p.getName()));
+                                .anyMatch(p ->
+                                        "header".equals(p.getIn())
+                                                && isIdempotencyKeyHeader(p.getName()));
             }
 
             if (!hasIdempotencyKey || !has409Response) {

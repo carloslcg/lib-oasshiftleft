@@ -18,42 +18,40 @@ class OpenApiStandardsFrameworkTest implements WithAssertions {
     @Test
     void shouldPassForValidApi() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/valid-api.yaml")
-                                        .checkResourceNaming()
-                                        .collectionsMustUsePluralNouns()
-                                        .checkResourceNaming()
-                                        .pathSegmentsMustUseKebabCase()
-                                        .checkSecurity()
-                                        .productionServersMustUseHttps()
-                                        .checkSecurity()
-                                        .allEndpointsRequireAuthByDefault()
-                                        .checkDocumentation()
-                                        .infoObjectComplete()
-                                        .checkDocumentation()
-                                        .allOperationsHaveDescriptions()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/valid-api.yaml")
+                                .checkResourceNaming()
+                                .collectionsMustUsePluralNouns()
+                                .checkResourceNaming()
+                                .pathSegmentsMustUseKebabCase()
+                                .checkSecurity()
+                                .productionServersMustUseHttps()
+                                .checkSecurity()
+                                .allEndpointsRequireAuthByDefault()
+                                .checkDocumentation()
+                                .infoObjectComplete()
+                                .checkDocumentation()
+                                .allOperationsHaveDescriptions()
+                                .validate());
     }
 
     @Test
     void shouldFailForInvalidApi() {
-        assertThatThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
-                                        .checkResourceNaming()
-                                        .collectionsMustUsePluralNouns()
-                                        .checkResourceNaming()
-                                        .pathSegmentsMustUseKebabCase()
-                                        .checkSecurity()
-                                        .productionServersMustUseHttps()
-                                        .checkSecurity()
-                                        .allEndpointsRequireAuthByDefault()
-                                        .checkDocumentation()
-                                        .infoObjectComplete()
-                                        .checkDocumentation()
-                                        .allOperationsHaveDescriptions()
-                                        .validate())
+        assertThatThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
+                                .checkResourceNaming()
+                                .collectionsMustUsePluralNouns()
+                                .checkResourceNaming()
+                                .pathSegmentsMustUseKebabCase()
+                                .checkSecurity()
+                                .productionServersMustUseHttps()
+                                .checkSecurity()
+                                .allEndpointsRequireAuthByDefault()
+                                .checkDocumentation()
+                                .infoObjectComplete()
+                                .checkDocumentation()
+                                .allOperationsHaveDescriptions()
+                                .validate())
                 .isInstanceOf(OpenApiValidationException.class)
                 .hasMessageContaining("OpenAPI Standards Violations");
     }
@@ -79,42 +77,36 @@ class OpenApiStandardsFrameworkTest implements WithAssertions {
     @Test
     void shouldSupportExceptions() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
-                                        .checkSecurity()
-                                        .productionServersMustUseHttps()
-                                        .except("/*")
-                                        .withJustification("Development environment")
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
+                                .checkSecurity()
+                                .productionServersMustUseHttps()
+                                .except("/*")
+                                .withJustification("Development environment")
+                                .validate());
     }
 
     @Test
     void shouldSupportCustomRules() {
-        assertThatThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
-                                        .checkCustom(
-                                                "titleMustStartWithValid",
-                                                spec -> {
-                                                    if (!spec.getInfo()
-                                                            .getTitle()
-                                                            .startsWith("Valid")) {
-                                                        return java.util.List.of(
-                                                                new org.acme.openapi.violations
-                                                                        .Violation(
-                                                                        "titleMustStartWithValid",
-                                                                        "Title must start with 'Valid'",
-                                                                        "info.title",
-                                                                        spec.getInfo().getTitle(),
-                                                                        "Valid "
-                                                                                + spec.getInfo()
-                                                                                        .getTitle(),
-                                                                        "Add 'Valid' prefix"));
-                                                    }
-                                                    return java.util.List.of();
-                                                })
-                                        .validate())
+        assertThatThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
+                                .checkCustom(
+                                        "titleMustStartWithValid",
+                                        spec -> {
+                                            if (!spec.getInfo().getTitle().startsWith("Valid")) {
+                                                return java.util.List.of(
+                                                        new org.acme.openapi.violations.Violation(
+                                                                "titleMustStartWithValid",
+                                                                "Title must start with 'Valid'",
+                                                                "info.title",
+                                                                spec.getInfo().getTitle(),
+                                                                "Valid "
+                                                                        + spec.getInfo().getTitle(),
+                                                                "Add 'Valid' prefix"));
+                                            }
+                                            return java.util.List.of();
+                                        })
+                                .validate())
                 .isInstanceOf(OpenApiValidationException.class);
     }
 

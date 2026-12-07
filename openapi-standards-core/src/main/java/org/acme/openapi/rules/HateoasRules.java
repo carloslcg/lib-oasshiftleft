@@ -31,31 +31,26 @@ public final class HateoasRules {
 
             // Check response schemas for link properties (both inline and $ref schemas)
             openApi.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                pathItem.readOperations()
-                                        .forEach(
-                                                operation -> {
-                                                    if (operation.getResponses() == null) return;
+                    .forEach((path, pathItem) -> {
+                        pathItem.readOperations()
+                                .forEach(operation -> {
+                                    if (operation.getResponses() == null) return;
 
-                                                    operation
-                                                            .getResponses()
-                                                            .forEach(
-                                                                    (code, response) -> {
-                                                                        if (!code.startsWith("2"))
-                                                                            return;
+                                    operation
+                                            .getResponses()
+                                            .forEach((code, response) -> {
+                                                if (!code.startsWith("2")) return;
 
-                                                                        checkResponseForLinks(
-                                                                                openApi,
-                                                                                path,
-                                                                                operation
-                                                                                        .getOperationId(),
-                                                                                code,
-                                                                                response,
-                                                                                violations);
-                                                                    });
-                                                });
-                            });
+                                                checkResponseForLinks(
+                                                        openApi,
+                                                        path,
+                                                        operation.getOperationId(),
+                                                        code,
+                                                        response,
+                                                        violations);
+                                            });
+                                });
+                    });
 
             return violations;
         }
@@ -133,24 +128,22 @@ public final class HateoasRules {
             // Check schemas for link objects
             openApi.getComponents()
                     .getSchemas()
-                    .forEach(
-                            (schemaName, schema) -> {
-                                if (schema instanceof ObjectSchema objectSchema) {
-                                    var properties = objectSchema.getProperties();
-                                    if (properties == null) return;
+                    .forEach((schemaName, schema) -> {
+                        if (schema instanceof ObjectSchema objectSchema) {
+                            var properties = objectSchema.getProperties();
+                            if (properties == null) return;
 
-                                    // Check for links or _links property
-                                    var linksSchema = properties.get("links");
-                                    if (linksSchema == null) {
-                                        linksSchema = properties.get("_links");
-                                    }
+                            // Check for links or _links property
+                            var linksSchema = properties.get("links");
+                            if (linksSchema == null) {
+                                linksSchema = properties.get("_links");
+                            }
 
-                                    if (linksSchema != null) {
-                                        checkLinkFormat(
-                                                schemaName, linksSchema, openApi, violations);
-                                    }
-                                }
-                            });
+                            if (linksSchema != null) {
+                                checkLinkFormat(schemaName, linksSchema, openApi, violations);
+                            }
+                        }
+                    });
 
             return violations;
         }
@@ -166,14 +159,12 @@ public final class HateoasRules {
             if (resolvedLinksSchema instanceof ObjectSchema linksObject) {
                 var linkProperties = linksObject.getProperties();
                 if (linkProperties != null) {
-                    linkProperties.forEach(
-                            (rel, linkSchema) -> {
-                                var resolvedLink = resolveSchema(openApi, linkSchema);
-                                if (resolvedLink instanceof ObjectSchema linkObject) {
-                                    checkLinkObjectProperties(
-                                            schemaName, rel, linkObject, violations);
-                                }
-                            });
+                    linkProperties.forEach((rel, linkSchema) -> {
+                        var resolvedLink = resolveSchema(openApi, linkSchema);
+                        if (resolvedLink instanceof ObjectSchema linkObject) {
+                            checkLinkObjectProperties(schemaName, rel, linkObject, violations);
+                        }
+                    });
                 }
             } else if (resolvedLinksSchema instanceof ArraySchema arraySchema) {
                 var itemSchema = arraySchema.getItems();
@@ -236,31 +227,24 @@ public final class HateoasRules {
             var violations = new ArrayList<Violation>();
 
             openApi.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                // Check collection endpoints (plural paths without path params)
-                                if (!path.contains("{") && isCollectionPath(path)) {
-                                    var getOp = pathItem.getGet();
-                                    if (getOp != null && getOp.getResponses() != null) {
-                                        var successResponse = getOp.getResponses().get("200");
-                                        if (successResponse != null
-                                                && successResponse.getContent() != null) {
-                                            var jsonContent =
-                                                    successResponse
-                                                            .getContent()
-                                                            .get("application/json");
-                                            if (jsonContent != null
-                                                    && jsonContent.getSchema() != null) {
-                                                checkForPaginationLinks(
-                                                        path,
-                                                        jsonContent.getSchema(),
-                                                        openApi,
-                                                        violations);
-                                            }
-                                        }
+                    .forEach((path, pathItem) -> {
+                        // Check collection endpoints (plural paths without path params)
+                        if (!path.contains("{") && isCollectionPath(path)) {
+                            var getOp = pathItem.getGet();
+                            if (getOp != null && getOp.getResponses() != null) {
+                                var successResponse = getOp.getResponses().get("200");
+                                if (successResponse != null
+                                        && successResponse.getContent() != null) {
+                                    var jsonContent =
+                                            successResponse.getContent().get("application/json");
+                                    if (jsonContent != null && jsonContent.getSchema() != null) {
+                                        checkForPaginationLinks(
+                                                path, jsonContent.getSchema(), openApi, violations);
                                     }
                                 }
-                            });
+                            }
+                        }
+                    });
 
             return violations;
         }

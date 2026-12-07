@@ -30,12 +30,11 @@ public final class BulkOperationsRules {
 
             // Check for collection endpoints that might benefit from bulk operations
             openApi.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                if (isCollectionPath(path) && !path.contains("{")) {
-                                    checkForBulkOperations(path, pathItem, violations);
-                                }
-                            });
+                    .forEach((path, pathItem) -> {
+                        if (isCollectionPath(path) && !path.contains("{")) {
+                            checkForBulkOperations(path, pathItem, violations);
+                        }
+                    });
 
             return violations;
         }
@@ -105,19 +104,17 @@ public final class BulkOperationsRules {
             var violations = new java.util.ArrayList<Violation>();
 
             openApi.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                if (pathItem.getPost() != null) {
-                                    checkBulkLimits(path, "POST", pathItem.getPost(), violations);
-                                }
-                                if (pathItem.getPatch() != null) {
-                                    checkBulkLimits(path, "PATCH", pathItem.getPatch(), violations);
-                                }
-                                if (pathItem.getDelete() != null) {
-                                    checkBulkLimits(
-                                            path, "DELETE", pathItem.getDelete(), violations);
-                                }
-                            });
+                    .forEach((path, pathItem) -> {
+                        if (pathItem.getPost() != null) {
+                            checkBulkLimits(path, "POST", pathItem.getPost(), violations);
+                        }
+                        if (pathItem.getPatch() != null) {
+                            checkBulkLimits(path, "PATCH", pathItem.getPatch(), violations);
+                        }
+                        if (pathItem.getDelete() != null) {
+                            checkBulkLimits(path, "DELETE", pathItem.getDelete(), violations);
+                        }
+                    });
 
             return violations;
         }
@@ -173,17 +170,14 @@ public final class BulkOperationsRules {
             var violations = new java.util.ArrayList<Violation>();
 
             openApi.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                if (pathItem.getPost() != null
-                                        && acceptsArrayInput(pathItem.getPost())) {
-                                    checkBulkResponse(path, "POST", pathItem.getPost(), violations);
-                                }
-                                if (pathItem.getPatch() != null) {
-                                    checkBulkResponse(
-                                            path, "PATCH", pathItem.getPatch(), violations);
-                                }
-                            });
+                    .forEach((path, pathItem) -> {
+                        if (pathItem.getPost() != null && acceptsArrayInput(pathItem.getPost())) {
+                            checkBulkResponse(path, "POST", pathItem.getPost(), violations);
+                        }
+                        if (pathItem.getPatch() != null) {
+                            checkBulkResponse(path, "PATCH", pathItem.getPatch(), violations);
+                        }
+                    });
 
             return violations;
         }
@@ -258,19 +252,14 @@ public final class BulkOperationsRules {
             var violations = new java.util.ArrayList<Violation>();
 
             openApi.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                if (pathItem.getPost() != null
-                                        && acceptsArrayInput(pathItem.getPost())) {
-                                    checkPartialSuccess(
-                                            path, "POST", pathItem.getPost(), violations);
-                                }
-                                if (pathItem.getPatch() != null
-                                        && acceptsArrayInput(pathItem.getPatch())) {
-                                    checkPartialSuccess(
-                                            path, "PATCH", pathItem.getPatch(), violations);
-                                }
-                            });
+                    .forEach((path, pathItem) -> {
+                        if (pathItem.getPost() != null && acceptsArrayInput(pathItem.getPost())) {
+                            checkPartialSuccess(path, "POST", pathItem.getPost(), violations);
+                        }
+                        if (pathItem.getPatch() != null && acceptsArrayInput(pathItem.getPatch())) {
+                            checkPartialSuccess(path, "PATCH", pathItem.getPatch(), violations);
+                        }
+                    });
 
             return violations;
         }

@@ -41,12 +41,11 @@ class FilteringRulesTest {
     @Test
     void allFilterParametersDocumented_withDescriptions_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/filtering-valid.yaml")
-                                        .checkFiltering()
-                                        .allFilterParametersDocumented()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/filtering-valid.yaml")
+                                .checkFiltering()
+                                .allFilterParametersDocumented()
+                                .validate());
     }
 
     @Test
@@ -95,10 +94,8 @@ class FilteringRulesTest {
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
-                .anyMatch(
-                        v ->
-                                v.location().contains("/products")
-                                        && v.actualValue().contains("category"));
+                .anyMatch(v ->
+                        v.location().contains("/products") && v.actualValue().contains("category"));
     }
 
     @Test
@@ -114,14 +111,10 @@ class FilteringRulesTest {
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
-                .anyMatch(
-                        v ->
-                                v.location().contains("/products")
-                                        && v.actualValue().contains("minPrice"))
-                .anyMatch(
-                        v ->
-                                v.location().contains("/products")
-                                        && v.actualValue().contains("maxPrice"));
+                .anyMatch(v ->
+                        v.location().contains("/products") && v.actualValue().contains("minPrice"))
+                .anyMatch(v ->
+                        v.location().contains("/products") && v.actualValue().contains("maxPrice"));
     }
 
     @Test
@@ -137,10 +130,8 @@ class FilteringRulesTest {
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
-                .anyMatch(
-                        v ->
-                                v.location().contains("/products")
-                                        && v.actualValue().contains("isActive"));
+                .anyMatch(v ->
+                        v.location().contains("/products") && v.actualValue().contains("isActive"));
     }
 
     @Test
@@ -172,14 +163,10 @@ class FilteringRulesTest {
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
-                .anyMatch(
-                        v ->
-                                v.location().contains("/orders")
-                                        && v.actualValue().contains("startDate"))
-                .anyMatch(
-                        v ->
-                                v.location().contains("/orders")
-                                        && v.actualValue().contains("endDate"));
+                .anyMatch(v ->
+                        v.location().contains("/orders") && v.actualValue().contains("startDate"))
+                .anyMatch(v ->
+                        v.location().contains("/orders") && v.actualValue().contains("endDate"));
     }
 
     @Test
@@ -203,23 +190,21 @@ class FilteringRulesTest {
     void allFilterParametersDocumented_shouldIgnoreNonCollectionEndpoints() {
         // /users/{userId} is not a collection endpoint, should be ignored
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/filtering-valid.yaml")
-                                        .checkFiltering()
-                                        .allFilterParametersDocumented()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/filtering-valid.yaml")
+                                .checkFiltering()
+                                .allFilterParametersDocumented()
+                                .validate());
     }
 
     @Test
     void allFilterParametersDocumented_shouldAllowWellDocumentedFilters() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/filtering-valid.yaml")
-                                        .checkFiltering()
-                                        .allFilterParametersDocumented()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/filtering-valid.yaml")
+                                .checkFiltering()
+                                .allFilterParametersDocumented()
+                                .validate());
     }
 
     // Violation Details
@@ -238,13 +223,12 @@ class FilteringRulesTest {
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
                 .isNotEmpty()
-                .allSatisfy(
-                        violation -> {
-                            assertThat(violation.ruleName()).isNotBlank();
-                            assertThat(violation.ruleDescription()).isNotBlank();
-                            assertThat(violation.location()).startsWith("paths.");
-                            assertThat(violation.suggestion()).isNotBlank();
-                            assertThat(violation.actualValue()).contains("Filter parameter");
-                        });
+                .allSatisfy(violation -> {
+                    assertThat(violation.ruleName()).isNotBlank();
+                    assertThat(violation.ruleDescription()).isNotBlank();
+                    assertThat(violation.location()).startsWith("paths.");
+                    assertThat(violation.suggestion()).isNotBlank();
+                    assertThat(violation.actualValue()).contains("Filter parameter");
+                });
     }
 }

@@ -30,14 +30,13 @@ public final class DeprecationRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                checkOperation(path, "get", pathItem.getGet(), violations);
-                                checkOperation(path, "post", pathItem.getPost(), violations);
-                                checkOperation(path, "put", pathItem.getPut(), violations);
-                                checkOperation(path, "patch", pathItem.getPatch(), violations);
-                                checkOperation(path, "delete", pathItem.getDelete(), violations);
-                            });
+                    .forEach((path, pathItem) -> {
+                        checkOperation(path, "get", pathItem.getGet(), violations);
+                        checkOperation(path, "post", pathItem.getPost(), violations);
+                        checkOperation(path, "put", pathItem.getPut(), violations);
+                        checkOperation(path, "patch", pathItem.getPatch(), violations);
+                        checkOperation(path, "delete", pathItem.getDelete(), violations);
+                    });
 
             return violations;
         }
@@ -109,14 +108,13 @@ public final class DeprecationRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                checkOperation(path, "get", pathItem.getGet(), violations);
-                                checkOperation(path, "post", pathItem.getPost(), violations);
-                                checkOperation(path, "put", pathItem.getPut(), violations);
-                                checkOperation(path, "patch", pathItem.getPatch(), violations);
-                                checkOperation(path, "delete", pathItem.getDelete(), violations);
-                            });
+                    .forEach((path, pathItem) -> {
+                        checkOperation(path, "get", pathItem.getGet(), violations);
+                        checkOperation(path, "post", pathItem.getPost(), violations);
+                        checkOperation(path, "put", pathItem.getPut(), violations);
+                        checkOperation(path, "patch", pathItem.getPatch(), violations);
+                        checkOperation(path, "delete", pathItem.getDelete(), violations);
+                    });
 
             return violations;
         }
@@ -189,14 +187,13 @@ public final class DeprecationRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                checkOperation(path, "get", pathItem.getGet(), violations);
-                                checkOperation(path, "post", pathItem.getPost(), violations);
-                                checkOperation(path, "put", pathItem.getPut(), violations);
-                                checkOperation(path, "patch", pathItem.getPatch(), violations);
-                                checkOperation(path, "delete", pathItem.getDelete(), violations);
-                            });
+                    .forEach((path, pathItem) -> {
+                        checkOperation(path, "get", pathItem.getGet(), violations);
+                        checkOperation(path, "post", pathItem.getPost(), violations);
+                        checkOperation(path, "put", pathItem.getPut(), violations);
+                        checkOperation(path, "patch", pathItem.getPatch(), violations);
+                        checkOperation(path, "delete", pathItem.getDelete(), violations);
+                    });
 
             return violations;
         }

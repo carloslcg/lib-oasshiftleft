@@ -74,22 +74,20 @@ public final class CallbackRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                if (pathItem == null) {
-                                    return;
-                                }
+                    .forEach((path, pathItem) -> {
+                        if (pathItem == null) {
+                            return;
+                        }
 
-                                pathItem.readOperations()
-                                        .forEach(
-                                                operation -> {
-                                                    if (operation.getCallbacks() == null) {
-                                                        return;
-                                                    }
+                        pathItem.readOperations()
+                                .forEach(operation -> {
+                                    if (operation.getCallbacks() == null) {
+                                        return;
+                                    }
 
-                                                    validateCallbacks(path, operation, violations);
-                                                });
-                            });
+                                    validateCallbacks(path, operation, violations);
+                                });
+                    });
 
             return violations;
         }
@@ -118,30 +116,29 @@ public final class CallbackRules {
                     // Check all operations in the callback path
                     callbackPath
                             .readOperationsMap()
-                            .forEach(
-                                    (method, callbackOp) -> {
-                                        if (callbackOp == null) {
-                                            return;
-                                        }
+                            .forEach((method, callbackOp) -> {
+                                if (callbackOp == null) {
+                                    return;
+                                }
 
-                                        // Validate request body schema
-                                        validateRequestBody(
-                                                path,
-                                                callbackName,
-                                                callbackExpression,
-                                                method.name().toLowerCase(),
-                                                callbackOp,
-                                                violations);
+                                // Validate request body schema
+                                validateRequestBody(
+                                        path,
+                                        callbackName,
+                                        callbackExpression,
+                                        method.name().toLowerCase(),
+                                        callbackOp,
+                                        violations);
 
-                                        // Validate response schemas
-                                        validateResponses(
-                                                path,
-                                                callbackName,
-                                                callbackExpression,
-                                                method.name().toLowerCase(),
-                                                callbackOp,
-                                                violations);
-                                    });
+                                // Validate response schemas
+                                validateResponses(
+                                        path,
+                                        callbackName,
+                                        callbackExpression,
+                                        method.name().toLowerCase(),
+                                        callbackOp,
+                                        violations);
+                            });
                 }
             }
         }

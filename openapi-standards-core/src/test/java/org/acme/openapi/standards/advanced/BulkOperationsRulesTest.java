@@ -23,12 +23,11 @@ class BulkOperationsRulesTest {
 
     @Test
     void shouldFailWhenCollectionMissingBulkSupport() {
-        assertThatThrownBy(
-                        () ->
-                                OpenApiStandards.from(BASE_PATH + "missing-bulk-support.yaml")
-                                        .checkBulkOperations()
-                                        .bulkOperationsSupported()
-                                        .validate())
+        assertThatThrownBy(() ->
+                        OpenApiStandards.from(BASE_PATH + "missing-bulk-support.yaml")
+                                .checkBulkOperations()
+                                .bulkOperationsSupported()
+                                .validate())
                 .isInstanceOf(OpenApiValidationException.class)
                 .hasMessageContaining("bulkOperationsSupported")
                 .hasMessageContaining("missing bulk operation support");
@@ -45,12 +44,11 @@ class BulkOperationsRulesTest {
 
     @Test
     void shouldFailWhenBulkRequestsMissingLimits() {
-        assertThatThrownBy(
-                        () ->
-                                OpenApiStandards.from(BASE_PATH + "missing-bulk-limits.yaml")
-                                        .checkBulkOperations()
-                                        .bulkRequestsHaveLimits()
-                                        .validate())
+        assertThatThrownBy(() ->
+                        OpenApiStandards.from(BASE_PATH + "missing-bulk-limits.yaml")
+                                .checkBulkOperations()
+                                .bulkRequestsHaveLimits()
+                                .validate())
                 .isInstanceOf(OpenApiValidationException.class)
                 .hasMessageContaining("bulkRequestsHaveLimits")
                 .hasMessageContaining("missing size limits or 413 response");
@@ -67,12 +65,11 @@ class BulkOperationsRulesTest {
 
     @Test
     void shouldFailWhenBulkResponsesMissingItemResults() {
-        assertThatThrownBy(
-                        () ->
-                                OpenApiStandards.from(BASE_PATH + "missing-item-results.yaml")
-                                        .checkBulkOperations()
-                                        .bulkResponsesIncludeItemResults()
-                                        .validate())
+        assertThatThrownBy(() ->
+                        OpenApiStandards.from(BASE_PATH + "missing-item-results.yaml")
+                                .checkBulkOperations()
+                                .bulkResponsesIncludeItemResults()
+                                .validate())
                 .isInstanceOf(OpenApiValidationException.class)
                 .hasMessageContaining("bulkResponsesIncludeItemResults")
                 .hasMessageContaining("missing item-level results");
@@ -89,13 +86,11 @@ class BulkOperationsRulesTest {
 
     @Test
     void shouldFailWhenBulkOperationsMissingPartialSuccessSupport() {
-        assertThatThrownBy(
-                        () ->
-                                OpenApiStandards.from(
-                                                BASE_PATH + "missing-partial-success-support.yaml")
-                                        .checkBulkOperations()
-                                        .bulkOperationsSupportPartialSuccess()
-                                        .validate())
+        assertThatThrownBy(() ->
+                        OpenApiStandards.from(BASE_PATH + "missing-partial-success-support.yaml")
+                                .checkBulkOperations()
+                                .bulkOperationsSupportPartialSuccess()
+                                .validate())
                 .isInstanceOf(OpenApiValidationException.class)
                 .hasMessageContaining("bulkOperationsSupportPartialSuccess")
                 .hasMessageContaining("missing 207 Multi-Status response");

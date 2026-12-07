@@ -29,14 +29,13 @@ public final class ContentNegotiationRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                checkOperation(path, "get", pathItem.getGet(), violations);
-                                checkOperation(path, "post", pathItem.getPost(), violations);
-                                checkOperation(path, "put", pathItem.getPut(), violations);
-                                checkOperation(path, "patch", pathItem.getPatch(), violations);
-                                checkOperation(path, "delete", pathItem.getDelete(), violations);
-                            });
+                    .forEach((path, pathItem) -> {
+                        checkOperation(path, "get", pathItem.getGet(), violations);
+                        checkOperation(path, "post", pathItem.getPost(), violations);
+                        checkOperation(path, "put", pathItem.getPut(), violations);
+                        checkOperation(path, "patch", pathItem.getPatch(), violations);
+                        checkOperation(path, "delete", pathItem.getDelete(), violations);
+                    });
 
             return violations;
         }
@@ -50,13 +49,12 @@ public final class ContentNegotiationRules {
             // Check all successful responses (2xx)
             operation
                     .getResponses()
-                    .forEach(
-                            (statusCode, response) -> {
-                                if (isSuccessResponse(statusCode)) {
-                                    checkResponseSupportsJson(
-                                            path, method, statusCode, response, violations);
-                                }
-                            });
+                    .forEach((statusCode, response) -> {
+                        if (isSuccessResponse(statusCode)) {
+                            checkResponseSupportsJson(
+                                    path, method, statusCode, response, violations);
+                        }
+                    });
         }
 
         private boolean isSuccessResponse(String statusCode) {

@@ -32,10 +32,9 @@ class BreakingChangesTest {
 
         var violations = rule.validate(oldSpec, newSpec);
         assertThat(violations)
-                .anyMatch(
-                        v ->
-                                v.location().equals("paths./items")
-                                        && v.actualValue().contains("Path removed"));
+                .anyMatch(v ->
+                        v.location().equals("paths./items")
+                                && v.actualValue().contains("Path removed"));
     }
 
     @Test

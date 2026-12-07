@@ -249,16 +249,15 @@ public class OpenApiStandardsExtension implements BeforeAllCallback, BeforeEachC
      */
     private Optional<ValidationConfig> getAnnotationsFromClass(ExtensionContext context) {
         return context.getTestClass()
-                .flatMap(
-                        testClass -> {
-                            var spec = testClass.getAnnotation(OpenApiSpec.class);
-                            var standards = testClass.getAnnotation(ValidateStandards.class);
+                .flatMap(testClass -> {
+                    var spec = testClass.getAnnotation(OpenApiSpec.class);
+                    var standards = testClass.getAnnotation(ValidateStandards.class);
 
-                            if (spec != null && standards != null) {
-                                return Optional.of(new ValidationConfig(spec, standards));
-                            }
-                            return Optional.empty();
-                        });
+                    if (spec != null && standards != null) {
+                        return Optional.of(new ValidationConfig(spec, standards));
+                    }
+                    return Optional.empty();
+                });
     }
 
     /**
@@ -269,16 +268,15 @@ public class OpenApiStandardsExtension implements BeforeAllCallback, BeforeEachC
      */
     private Optional<ValidationConfig> getAnnotationsFromMethod(ExtensionContext context) {
         return context.getTestMethod()
-                .flatMap(
-                        testMethod -> {
-                            var spec = testMethod.getAnnotation(OpenApiSpec.class);
-                            var standards = testMethod.getAnnotation(ValidateStandards.class);
+                .flatMap(testMethod -> {
+                    var spec = testMethod.getAnnotation(OpenApiSpec.class);
+                    var standards = testMethod.getAnnotation(ValidateStandards.class);
 
-                            if (spec != null && standards != null) {
-                                return Optional.of(new ValidationConfig(spec, standards));
-                            }
-                            return Optional.empty();
-                        });
+                    if (spec != null && standards != null) {
+                        return Optional.of(new ValidationConfig(spec, standards));
+                    }
+                    return Optional.empty();
+                });
     }
 
     /**

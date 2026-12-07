@@ -42,12 +42,11 @@ class WebhookRulesTest {
     @Test
     void webhookSecurityValidation_withSecurity_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/webhook-valid.yaml")
-                                        .checkWebhook()
-                                        .webhookSecurityValidation()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/webhook-valid.yaml")
+                                .checkWebhook()
+                                .webhookSecurityValidation()
+                                .validate());
     }
 
     @Test
@@ -102,35 +101,32 @@ class WebhookRulesTest {
     @Test
     void webhookSecurityValidation_shouldAllowOperationLevelSecurity() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/webhook-valid.yaml")
-                                        .checkWebhook()
-                                        .webhookSecurityValidation()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/webhook-valid.yaml")
+                                .checkWebhook()
+                                .webhookSecurityValidation()
+                                .validate());
     }
 
     @Test
     void webhookSecurityValidation_shouldAllowGlobalSecurity() {
         // webhook-valid.yaml has global security that applies to webhooks
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/webhook-valid.yaml")
-                                        .checkWebhook()
-                                        .webhookSecurityValidation()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/webhook-valid.yaml")
+                                .checkWebhook()
+                                .webhookSecurityValidation()
+                                .validate());
     }
 
     @Test
     void webhookSecurityValidation_shouldAllowOAuth2Security() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource("/fixtures/webhook-valid.yaml")
-                                        .checkWebhook()
-                                        .webhookSecurityValidation()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/webhook-valid.yaml")
+                                .checkWebhook()
+                                .webhookSecurityValidation()
+                                .validate());
     }
 
     // Violation Details
@@ -149,12 +145,11 @@ class WebhookRulesTest {
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
                 .isNotEmpty()
-                .allSatisfy(
-                        violation -> {
-                            assertThat(violation.ruleName()).isNotBlank();
-                            assertThat(violation.ruleDescription()).isNotBlank();
-                            assertThat(violation.location()).startsWith("webhooks.");
-                            assertThat(violation.suggestion()).isNotBlank();
-                        });
+                .allSatisfy(violation -> {
+                    assertThat(violation.ruleName()).isNotBlank();
+                    assertThat(violation.ruleDescription()).isNotBlank();
+                    assertThat(violation.location()).startsWith("webhooks.");
+                    assertThat(violation.suggestion()).isNotBlank();
+                });
     }
 }

@@ -43,13 +43,11 @@ class ContentNegotiationRulesTest {
     @Test
     void allEndpointsSupportJson_withJson_shouldPass() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource(
-                                                "/fixtures/content-negotiation-valid.yaml")
-                                        .checkContentNegotiation()
-                                        .allEndpointsSupportJson()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/content-negotiation-valid.yaml")
+                                .checkContentNegotiation()
+                                .allEndpointsSupportJson()
+                                .validate());
     }
 
     @Test
@@ -103,26 +101,22 @@ class ContentNegotiationRulesTest {
     @Test
     void allEndpointsSupportJson_shouldAllowJsonWithAdditionalFormats() {
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource(
-                                                "/fixtures/content-negotiation-valid.yaml")
-                                        .checkContentNegotiation()
-                                        .allEndpointsSupportJson()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/content-negotiation-valid.yaml")
+                                .checkContentNegotiation()
+                                .allEndpointsSupportJson()
+                                .validate());
     }
 
     @Test
     void allEndpointsSupportJson_shouldAllow204NoContent() {
         // 204 No Content responses don't need content types
         assertThatNoException()
-                .isThrownBy(
-                        () ->
-                                OpenApiStandards.fromResource(
-                                                "/fixtures/content-negotiation-valid.yaml")
-                                        .checkContentNegotiation()
-                                        .allEndpointsSupportJson()
-                                        .validate());
+                .isThrownBy(() ->
+                        OpenApiStandards.fromResource("/fixtures/content-negotiation-valid.yaml")
+                                .checkContentNegotiation()
+                                .allEndpointsSupportJson()
+                                .validate());
     }
 
     // Violation Details
@@ -142,12 +136,11 @@ class ContentNegotiationRulesTest {
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
                 .isNotEmpty()
-                .allSatisfy(
-                        violation -> {
-                            assertThat(violation.ruleName()).isNotBlank();
-                            assertThat(violation.ruleDescription()).isNotBlank();
-                            assertThat(violation.location()).startsWith("paths.");
-                            assertThat(violation.suggestion()).isNotBlank();
-                        });
+                .allSatisfy(violation -> {
+                    assertThat(violation.ruleName()).isNotBlank();
+                    assertThat(violation.ruleDescription()).isNotBlank();
+                    assertThat(violation.location()).startsWith("paths.");
+                    assertThat(violation.suggestion()).isNotBlank();
+                });
     }
 }

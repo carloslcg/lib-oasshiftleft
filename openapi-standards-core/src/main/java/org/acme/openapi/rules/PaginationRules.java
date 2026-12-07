@@ -30,12 +30,11 @@ public final class PaginationRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                if (pathItem.getGet() != null) {
-                                    checkCollectionPagination(path, pathItem.getGet(), violations);
-                                }
-                            });
+                    .forEach((path, pathItem) -> {
+                        if (pathItem.getGet() != null) {
+                            checkCollectionPagination(path, pathItem.getGet(), violations);
+                        }
+                    });
 
             return violations;
         }
@@ -149,12 +148,11 @@ public final class PaginationRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                if (pathItem.getGet() != null) {
-                                    checkLimitMaximum(path, pathItem.getGet(), violations);
-                                }
-                            });
+                    .forEach((path, pathItem) -> {
+                        if (pathItem.getGet() != null) {
+                            checkLimitMaximum(path, pathItem.getGet(), violations);
+                        }
+                    });
 
             return violations;
         }
@@ -240,12 +238,11 @@ public final class PaginationRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                if (pathItem.getGet() != null) {
-                                    checkCursorMetadata(path, pathItem.getGet(), violations);
-                                }
-                            });
+                    .forEach((path, pathItem) -> {
+                        if (pathItem.getGet() != null) {
+                            checkCursorMetadata(path, pathItem.getGet(), violations);
+                        }
+                    });
 
             return violations;
         }
@@ -306,12 +303,11 @@ public final class PaginationRules {
             }
 
             spec.getPaths()
-                    .forEach(
-                            (path, pathItem) -> {
-                                if (pathItem.getGet() != null) {
-                                    checkOffsetMetadata(path, pathItem.getGet(), violations);
-                                }
-                            });
+                    .forEach((path, pathItem) -> {
+                        if (pathItem.getGet() != null) {
+                            checkOffsetMetadata(path, pathItem.getGet(), violations);
+                        }
+                    });
 
             return violations;
         }
