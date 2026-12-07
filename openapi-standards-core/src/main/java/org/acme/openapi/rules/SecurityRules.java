@@ -3,10 +3,14 @@ package org.acme.openapi.rules;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.security.OAuthFlow;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.acme.openapi.violations.Violation;
 
 /** Security validation rules. */
@@ -288,6 +292,328 @@ public final class SecurityRules {
         @Override
         public String description() {
             return "MUST NOT include sensitive data in URLs (query parameters or path segments)";
+        }
+    }
+
+    /**
+     * Rule: OAuth2 security schemes MUST NOT use insecure implicit or password flows (Inditex
+     * implicit-grant-oauth2 / resource-owner-password-auth).
+     */
+    public static final class NoInsecureOAuth2FlowsRule implements ValidationRule {
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getComponents() == null || spec.getComponents().getSecuritySchemes() == null) {
+                return violations;
+            }
+
+            for (var entry : spec.getComponents().getSecuritySchemes().entrySet()) {
+                var schemeName = entry.getKey();
+                var scheme = entry.getValue();
+                if (scheme.getType() != SecurityScheme.Type.OAUTH2 || scheme.getFlows() == null) {
+                    continue;
+                }
+                if (scheme.getFlows().getImplicit() != null) {
+                    violations.add(
+                            new Violation(
+                                    name(),
+                                    description(),
+                                    "components.securitySchemes." + schemeName + ".flows.implicit",
+                                    "OAuth2 implicit grant flow",
+                                    "authorizationCode (with PKCE) or clientCredentials flow",
+                                    "Replace OAuth2 implicit flow with authorizationCode flow"));
+                }
+                if (scheme.getFlows().getPassword() != null) {
+                    violations.add(
+                            new Violation(
+                                    name(),
+                                    description(),
+                                    "components.securitySchemes." + schemeName + ".flows.password",
+                                    "OAuth2 resource owner password flow",
+                                    "authorizationCode or clientCredentials flow",
+                                    "Replace OAuth2 password flow with authorizationCode or clientCredentials"));
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "noInsecureOAuth2Flows";
+        }
+
+        @Override
+        public String description() {
+            return "OAuth2 security schemes MUST NOT use implicit or resource owner password flows";
+        }
+    }
+
+    /**
+     * Rule: Security schemes MUST NOT use legacy Negotiate or OAuth 1.0 authentication (Inditex
+     * negotiate-auth / oauth1-auth).
+     */
+    public static final class NoLegacyAuthSchemesRule implements ValidationRule {
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getComponents() == null || spec.getComponents().getSecuritySchemes() == null) {
+                return violations;
+            }
+
+            for (var entry : spec.getComponents().getSecuritySchemes().entrySet()) {
+                var schemeName = entry.getKey();
+                var scheme = entry.getValue();
+                var httpScheme = scheme.getScheme();
+                if (scheme.getType() == SecurityScheme.Type.HTTP && httpScheme != null) {
+                    var lower = httpScheme.toLowerCase();
+                    if ("negotiate".equals(lower)
+                            || "oauth".equals(lower)
+                            || "oauth1".equals(lower)) {
+                        violations.add(
+                                new Violation(
+                                        name(),
+                                        description(),
+                                        "components.securitySchemes." + schemeName,
+                                        "Legacy auth scheme: " + httpScheme,
+                                        "Bearer (JWT) or OAuth 2.0 / OpenID Connect",
+                                        "Replace legacy '"
+                                                + httpScheme
+                                                + "' scheme with OAuth 2.0 or Bearer auth"));
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "noLegacyAuthSchemes";
+        }
+
+        @Override
+        public String description() {
+            return "Security schemes MUST NOT use legacy Negotiate or OAuth 1.0 authentication";
+        }
+    }
+
+    /**
+     * Rule: HTTP security schemes MUST use IANA-registered authentication schemes (Inditex
+     * allowed-auth-methods).
+     */
+    public static final class OnlyIanaAuthSchemesRule implements ValidationRule {
+
+        private static final Set<String> IANA_HTTP_AUTH_SCHEMES =
+                Set.of(
+                        "basic",
+                        "bearer",
+                        "concealed-auth",
+                        "digest",
+                        "dpop",
+                        "gnap",
+                        "hoba",
+                        "mutual",
+                        "negotiate",
+                        "oauth",
+                        "privatetoken",
+                        "scram-sha-1",
+                        "scram-sha-256",
+                        "vapid");
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getComponents() == null || spec.getComponents().getSecuritySchemes() == null) {
+                return violations;
+            }
+
+            for (var entry : spec.getComponents().getSecuritySchemes().entrySet()) {
+                var schemeName = entry.getKey();
+                var scheme = entry.getValue();
+                if (scheme.getType() == SecurityScheme.Type.HTTP) {
+                    var httpScheme = scheme.getScheme();
+                    if (httpScheme == null
+                            || !IANA_HTTP_AUTH_SCHEMES.contains(httpScheme.toLowerCase())) {
+                        violations.add(
+                                new Violation(
+                                        name(),
+                                        description(),
+                                        "components.securitySchemes." + schemeName,
+                                        String.valueOf(httpScheme),
+                                        "IANA-registered HTTP authentication scheme (e.g., bearer, basic, dpop)",
+                                        "Use a standard IANA HTTP authentication scheme"));
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "onlyIanaAuthSchemes";
+        }
+
+        @Override
+        public String description() {
+            return "HTTP security schemes MUST use IANA-registered authentication schemes";
+        }
+    }
+
+    /**
+     * Rule: Global security field MUST NOT contain empty security requirement objects (Inditex
+     * security-empty).
+     */
+    public static final class NoEmptyGlobalSecurityRule implements ValidationRule {
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getSecurity() == null) {
+                return violations;
+            }
+
+            for (var i = 0; i < spec.getSecurity().size(); i++) {
+                var req = spec.getSecurity().get(i);
+                if (req == null || req.isEmpty()) {
+                    violations.add(
+                            new Violation(
+                                    name(),
+                                    description(),
+                                    "security[" + i + "]",
+                                    "Empty security requirement object {}",
+                                    "Named security scheme requirement (e.g., bearerAuth: [])",
+                                    "Remove empty {} from global security; override only on specific public operations"));
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "noEmptyGlobalSecurity";
+        }
+
+        @Override
+        public String description() {
+            return "Global security MUST NOT contain empty security requirement objects";
+        }
+    }
+
+    /**
+     * Rule: OAuth2 scopes referenced in security requirements MUST be declared in securitySchemes
+     * (Inditex security-scopes-defined).
+     */
+    public static final class OAuth2ScopesAreDeclaredRule implements ValidationRule {
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getComponents() == null || spec.getComponents().getSecuritySchemes() == null) {
+                return violations;
+            }
+
+            var schemes = spec.getComponents().getSecuritySchemes();
+
+            if (spec.getSecurity() != null) {
+                for (var req : spec.getSecurity()) {
+                    checkRequirementScopes("security", req, schemes, violations);
+                }
+            }
+
+            if (spec.getPaths() != null) {
+                for (var pathEntry : spec.getPaths().entrySet()) {
+                    var path = pathEntry.getKey();
+                    for (var opEntry : PathItems.operations(pathEntry.getValue()).entrySet()) {
+                        var method = opEntry.getKey();
+                        var operation = opEntry.getValue();
+                        if (operation.getSecurity() == null) {
+                            continue;
+                        }
+                        for (var req : operation.getSecurity()) {
+                            checkRequirementScopes(
+                                    "paths." + path + "." + method + ".security",
+                                    req,
+                                    schemes,
+                                    violations);
+                        }
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        private void checkRequirementScopes(
+                String location,
+                SecurityRequirement req,
+                Map<String, SecurityScheme> schemes,
+                List<Violation> violations) {
+            if (req == null) {
+                return;
+            }
+            for (var entry : req.entrySet()) {
+                var schemeName = entry.getKey();
+                var requiredScopes = entry.getValue();
+                var scheme = schemes.get(schemeName);
+                if (scheme == null
+                        || scheme.getType() != SecurityScheme.Type.OAUTH2
+                        || requiredScopes == null
+                        || requiredScopes.isEmpty()) {
+                    continue;
+                }
+                var declaredScopes = collectDeclaredScopes(scheme);
+                for (var scope : requiredScopes) {
+                    if (!declaredScopes.contains(scope)) {
+                        violations.add(
+                                new Violation(
+                                        name(),
+                                        description(),
+                                        location + "." + schemeName,
+                                        scope,
+                                        "Scope declared in components.securitySchemes."
+                                                + schemeName,
+                                        "Declare scope '"
+                                                + scope
+                                                + "' in OAuth2 security scheme '"
+                                                + schemeName
+                                                + "'"));
+                    }
+                }
+            }
+        }
+
+        private Set<String> collectDeclaredScopes(SecurityScheme scheme) {
+            var scopes = new HashSet<String>();
+            var flows = scheme.getFlows();
+            if (flows == null) {
+                return scopes;
+            }
+            addFlowScopes(scopes, flows.getAuthorizationCode());
+            addFlowScopes(scopes, flows.getClientCredentials());
+            addFlowScopes(scopes, flows.getImplicit());
+            addFlowScopes(scopes, flows.getPassword());
+            return scopes;
+        }
+
+        private void addFlowScopes(Set<String> target, OAuthFlow flow) {
+            if (flow != null && flow.getScopes() != null) {
+                target.addAll(flow.getScopes().keySet());
+            }
+        }
+
+        @Override
+        public String name() {
+            return "oauth2ScopesAreDeclared";
+        }
+
+        @Override
+        public String description() {
+            return "OAuth2 scopes referenced in security requirements MUST be declared in securitySchemes";
         }
     }
 }

@@ -220,6 +220,41 @@ public final class StandardsBuilder {
         return new ExceptionalRule(this, context, rule);
     }
 
+    /** MUST NOT: Use OAuth2 implicit or resource owner password flows. */
+    public ExceptionalRule noInsecureOAuth2Flows() {
+        var rule = new SecurityRules.NoInsecureOAuth2FlowsRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
+    /** MUST NOT: Use legacy Negotiate or OAuth 1.0 authentication schemes. */
+    public ExceptionalRule noLegacyAuthSchemes() {
+        var rule = new SecurityRules.NoLegacyAuthSchemesRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
+    /** MUST: Use IANA-registered HTTP authentication schemes. */
+    public ExceptionalRule onlyIanaAuthSchemes() {
+        var rule = new SecurityRules.OnlyIanaAuthSchemesRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
+    /** MUST NOT: Include empty security requirement objects in global security. */
+    public ExceptionalRule noEmptyGlobalSecurity() {
+        var rule = new SecurityRules.NoEmptyGlobalSecurityRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
+    /** MUST: Declare all referenced OAuth2 scopes in components.securitySchemes. */
+    public ExceptionalRule oauth2ScopesAreDeclared() {
+        var rule = new SecurityRules.OAuth2ScopesAreDeclaredRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
     /** MUST: Info object is complete with required metadata. */
     public ExceptionalRule infoObjectComplete() {
         var rule = new DocumentationRules.InfoObjectCompleteRule();
@@ -636,6 +671,20 @@ public final class StandardsBuilder {
      */
     public ExceptionalRule serviceUnavailableMustIncludeRetryAfter() {
         var rule = new StatusCodeRules.ServiceUnavailableMustIncludeRetryAfterRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
+    /** MUST: Use only standard IANA HTTP status codes. */
+    public ExceptionalRule onlyStandardHttpStatusCodes() {
+        var rule = new StatusCodeRules.OnlyStandardHttpStatusCodesRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
+    /** MUST: HTTP response status codes match HTTP method semantics. */
+    public ExceptionalRule statusCodesMatchHttpMethod() {
+        var rule = new StatusCodeRules.StatusCodesMatchHttpMethodRule();
         context.addRule(rule);
         return new ExceptionalRule(this, context, rule);
     }

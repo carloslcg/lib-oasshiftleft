@@ -4,6 +4,8 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.acme.openapi.violations.Violation;
 
 /** Validation rules for HTTP status code usage. */
@@ -188,6 +190,130 @@ public final class StatusCodeRules {
         @Override
         public RequirementLevel level() {
             return RequirementLevel.SHOULD;
+        }
+    }
+
+    /**
+     * Rule: Operations MUST use standard IANA HTTP status codes (Inditex
+     * standard-http-status-codes).
+     */
+    public static final class OnlyStandardHttpStatusCodesRule implements ValidationRule {
+
+        private static final Set<String> IANA_STATUS_CODES =
+                Set.of(
+                        "100", "101", "102", "103", "200", "201", "202", "203", "204", "205", "206",
+                        "207", "208", "226", "300", "301", "302", "303", "304", "305", "307", "308",
+                        "400", "401", "402", "403", "404", "405", "406", "407", "408", "409", "410",
+                        "411", "412", "413", "414", "415", "416", "417", "418", "421", "422", "423",
+                        "424", "425", "426", "428", "429", "431", "451", "500", "501", "502", "503",
+                        "504", "505", "506", "507", "508", "510", "511", "default");
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getPaths() == null) {
+                return violations;
+            }
+
+            for (var pathEntry : spec.getPaths().entrySet()) {
+                var path = pathEntry.getKey();
+                for (var opEntry : PathItems.operations(pathEntry.getValue()).entrySet()) {
+                    var method = opEntry.getKey();
+                    var operation = opEntry.getValue();
+                    if (operation.getResponses() == null) {
+                        continue;
+                    }
+                    for (var code : operation.getResponses().keySet()) {
+                        if (!IANA_STATUS_CODES.contains(code)) {
+                            violations.add(
+                                    new Violation(
+                                            name(),
+                                            description(),
+                                            "paths." + path + "." + method + ".responses." + code,
+                                            code,
+                                            "Standard IANA HTTP status code (e.g., 200, 201, 400, 404, 500)",
+                                            "Replace non-standard status code '"
+                                                    + code
+                                                    + "' with a standard IANA HTTP status code"));
+                        }
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "onlyStandardHttpStatusCodes";
+        }
+
+        @Override
+        public String description() {
+            return "Operations MUST use standard IANA HTTP status codes";
+        }
+    }
+
+    /**
+     * Rule: HTTP status codes MUST be appropriate for the HTTP verb (Inditex
+     * well-understood-http-status-codes).
+     */
+    public static final class StatusCodesMatchHttpMethodRule implements ValidationRule {
+
+        private static final Map<String, Set<String>> DISALLOWED_SUCCESS_CODES_BY_METHOD =
+                Map.of(
+                        "get", Set.of("201", "202", "204"),
+                        "delete", Set.of("201"),
+                        "put", Set.of("201"),
+                        "patch", Set.of("201"));
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getPaths() == null) {
+                return violations;
+            }
+
+            for (var pathEntry : spec.getPaths().entrySet()) {
+                var path = pathEntry.getKey();
+                for (var opEntry : PathItems.operations(pathEntry.getValue()).entrySet()) {
+                    var method = opEntry.getKey();
+                    var operation = opEntry.getValue();
+                    if (operation.getResponses() == null) {
+                        continue;
+                    }
+                    var disallowed =
+                            DISALLOWED_SUCCESS_CODES_BY_METHOD.getOrDefault(method, Set.of());
+                    for (var code : operation.getResponses().keySet()) {
+                        if (disallowed.contains(code)) {
+                            violations.add(
+                                    new Violation(
+                                            name(),
+                                            description(),
+                                            "paths." + path + "." + method + ".responses." + code,
+                                            method.toUpperCase() + " returning " + code,
+                                            "Status code appropriate for " + method.toUpperCase(),
+                                            "Do not use status code "
+                                                    + code
+                                                    + " on "
+                                                    + method.toUpperCase()
+                                                    + " operations"));
+                        }
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "statusCodesMatchHttpMethod";
+        }
+
+        @Override
+        public String description() {
+            return "HTTP response status codes MUST match HTTP verb semantics";
         }
     }
 }
