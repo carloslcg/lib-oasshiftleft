@@ -119,9 +119,3 @@ All single-spec rules return `ExceptionalRule`, allowing path-based exceptions v
 | `checkBulkOperations()` | `bulkRequestsHaveLimits()` | MUST | Bulk endpoints enforce maximum batch sizes (`maxItems`, `413 Payload Too Large`). |
 | `checkBulkOperations()` | `bulkResponsesIncludeItemResults()` | SHOULD | Bulk responses return per-item status/results. |
 | `checkBulkOperations()` | `bulkOperationsSupportPartialSuccess()` | SHOULD | Bulk endpoints document `207 Multi-Status` partial success behavior. |
-
----
-
-## CLI Coverage
-
-`openapi-standards-cli` (`ValidateCommand`) executes **40 core rules** by default across all categories and allows selectively disabling rules via `.openapi-standards.yaml` (`disabledRules`). See [`openapi-standards-cli/README.md`](../openapi-standards-cli/README.md) for CLI configuration details.
