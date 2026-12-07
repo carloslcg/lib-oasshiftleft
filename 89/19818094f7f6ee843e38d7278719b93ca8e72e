@@ -1,0 +1,28 @@
+openapi-standards-core/src/main/java/org/acme/openapi/standards/ApiConvention.java
+  h_15058bfea153ec 1-16
+openapi-standards-core/src/main/java/org/acme/openapi/standards/ExceptionalRule.java
+  h_15058bfea153ec 99-102
+openapi-standards-core/src/main/java/org/acme/openapi/standards/StandardsBuilder.java
+  h_15058bfea153ec 1227-1388
+openapi-standards-core/src/main/java/org/acme/openapi/standards/ValidationScore.java
+  h_15058bfea153ec 1-103
+openapi-standards-core/src/test/java/org/acme/openapi/standards/core/InditexConventionAndScoringTest.java
+  h_15058bfea153ec 1-82
+openapi-standards-junit5/src/main/java/org/acme/openapi/junit5/OpenApiStandardsExtension.java
+  h_15058bfea153ec 4,116-136
+openapi-standards-junit5/src/main/java/org/acme/openapi/junit5/ValidateStandards.java
+  h_15058bfea153ec 7,139-149
+openapi-standards-junit5/src/test/java/org/acme/openapi/junit5/OpenApiStandardsExtensionTest.java
+  h_15058bfea153ec 5,178-187,227,230
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8919818094f7f6ee843e38d7278719b93ca8e72e",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
