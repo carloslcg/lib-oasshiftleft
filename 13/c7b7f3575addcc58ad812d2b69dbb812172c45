@@ -1,0 +1,30 @@
+AGENTS.md
+  h_15058bfea153ec 6,8-9,48,51
+README.md
+  h_15058bfea153ec 129-135
+docs/ARCHITECTURE.md
+  h_15058bfea153ec 1,4-5,9,11-14,18,22-27,32-62,66,69,72,75-77
+docs/ROADMAP.md
+  h_15058bfea153ec 1-35
+openapi-sdk-generator-core/README.md
+  h_15058bfea153ec 60-61
+openapi-sdk-runtime-java/README.md
+  h_15058bfea153ec 84,86
+openapi-standards-cli/README.md
+  h_15058bfea153ec 3,5,7,10,13-14,17,20-21,24-30,32,34-36,38,40,55,58-66,69,75,77
+openapi-standards-examples/README.md
+  h_15058bfea153ec 3,5,7-11,13,15-17,19,21-23,25-28,31,45,48,50-53
+openapi-standards-junit5/README.md
+  h_15058bfea153ec 71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "13c7b7f3575addcc58ad812d2b69dbb812172c45",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
