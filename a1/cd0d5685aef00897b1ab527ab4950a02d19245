@@ -1,0 +1,24 @@
+AGENTS.md
+  h_15058bfea153ec 3,6,20-21,27-40
+README.md
+  h_15058bfea153ec 1,7,11,13-17,32,53,75
+docs/ARCHITECTURE.md
+  h_15058bfea153ec 12-13,24,29,31-34,36-38
+docs/ROADMAP.md
+  h_15058bfea153ec 3,11-14,16,22-24,26-29
+openapi-standards-core/README.md
+  h_15058bfea153ec 92
+pom.xml
+  h_15058bfea153ec 42,72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a1cd0d5685aef00897b1ab527ab4950a02d19245",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
