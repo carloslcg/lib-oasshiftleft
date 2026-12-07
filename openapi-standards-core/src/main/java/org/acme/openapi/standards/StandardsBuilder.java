@@ -345,6 +345,55 @@ public final class StandardsBuilder {
         return new ExceptionalRule(this, context, rule);
     }
 
+    /** SHOULD: String properties and parameters define maxLength. */
+    public ExceptionalRule stringsHaveMaxLength() {
+        var rule = new SchemaRules.StringsHaveMaxLengthRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
+    /** SHOULD: Numeric properties define minimum and maximum bounds. */
+    public ExceptionalRule numbersHaveMinMax() {
+        var rule = new SchemaRules.NumbersHaveMinMaxRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
+    /** SHOULD: Array schemas define maxItems. */
+    public ExceptionalRule arraysHaveMaxItems() {
+        var rule = new SchemaRules.ArraysHaveMaxItemsRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
+    /** MUST: Schemas and response headers do not use empty schema definitions. */
+    public ExceptionalRule noEmptySchemas() {
+        var rule = new SchemaRules.NoEmptySchemasRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
+    /** MUST: All parameters define a typed schema or content. */
+    public ExceptionalRule allParametersHaveSchema() {
+        var rule = new SchemaRules.AllParametersHaveSchemaRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
+    /** MUST: All responses (except 204 and 304) define a response schema. */
+    public ExceptionalRule responsesHaveSchema() {
+        var rule = new SchemaRules.ResponsesHaveSchemaRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
+    /** SHOULD: Object schemas explicitly set additionalProperties: false. */
+    public ExceptionalRule objectsDefineAdditionalProperties() {
+        var rule = new SchemaRules.ObjectsDefineAdditionalPropertiesRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
     /** SHOULD: Query parameters strictly use camelCase naming. */
     public ExceptionalRule queryParametersUseCamelCase() {
         var rule = new QueryParameterRules.QueryParametersUseCamelCaseRule();
