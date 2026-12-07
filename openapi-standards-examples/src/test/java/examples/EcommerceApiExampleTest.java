@@ -35,6 +35,9 @@ import org.junit.jupiter.api.Test;
 @DisplayName("E-Commerce API Standards Example")
 class EcommerceApiExampleTest {
 
+    private static final System.Logger LOGGER =
+            System.getLogger(EcommerceApiExampleTest.class.getName());
+
     @Test
     @DisplayName("Complete API has all required components")
     void testCompleteApiStructure() {
@@ -67,12 +70,14 @@ class EcommerceApiExampleTest {
                 .containsKeys("orderCreated", "inventoryLowStock");
 
         // Print summary
-        IO.println("\n=== E-Commerce API - Complete Example ===");
-        IO.println("✅ API follows all OpenAPI standards");
-        IO.println("   • Endpoints: " + spec.getPaths().size());
-        IO.println("   • Schemas: " + spec.getComponents().getSchemas().size());
-        IO.println("   • Webhooks: " + spec.getWebhooks().size());
-        IO.println("   • Security: Global OAuth2 + API Key");
+        LOGGER.log(System.Logger.Level.INFO, "\n=== E-Commerce API - Complete Example ===");
+        LOGGER.log(System.Logger.Level.INFO, "✅ API follows all OpenAPI standards");
+        LOGGER.log(System.Logger.Level.INFO, "   • Endpoints: " + spec.getPaths().size());
+        LOGGER.log(
+                System.Logger.Level.INFO,
+                "   • Schemas: " + spec.getComponents().getSchemas().size());
+        LOGGER.log(System.Logger.Level.INFO, "   • Webhooks: " + spec.getWebhooks().size());
+        LOGGER.log(System.Logger.Level.INFO, "   • Security: Global OAuth2 + API Key");
     }
 
     @Test
@@ -82,20 +87,28 @@ class EcommerceApiExampleTest {
         // OpenAPI parsing errors (missing parameter definitions, duplicate paths).
         // This test documents what violations the file demonstrates.
 
-        IO.println("\n=== E-Commerce API - Violations Example ===");
-        IO.println("📄 File: ecommerce-api-violations.yaml");
-        IO.println("❌ This specification demonstrates common anti-patterns:");
-        IO.println("   • Singular collection path: /product (should be /products)");
-        IO.println("   • Missing global security requirements");
-        IO.println("   • Webhooks without security");
-        IO.println("   • Missing pagination parameters");
-        IO.println("   • Missing parameter descriptions");
-        IO.println("   • Overly nested resources (>3 levels)");
-        IO.println("   • Missing required path parameters");
-        IO.println("   • Duplicate endpoint definitions");
-        IO.println("   • Non-RESTful action paths (/doCalculation)");
-        IO.println("\n💡 Tip: Review the YAML file to see violations marked with comments");
-        IO.println("✅ Use ecommerce-api-complete.yaml as the correct reference");
+        LOGGER.log(System.Logger.Level.INFO, "\n=== E-Commerce API - Violations Example ===");
+        LOGGER.log(System.Logger.Level.INFO, "📄 File: ecommerce-api-violations.yaml");
+        LOGGER.log(
+                System.Logger.Level.INFO,
+                "❌ This specification demonstrates common anti-patterns:");
+        LOGGER.log(
+                System.Logger.Level.INFO,
+                "   • Singular collection path: /product (should be /products)");
+        LOGGER.log(System.Logger.Level.INFO, "   • Missing global security requirements");
+        LOGGER.log(System.Logger.Level.INFO, "   • Webhooks without security");
+        LOGGER.log(System.Logger.Level.INFO, "   • Missing pagination parameters");
+        LOGGER.log(System.Logger.Level.INFO, "   • Missing parameter descriptions");
+        LOGGER.log(System.Logger.Level.INFO, "   • Overly nested resources (>3 levels)");
+        LOGGER.log(System.Logger.Level.INFO, "   • Missing required path parameters");
+        LOGGER.log(System.Logger.Level.INFO, "   • Duplicate endpoint definitions");
+        LOGGER.log(System.Logger.Level.INFO, "   • Non-RESTful action paths (/doCalculation)");
+        LOGGER.log(
+                System.Logger.Level.INFO,
+                "\n💡 Tip: Review the YAML file to see violations marked with comments");
+        LOGGER.log(
+                System.Logger.Level.INFO,
+                "✅ Use ecommerce-api-complete.yaml as the correct reference");
     }
 
     @Test
@@ -115,7 +128,8 @@ class EcommerceApiExampleTest {
                 .as("Complete API should pass structural validations")
                 .doesNotThrowAnyException();
 
-        IO.println("\n✅ Complete API passed structural validation checks");
+        LOGGER.log(
+                System.Logger.Level.INFO, "\n✅ Complete API passed structural validation checks");
     }
 
     @Test
@@ -123,47 +137,52 @@ class EcommerceApiExampleTest {
     void testCompleteApiFeatures() {
         OpenAPI spec = loadSpec("ecommerce-api-complete.yaml");
 
-        IO.println("\n=== Complete API Feature Showcase ===");
+        LOGGER.log(System.Logger.Level.INFO, "\n=== Complete API Feature Showcase ===");
 
         // Phase 1: Structural Standards
-        IO.println("\n📐 Phase 1 - Structural Standards:");
-        IO.println("   ✅ Plural collection paths: /products, /orders, /customers");
-        IO.println("   ✅ Version in URL: /v1");
-        IO.println("   ✅ Proper nesting: /products/{productId}/reviews");
-        IO.println("   ✅ Reusable schemas in components/schemas");
+        LOGGER.log(System.Logger.Level.INFO, "\n📐 Phase 1 - Structural Standards:");
+        LOGGER.log(
+                System.Logger.Level.INFO,
+                "   ✅ Plural collection paths: /products, /orders, /customers");
+        LOGGER.log(System.Logger.Level.INFO, "   ✅ Version in URL: /v1");
+        LOGGER.log(System.Logger.Level.INFO, "   ✅ Proper nesting: /products/{productId}/reviews");
+        LOGGER.log(System.Logger.Level.INFO, "   ✅ Reusable schemas in components/schemas");
 
         // Phase 2: Operational Standards
-        IO.println("\n⚙️ Phase 2 - Operational Standards:");
-        IO.println("   ✅ POST returns 201 with Location header");
-        IO.println("   ✅ DELETE returns 204 with no content");
-        IO.println("   ✅ Proper status codes (400, 401, 403, 404, 422, 429, 500)");
-        IO.println("   ✅ Consistent error format");
+        LOGGER.log(System.Logger.Level.INFO, "\n⚙️ Phase 2 - Operational Standards:");
+        LOGGER.log(System.Logger.Level.INFO, "   ✅ POST returns 201 with Location header");
+        LOGGER.log(System.Logger.Level.INFO, "   ✅ DELETE returns 204 with no content");
+        LOGGER.log(
+                System.Logger.Level.INFO,
+                "   ✅ Proper status codes (400, 401, 403, 404, 422, 429, 500)");
+        LOGGER.log(System.Logger.Level.INFO, "   ✅ Consistent error format");
 
         // Phase 3: Documentation
-        IO.println("\n📚 Phase 3 - Documentation:");
-        IO.println("   ✅ All operations have descriptions");
-        IO.println("   ✅ All parameters documented");
-        IO.println("   ✅ Request/response examples");
+        LOGGER.log(System.Logger.Level.INFO, "\n📚 Phase 3 - Documentation:");
+        LOGGER.log(System.Logger.Level.INFO, "   ✅ All operations have descriptions");
+        LOGGER.log(System.Logger.Level.INFO, "   ✅ All parameters documented");
+        LOGGER.log(System.Logger.Level.INFO, "   ✅ Request/response examples");
 
         // Phase 4: Operational Excellence
-        IO.println("\n🎯 Phase 4 - Operational Excellence:");
-        IO.println("   ✅ Pagination (limit/offset + Link headers)");
-        IO.println("   ✅ Caching (ETag, Cache-Control)");
-        IO.println("   ✅ Rate limiting (X-RateLimit-* headers)");
-        IO.println("   ✅ Content negotiation");
+        LOGGER.log(System.Logger.Level.INFO, "\n🎯 Phase 4 - Operational Excellence:");
+        LOGGER.log(System.Logger.Level.INFO, "   ✅ Pagination (limit/offset + Link headers)");
+        LOGGER.log(System.Logger.Level.INFO, "   ✅ Caching (ETag, Cache-Control)");
+        LOGGER.log(System.Logger.Level.INFO, "   ✅ Rate limiting (X-RateLimit-* headers)");
+        LOGGER.log(System.Logger.Level.INFO, "   ✅ Content negotiation");
 
         // Phase 4: Security
-        IO.println("\n🔒 Phase 4 - Security:");
-        IO.println("   ✅ Global OAuth2 + API Key authentication");
-        IO.println("   ✅ WWW-Authenticate header on 401");
+        LOGGER.log(System.Logger.Level.INFO, "\n🔒 Phase 4 - Security:");
+        LOGGER.log(System.Logger.Level.INFO, "   ✅ Global OAuth2 + API Key authentication");
+        LOGGER.log(System.Logger.Level.INFO, "   ✅ WWW-Authenticate header on 401");
 
         // Phase 5: Advanced Features
-        IO.println("\n🚀 Phase 5 - Advanced Features:");
-        IO.println(
+        LOGGER.log(System.Logger.Level.INFO, "\n🚀 Phase 5 - Advanced Features:");
+        LOGGER.log(
+                System.Logger.Level.INFO,
                 "   ✅ Webhooks with authentication: "
                         + String.join(", ", spec.getWebhooks().keySet()));
-        IO.println("   ✅ Callbacks for async operations");
-        IO.println("   ✅ Filter parameters documented");
+        LOGGER.log(System.Logger.Level.INFO, "   ✅ Callbacks for async operations");
+        LOGGER.log(System.Logger.Level.INFO, "   ✅ Filter parameters documented");
 
         // Verify key features
         assertThat(spec.getPaths()).containsKeys("/products", "/orders", "/customers");
@@ -176,25 +195,36 @@ class EcommerceApiExampleTest {
     void testSpecificationComparison() {
         OpenAPI completeSpec = loadSpec("ecommerce-api-complete.yaml");
 
-        IO.println("\n=== Specification Comparison ===");
-        IO.println();
-        IO.println("Feature                    | Complete API | Violations Example");
-        IO.println("---------------------------|--------------|-------------------");
-        IO.println(
+        LOGGER.log(System.Logger.Level.INFO, "\n=== Specification Comparison ===");
+        LOGGER.log(System.Logger.Level.INFO, "");
+        LOGGER.log(
+                System.Logger.Level.INFO,
+                "Feature                    | Complete API | Violations Example");
+        LOGGER.log(
+                System.Logger.Level.INFO,
+                "---------------------------|--------------|-------------------");
+        LOGGER.log(
+                System.Logger.Level.INFO,
                 String.format(
                         "Plural collection paths    | %-12s | %-18s", "✅ Yes", "❌ No (/product)"));
-        IO.println(
+        LOGGER.log(
+                System.Logger.Level.INFO,
                 String.format(
                         "Global security            | %-12s | %-18s",
                         completeSpec.getSecurity() != null ? "✅ Yes" : "❌ No", "❌ No"));
-        IO.println(String.format("Webhook security           | %-12s | %-18s", "✅ Yes", "❌ No"));
-        IO.println(
+        LOGGER.log(
+                System.Logger.Level.INFO,
+                String.format("Webhook security           | %-12s | %-18s", "✅ Yes", "❌ No"));
+        LOGGER.log(
+                System.Logger.Level.INFO,
                 String.format("Pagination parameters      | %-12s | %-18s", "✅ Yes", "❌ Missing"));
-        IO.println(
+        LOGGER.log(
+                System.Logger.Level.INFO,
                 String.format(
                         "Filter documentation       | %-12s | %-18s", "✅ Complete", "❌ Missing"));
 
-        IO.println(
+        LOGGER.log(
+                System.Logger.Level.INFO,
                 "\n💡 Tip: Use ecommerce-api-complete.yaml as a reference for proper API design");
     }
 
