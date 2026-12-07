@@ -81,6 +81,6 @@ var client = ApiClient.builder()
 
 ## Related Documentation
 
-- [Sealed `Result<T>` Design](../docs/design/result-type.md)
+- [Architecture & Design](../docs/ARCHITECTURE.md)
 - [SDK Generator (`openapi-sdk-generator-core`)](../openapi-sdk-generator-core/README.md)
-- [Project Blueprint](../PROJECT-BLUEPRINT.md)
+- [Project Roadmap](../docs/ROADMAP.md)

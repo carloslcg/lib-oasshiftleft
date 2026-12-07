@@ -68,4 +68,4 @@ class SecurityAndDocsTest {
 - [OpenAPI Standards Core](../openapi-standards-core/README.md)
 - [Complete Rule Reference](../docs/RULES.md)
 - [Examples](../openapi-standards-examples/README.md)
-- [Design Reference](../docs/design/junit5-extension.md)
+- [Architecture & Design](../docs/ARCHITECTURE.md)

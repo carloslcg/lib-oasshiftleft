@@ -57,6 +57,5 @@ Generated SDK projects should depend on `org.acme:openapi-sdk-runtime-java`.
 ## Related Documentation
 
 - [SDK Runtime (`openapi-sdk-runtime-java`)](../openapi-sdk-runtime-java/README.md)
-- [SDK Generator Design](../docs/design/sdk-generator.md)
-- [Sealed `Result<T>` Design](../docs/design/result-type.md)
-- [SDK Next Steps Roadmap](../docs/roadmap/sdk-next-steps.md)
+- [Architecture & Design](../docs/ARCHITECTURE.md)
+- [Project Roadmap](../docs/ROADMAP.md)

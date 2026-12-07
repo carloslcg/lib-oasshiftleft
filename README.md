@@ -126,26 +126,13 @@ See [`openapi-sdk-generator-core/README.md`](openapi-sdk-generator-core/README.m
 
 ---
 
-## 📖 Documentation Index
+## 📖 Documentation
 
-### Living Reference
-- [Project Blueprint](PROJECT-BLUEPRINT.md) — Architecture, philosophy, module map, and quality gates.
-- [OpenAPI Standards Manifesto](OPENAPI-STANDARDS-MANIFESTO.md) — Authoritative API design standards.
-- [Complete Rule Reference](docs/RULES.md) — All 59 implemented validation rules mapped to `StandardsBuilder`.
-- [Project Status](docs/project-status.md) — Current implementation status and verification commands.
-- [AI Assistant Guide](AGENTS.md) — Operational workflow and coding conventions.
-
-### Design Documents
-- [Sealed Result Type Design](docs/design/result-type.md) — Railway-Oriented Programming with `Result<T>` *(Implemented)*.
-- [JUnit Extension Design](docs/design/junit5-extension.md) — Validation DSL and JUnit extension architecture *(Implemented)*.
-- [SDK Generator Design](docs/design/sdk-generator.md) — `ManifestoJavaGenerator` and analyzer architecture *(Implemented; evolved to `Result<T>`)*.
-
-### Roadmaps
-- [SDK Next Steps](docs/roadmap/sdk-next-steps.md) — Prioritized gaps and multi-language plans.
-- [Clean Code Plan](docs/roadmap/clean-code.md) — Comment elimination and naming improvements.
-- [`var` Adoption Plan](docs/roadmap/var-adoption.md) — Local variable type inference rollout.
-- [POM Refactoring Plan](docs/roadmap/pom-refactoring.md) — "Bare Minimum" Maven consolidation *(Completed)*.
-- [JaCoCo Integration Plan](docs/roadmap/jacoco-integration.md) — Multi-module coverage gates *(Completed)*.
+- **[Architecture & Design](docs/ARCHITECTURE.md)** — Philosophy, module map, as-built `Result<T>` / validator / generator design, and quality gates.
+- **[OpenAPI Standards Manifesto](OPENAPI-STANDARDS-MANIFESTO.md)** — Authoritative API design standards.
+- **[Complete Rule Reference](docs/RULES.md)** — All 59 implemented validation rules mapped to `StandardsBuilder`.
+- **[Project Roadmap](docs/ROADMAP.md)** — Completed milestones and active priorities.
+- **[AI Assistant Guide](AGENTS.md)** — Operational workflow and coding conventions.
 
 ---
 

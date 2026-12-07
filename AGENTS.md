@@ -3,9 +3,10 @@
 This document provides specialized operational guidelines and workflows for AI assistants (Gemini, Claude, etc.) working on this repository.
 
 ## 📖 Source of Truth
-For comprehensive architectural context, project identity, module maps, and technical roadmaps, ALWAYS refer to the definitive:
+For comprehensive architectural context, module maps, as-built design decisions, and technical roadmaps, ALWAYS refer to:
 
-👉 **[PROJECT-BLUEPRINT.md](./PROJECT-BLUEPRINT.md)**
+- 👉 **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)**
+- 👉 **[docs/ROADMAP.md](./docs/ROADMAP.md)**
 
 ---
 
@@ -44,7 +45,7 @@ For comprehensive architectural context, project identity, module maps, and tech
 ---
 
 ## 🔗 Reference Index
-- `PROJECT-BLUEPRINT.md`: The definitive project overview.
+- `docs/ARCHITECTURE.md`: Architecture, module map, and as-built design decisions.
 - `OPENAPI-STANDARDS-MANIFESTO.md`: The authority on API design rules.
 - `docs/RULES.md`: Complete catalog of all 59 implemented validation rules.
-- `docs/roadmap/clean-code.md`: Guidelines for the ongoing refactoring effort.
+- `docs/ROADMAP.md`: Completed milestones and active priorities.
