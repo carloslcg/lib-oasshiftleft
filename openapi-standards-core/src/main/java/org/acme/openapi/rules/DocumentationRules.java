@@ -392,4 +392,152 @@ public final class DocumentationRules {
             return "All schema properties MUST have descriptions";
         }
     }
+
+    /**
+     * Validates that all parameters in paths and components include examples (Inditex
+     * paths-param-examples / components-param-examples).
+     */
+    public static final class AllParametersIncludeExamplesRule implements ValidationRule {
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+
+            if (spec.getPaths() != null) {
+                for (var pathEntry : spec.getPaths().entrySet()) {
+                    var path = pathEntry.getKey();
+                    for (var opEntry : PathItems.operations(pathEntry.getValue()).entrySet()) {
+                        var method = opEntry.getKey();
+                        var operation = opEntry.getValue();
+                        if (operation.getParameters() == null) {
+                            continue;
+                        }
+                        for (var param : operation.getParameters()) {
+                            if (param.getExample() == null
+                                    && (param.getExamples() == null
+                                            || param.getExamples().isEmpty())
+                                    && (param.getSchema() == null
+                                            || param.getSchema().getExample() == null)) {
+                                violations.add(
+                                        new Violation(
+                                                name(),
+                                                description(),
+                                                "paths."
+                                                        + path
+                                                        + "."
+                                                        + method
+                                                        + ".parameters."
+                                                        + param.getName(),
+                                                "Missing parameter example",
+                                                "Parameter example or examples",
+                                                "Add example to parameter '"
+                                                        + param.getName()
+                                                        + "'"));
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (spec.getComponents() != null && spec.getComponents().getParameters() != null) {
+                for (var entry : spec.getComponents().getParameters().entrySet()) {
+                    var paramName = entry.getKey();
+                    var param = entry.getValue();
+                    if (param.getExample() == null
+                            && (param.getExamples() == null || param.getExamples().isEmpty())
+                            && (param.getSchema() == null
+                                    || param.getSchema().getExample() == null)) {
+                        violations.add(
+                                new Violation(
+                                        name(),
+                                        description(),
+                                        "components.parameters." + paramName,
+                                        "Missing component parameter example",
+                                        "Parameter example or examples",
+                                        "Add example to component parameter '" + paramName + "'"));
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "allParametersIncludeExamples";
+        }
+
+        @Override
+        public String description() {
+            return "All parameters SHOULD include examples";
+        }
+
+        @Override
+        public RequirementLevel level() {
+            return RequirementLevel.SHOULD;
+        }
+    }
+
+    /**
+     * Validates that all schema properties include examples (Inditex ensure-properties-examples).
+     */
+    public static final class AllSchemaPropertiesIncludeExamplesRule implements ValidationRule {
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getComponents() == null || spec.getComponents().getSchemas() == null) {
+                return violations;
+            }
+
+            for (var schemaEntry : spec.getComponents().getSchemas().entrySet()) {
+                var schemaName = schemaEntry.getKey();
+                Schema<?> schema = schemaEntry.getValue();
+                if (schema.getProperties() == null) {
+                    continue;
+                }
+                for (var propEntry : schema.getProperties().entrySet()) {
+                    var propName = propEntry.getKey();
+                    Schema<?> propSchema = propEntry.getValue();
+                    if (propSchema.get$ref() != null
+                            || Schemas.hasType(propSchema, "object")
+                            || Schemas.hasType(propSchema, "array")) {
+                        continue;
+                    }
+                    if (propSchema.getExample() == null
+                            && (propSchema.getExamples() == null
+                                    || propSchema.getExamples().isEmpty())) {
+                        violations.add(
+                                new Violation(
+                                        name(),
+                                        description(),
+                                        "components.schemas."
+                                                + schemaName
+                                                + ".properties."
+                                                + propName,
+                                        "Missing property example",
+                                        "Example value for property '" + propName + "'",
+                                        "Add example to property '" + propName + "'"));
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "allSchemaPropertiesIncludeExamples";
+        }
+
+        @Override
+        public String description() {
+            return "All primitive schema properties SHOULD include examples";
+        }
+
+        @Override
+        public RequirementLevel level() {
+            return RequirementLevel.SHOULD;
+        }
+    }
 }

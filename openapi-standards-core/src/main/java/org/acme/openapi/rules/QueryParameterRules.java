@@ -418,4 +418,65 @@ public final class QueryParameterRules {
             return "reservedParameterNamesFollowConvention";
         }
     }
+
+    /** Rule: Query parameters MUST use strict camelCase (Inditex query-camel-case). */
+    public static final class QueryParametersUseCamelCaseRule implements ValidationRule {
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getPaths() == null) {
+                return violations;
+            }
+
+            for (var pathEntry : spec.getPaths().entrySet()) {
+                var path = pathEntry.getKey();
+                for (var opEntry : PathItems.operations(pathEntry.getValue()).entrySet()) {
+                    var method = opEntry.getKey();
+                    var operation = opEntry.getValue();
+                    if (operation.getParameters() == null) {
+                        continue;
+                    }
+                    for (var param : operation.getParameters()) {
+                        if ("query".equals(param.getIn())
+                                && param.getName() != null
+                                && !CAMEL_CASE.matcher(param.getName()).matches()) {
+                            violations.add(
+                                    new Violation(
+                                            name(),
+                                            description(),
+                                            "paths."
+                                                    + path
+                                                    + "."
+                                                    + method
+                                                    + ".parameters."
+                                                    + param.getName(),
+                                            param.getName(),
+                                            "camelCase query parameter (e.g., pageSize, createdAfter)",
+                                            "Rename query parameter '"
+                                                    + param.getName()
+                                                    + "' to camelCase"));
+                        }
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "queryParametersUseCamelCase";
+        }
+
+        @Override
+        public String description() {
+            return "Query parameters SHOULD use camelCase naming";
+        }
+
+        @Override
+        public RequirementLevel level() {
+            return RequirementLevel.SHOULD;
+        }
+    }
 }

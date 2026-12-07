@@ -139,6 +139,20 @@ public final class StandardsBuilder {
         return new ExceptionalRule(this, context, rule);
     }
 
+    /** SHOULD: Path parameters use camelCase naming (e.g., {userId}, not {user_id}). */
+    public ExceptionalRule pathParametersUseCamelCase() {
+        var rule = new ResourceNamingRules.PathParametersUseCamelCaseRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
+    /** MUST: API info.version follows Semantic Versioning (X.Y.Z). */
+    public ExceptionalRule infoVersionUsesSemVer() {
+        var rule = new VersioningRules.InfoVersionUsesSemVerRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
     /**
      * Validates that resources are not nested more than the specified depth.
      *
@@ -269,6 +283,20 @@ public final class StandardsBuilder {
         return new ExceptionalRule(this, context, rule);
     }
 
+    /** SHOULD: All parameters in paths and components include examples. */
+    public ExceptionalRule allParametersIncludeExamples() {
+        var rule = new DocumentationRules.AllParametersIncludeExamplesRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
+    /** SHOULD: All primitive schema properties include examples. */
+    public ExceptionalRule allSchemaPropertiesIncludeExamples() {
+        var rule = new DocumentationRules.AllSchemaPropertiesIncludeExamplesRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
     /**
      * Validates that all schemas are defined globally in components/schemas, not inline.
      *
@@ -299,6 +327,27 @@ public final class StandardsBuilder {
      */
     public ExceptionalRule allSchemasNamed() {
         var rule = new SchemaRules.AllSchemasNamedRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
+    /** SHOULD: Schema property names use camelCase. */
+    public ExceptionalRule schemaPropertiesUseCamelCase() {
+        var rule = new SchemaRules.SchemaPropertiesUseCamelCaseRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
+    /** SHOULD: Schema names avoid ending with DTO/Dto suffixes. */
+    public ExceptionalRule schemasAvoidDtoSuffix() {
+        var rule = new SchemaRules.SchemasAvoidDtoSuffixRule();
+        context.addRule(rule);
+        return new ExceptionalRule(this, context, rule);
+    }
+
+    /** SHOULD: Query parameters strictly use camelCase naming. */
+    public ExceptionalRule queryParametersUseCamelCase() {
+        var rule = new QueryParameterRules.QueryParametersUseCamelCaseRule();
         context.addRule(rule);
         return new ExceptionalRule(this, context, rule);
     }

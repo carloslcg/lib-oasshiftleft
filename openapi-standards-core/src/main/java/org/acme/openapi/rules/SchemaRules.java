@@ -9,6 +9,7 @@ import io.swagger.v3.oas.models.responses.ApiResponse;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import org.acme.openapi.violations.Violation;
 
 /** Validation rules for schema modeling standards. */
@@ -231,6 +232,104 @@ public final class SchemaRules {
         @Override
         public String description() {
             return "Validates that all schemas have unique, meaningful names";
+        }
+
+        @Override
+        public RequirementLevel level() {
+            return RequirementLevel.SHOULD;
+        }
+    }
+
+    /** Rule: Schema property names SHOULD use camelCase (Inditex camel-case-for-properties). */
+    public static final class SchemaPropertiesUseCamelCaseRule implements ValidationRule {
+
+        private static final Pattern CAMEL_CASE_PROP = Pattern.compile("^[a-z][a-zA-Z0-9]*$");
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getComponents() == null || spec.getComponents().getSchemas() == null) {
+                return violations;
+            }
+
+            for (var schemaEntry : spec.getComponents().getSchemas().entrySet()) {
+                var schemaName = schemaEntry.getKey();
+                Schema<?> schema = schemaEntry.getValue();
+                if (schema.getProperties() == null) {
+                    continue;
+                }
+                for (var propName : schema.getProperties().keySet()) {
+                    if (!CAMEL_CASE_PROP.matcher(propName).matches()
+                            && !"_links".equals(propName)) {
+                        violations.add(
+                                new Violation(
+                                        name(),
+                                        description(),
+                                        "components.schemas."
+                                                + schemaName
+                                                + ".properties."
+                                                + propName,
+                                        propName,
+                                        "camelCase property name (e.g., firstName, createdAt)",
+                                        "Rename property '" + propName + "' to camelCase"));
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "schemaPropertiesUseCamelCase";
+        }
+
+        @Override
+        public String description() {
+            return "Schema property names SHOULD use camelCase";
+        }
+
+        @Override
+        public RequirementLevel level() {
+            return RequirementLevel.SHOULD;
+        }
+    }
+
+    /** Rule: Schema names SHOULD NOT end with DTO/Dto suffixes (Inditex dto-schema-name). */
+    public static final class SchemasAvoidDtoSuffixRule implements ValidationRule {
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getComponents() == null || spec.getComponents().getSchemas() == null) {
+                return violations;
+            }
+
+            for (var schemaName : spec.getComponents().getSchemas().keySet()) {
+                if (schemaName != null && schemaName.toLowerCase().endsWith("dto")) {
+                    var suggested = schemaName.substring(0, schemaName.length() - 3);
+                    violations.add(
+                            new Violation(
+                                    name(),
+                                    description(),
+                                    "components.schemas." + schemaName,
+                                    schemaName,
+                                    suggested,
+                                    "Remove DTO suffix from schema name: " + suggested));
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "schemasAvoidDtoSuffix";
+        }
+
+        @Override
+        public String description() {
+            return "Schema names SHOULD avoid ending with DTO/Dto suffixes";
         }
 
         @Override

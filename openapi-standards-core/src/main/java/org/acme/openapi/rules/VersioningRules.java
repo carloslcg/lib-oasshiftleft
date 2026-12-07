@@ -181,4 +181,42 @@ public final class VersioningRules {
             return "detectBreakingChanges";
         }
     }
+
+    /**
+     * Rule: info.version MUST follow Semantic Versioning X.Y.Z (Inditex
+     * must-use-semantic-versioning).
+     */
+    public static final class InfoVersionUsesSemVerRule implements ValidationRule {
+
+        private static final Pattern SEMVER_PATTERN =
+                Pattern.compile(
+                        "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$");
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            var version = spec.getInfo() != null ? spec.getInfo().getVersion() : null;
+            if (version == null || !SEMVER_PATTERN.matcher(version.trim()).matches()) {
+                violations.add(
+                        new Violation(
+                                name(),
+                                description(),
+                                "info.version",
+                                String.valueOf(version),
+                                "Semantic Version X.Y.Z (e.g., 1.0.0)",
+                                "Set info.version to a valid SemVer string (e.g., 1.0.0)"));
+            }
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "infoVersionUsesSemVer";
+        }
+
+        @Override
+        public String description() {
+            return "API info.version MUST follow Semantic Versioning (X.Y.Z)";
+        }
+    }
 }

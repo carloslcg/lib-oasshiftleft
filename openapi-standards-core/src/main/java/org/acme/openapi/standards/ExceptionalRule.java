@@ -72,6 +72,10 @@ public final class ExceptionalRule {
         return builder.checkVersioning();
     }
 
+    public ExceptionalRule infoVersionUsesSemVer() {
+        return builder.infoVersionUsesSemVer();
+    }
+
     public void validate() {
         builder.validate();
     }

@@ -4,6 +4,7 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.acme.openapi.violations.Violation;
@@ -175,6 +176,87 @@ public final class ResourceNamingRules {
             var fromCamelCase = segment.replaceAll("([a-z])([A-Z])", "$1-$2");
             var fromSnakeCase = fromCamelCase.replace("_", "-");
             return fromSnakeCase.toLowerCase();
+        }
+    }
+
+    /** Validates that path parameters use camelCase (Inditex path-parameters-camel-case). */
+    public static final class PathParametersUseCamelCaseRule implements ValidationRule {
+
+        private static final Pattern CAMEL_CASE_PATTERN = Pattern.compile("^[a-z][a-zA-Z0-9]*$");
+        private static final Pattern PATH_PARAM_TOKEN = Pattern.compile("\\{([^}]+)}");
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getPaths() == null) {
+                return violations;
+            }
+
+            for (var pathEntry : spec.getPaths().entrySet()) {
+                var path = pathEntry.getKey();
+                var pathItem = pathEntry.getValue();
+                var reportedNames = new HashSet<String>();
+
+                var matcher = PATH_PARAM_TOKEN.matcher(path);
+                while (matcher.find()) {
+                    var paramName = matcher.group(1);
+                    if (!CAMEL_CASE_PATTERN.matcher(paramName).matches()
+                            && reportedNames.add(paramName)) {
+                        violations.add(createViolation("paths." + path, paramName));
+                    }
+                }
+
+                for (var opEntry : PathItems.operations(pathItem).entrySet()) {
+                    var method = opEntry.getKey();
+                    var operation = opEntry.getValue();
+                    if (operation.getParameters() == null) {
+                        continue;
+                    }
+                    for (var param : operation.getParameters()) {
+                        if ("path".equals(param.getIn())
+                                && param.getName() != null
+                                && !CAMEL_CASE_PATTERN.matcher(param.getName()).matches()
+                                && reportedNames.add(param.getName())) {
+                            violations.add(
+                                    createViolation(
+                                            "paths."
+                                                    + path
+                                                    + "."
+                                                    + method
+                                                    + ".parameters."
+                                                    + param.getName(),
+                                            param.getName()));
+                        }
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        private Violation createViolation(String location, String paramName) {
+            return new Violation(
+                    name(),
+                    description(),
+                    location,
+                    paramName,
+                    "camelCase path parameter (e.g., userId, orderId)",
+                    "Rename path parameter '" + paramName + "' to camelCase");
+        }
+
+        @Override
+        public String name() {
+            return "pathParametersUseCamelCase";
+        }
+
+        @Override
+        public String description() {
+            return "Path parameters SHOULD use camelCase naming";
+        }
+
+        @Override
+        public RequirementLevel level() {
+            return RequirementLevel.SHOULD;
         }
     }
 }
