@@ -1,0 +1,42 @@
+OPENAPI-STANDARDS-MANIFESTO.md
+  h_15058bfea153ec 330,376,381-382
+docs/ARCHITECTURE.md
+  h_15058bfea153ec 23,36
+openapi-standards-examples/src/test/java/examples/JUnitExtensionExampleTest.java
+  h_15058bfea153ec 5-6,12,14,27-28,31
+openapi-standards-examples/README.md
+  h_15058bfea153ec 3,17,28,53
+README.md
+  h_15058bfea153ec 16,53,56-57
+openapi-standards-core/README.md
+  h_15058bfea153ec 91
+docs/ROADMAP.md
+  h_15058bfea153ec 12,16
+openapi-standards-junit/pom.xml
+  h_15058bfea153ec 14,16-17,26
+openapi-standards-junit/src/test/java/org/acme/openapi/junit/OpenApiStandardsExtensionTest.java
+  h_15058bfea153ec 1,12,24,261-263
+openapi-standards-junit/README.md
+  h_15058bfea153ec 10,32-33
+openapi-standards-examples/pom.xml
+  h_15058bfea153ec 27,30
+pom.xml
+  h_15058bfea153ec 18,57
+openapi-standards-junit/src/main/java/org/acme/openapi/junit/ValidateStandards.java
+  h_15058bfea153ec 1
+openapi-standards-junit/src/main/java/org/acme/openapi/junit/OpenApiSpec.java
+  h_15058bfea153ec 1
+openapi-standards-junit/src/main/java/org/acme/openapi/junit/OpenApiStandardsExtension.java
+  h_15058bfea153ec 1,13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6c05cb3f0c45425dc2bb224ac63c4047cb60eb71",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
