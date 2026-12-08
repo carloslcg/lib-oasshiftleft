@@ -1,0 +1,32 @@
+openapi-standards-core/src/main/java/org/acme/openapi/rules/BulkOperationsRules.java
+  h_15058bfea153ec 31-33,38,107-109,113-115,179-181,185-187,213,216-219,265-267,271-273
+openapi-standards-core/src/main/java/org/acme/openapi/rules/CorsRules.java
+  h_15058bfea153ec 34-36,68-70
+openapi-standards-core/src/main/java/org/acme/openapi/rules/DocumentationRules.java
+  h_15058bfea153ec 113,116-118,179,182-184,250,253-255,291,295-297,361,363,366,368,502-503,508-510
+openapi-standards-core/src/main/java/org/acme/openapi/rules/ErrorFormatRules.java
+  h_15058bfea153ec 33,45,132
+openapi-standards-core/src/main/java/org/acme/openapi/rules/HateoasRules.java
+  h_15058bfea153ec 31-33,38-40,71,78,213-215,219-221,275,277-287,290
+openapi-standards-core/src/main/java/org/acme/openapi/rules/IdempotencyRules.java
+  h_15058bfea153ec 31-33,37-39,97-99,103-105,173-175,179
+openapi-standards-core/src/main/java/org/acme/openapi/rules/SchemaRules.java
+  h_15058bfea153ec 41-44,259-260,359-360,365,465-466,471,524-527,543,592,847
+openapi-standards-core/src/test/java/org/acme/openapi/standards/core/EmptySpecEdgeCasesTest.java
+  h_15058bfea153ec 6-15,176-247
+openapi-standards-examples/src/test/java/examples/EcommerceApiExampleTest.java
+  h_15058bfea153ec 10,47,143,197,229,233-234
+openapi-standards-examples/src/test/java/examples/PetstoreApiStandardsTest.java
+  h_15058bfea153ec 192-194,200
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8448043896a366bf4c2a36b62f35b8a043026548",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
