@@ -1,7 +1,7 @@
 # OAS<< Architecture & As-Built Design
 
 **Version**: 1.0-SNAPSHOT
-**Java**: 25 (`--enable-preview`)
+**Java**: 25
 **Build**: Maven (parent [`pom.xml`](../pom.xml) is the single source of truth for all dependency/plugin versions)
 
 ---

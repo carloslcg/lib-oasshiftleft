@@ -142,7 +142,7 @@ Description: String properties and parameters SHOULD define maxLength
 
 ## ⚙️ Requirements
 
-- **Java 25** (with `--enable-preview`)
+- **Java 25**
 - **Maven 3.9+** (or the included `./mvnw` wrapper)
 
 All dependency and plugin versions are managed centrally in the root [`pom.xml`](pom.xml).
