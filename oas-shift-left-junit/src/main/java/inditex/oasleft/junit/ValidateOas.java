@@ -17,9 +17,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
  * <pre>{@code
  * class ApiContractTest {
  *
- *     @ValidateOas("/petstore-api.yaml")
+ *     @ValidateOas
  *     void apiConformsToInditexStandards() {
- *         // Validates against ApiConvention.INDITEX automatically
+ *         // Auto-discovers openapi.yml (or openapi.yaml) and validates against ApiConvention.INDITEX
  *     }
  * }
  * }</pre>
@@ -50,7 +50,8 @@ public @interface ValidateOas {
     /**
      * Location of the OpenAPI specification (classpath resource starting with {@code /}, file path,
      * or HTTP/HTTPS URL). When omitted on a method, inherits {@code value()} from the enclosing
-     * class's {@link ValidateOas} annotation.
+     * class's {@link ValidateOas} annotation; if still empty, auto-discovers {@code openapi.yml}
+     * (falling back to {@code openapi.yaml}) from the classpath or working directory.
      *
      * @return OpenAPI specification location
      */

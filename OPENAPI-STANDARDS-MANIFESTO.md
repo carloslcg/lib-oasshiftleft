@@ -375,19 +375,16 @@ class ApiStandardsTest {
 
 #### 17.2 Declarative JUnit Extension (`oas-shift-left-junit`)
 
-`@ValidateOas` is meta-annotated with `@Test` and uses `ApiConvention.INDITEX` by default when no explicit category flags are specified:
+`@ValidateOas` is meta-annotated with `@Test`, auto-discovers `openapi.yml` (falling back to `openapi.yaml`) when `value` is omitted, and uses `ApiConvention.INDITEX` by default:
 
 ```java
 import inditex.oasleft.junit.ValidateOas;
 
 class DeclarativeApiStandardsTest {
 
-    @ValidateOas(
-            value = "/openapi.yaml",
-            except = {"/v1/health", "/v1/metrics"},
-            justification = "Public observability endpoints")
+    @ValidateOas
     void apiConformsToInditexConventionByDefault() {
-        // Automatically validates against ApiConvention.INDITEX
+        // Auto-discovers openapi.yml / openapi.yaml and validates against ApiConvention.INDITEX
     }
 }
 ```

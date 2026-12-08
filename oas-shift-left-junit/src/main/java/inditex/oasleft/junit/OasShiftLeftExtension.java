@@ -23,7 +23,6 @@ public class OasShiftLeftExtension implements BeforeAllCallback, BeforeEachCallb
         context.getTestClass()
                 .filter(this::hasClassLevelValidationTarget)
                 .map(testClass -> testClass.getAnnotation(ValidateOas.class))
-                .filter(annotation -> !annotation.value().isEmpty())
                 .ifPresent(annotation -> performValidation(annotation.value(), annotation));
     }
 
@@ -38,9 +37,7 @@ public class OasShiftLeftExtension implements BeforeAllCallback, BeforeEachCallb
                             !methodAnnotation.value().isEmpty()
                                     ? methodAnnotation.value()
                                     : (classAnnotation != null ? classAnnotation.value() : "");
-                    if (!location.isEmpty()) {
-                        performValidation(location, methodAnnotation);
-                    }
+                    performValidation(location, methodAnnotation);
                 });
     }
 
@@ -59,7 +56,9 @@ public class OasShiftLeftExtension implements BeforeAllCallback, BeforeEachCallb
     }
 
     private StandardsBuilder loadSpec(String location, boolean resolveReferences) {
-        if (location.startsWith("http://") || location.startsWith("https://")) {
+        if (location.isEmpty()) {
+            return OasShiftLeft.fromDefault(resolveReferences);
+        } else if (location.startsWith("http://") || location.startsWith("https://")) {
             return OasShiftLeft.fromUrl(location, resolveReferences);
         } else if (location.startsWith("/")) {
             return OasShiftLeft.fromResource(location, resolveReferences);

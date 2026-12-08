@@ -29,7 +29,7 @@ api-sdks/
 ## 🏛️ As-Built Design
 
 ### 1. Core Validation Engine (`oas-shift-left-core`)
-- **Parser (`inditex.oasleft.parser`)**: `OasParser` wraps Swagger Parser v3 (`swagger-parser-v3`) with full `$ref` resolution, exposed through `OasShiftLeft.from(...)`, `fromResource(...)`, `fromUrl(...)`, and `from(OpenAPI)`.
+- **Parser (`inditex.oasleft.parser`)**: `OasParser` wraps Swagger Parser v3 (`swagger-parser-v3`) with full `$ref` resolution, exposed through `OasShiftLeft.fromDefault()` (`openapi.yml` → `openapi.yaml`), `from(...)`, `fromResource(...)`, `fromUrl(...)`, and `from(OpenAPI)`.
 - **Fluent DSL (`inditex.oasleft.standards`)**: `StandardsBuilder` exposes **81 validation rules** (80 single-spec rules returning `ExceptionalRule` for `.except("/path/*").withJustification(...)`, plus `detectBreakingChanges()` for cross-version checks via `validate(oldSpec)`), built-in convention profiles (`ApiConvention.INDITEX` default, `MANIFESTO`, `NONE`), Inditex-style grading (`score()` → `ValidationScore` `A+`–`D`), and `checkCustom(...)`. See [`docs/RULES.md`](RULES.md).
 - **Execution & Reporting (`inditex.oasleft.engine`, `inditex.oasleft.violations`)**: `RuleExecutor` evaluates registered rules against `ValidationContext`, filters justified path exceptions, and formats grouped reports via `ViolationFormatter` and `OasValidationException`.
 

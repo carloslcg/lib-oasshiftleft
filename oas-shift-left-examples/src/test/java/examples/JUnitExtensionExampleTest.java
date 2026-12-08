@@ -22,13 +22,15 @@ class JUnitExtensionExampleTest {
             System.getLogger(JUnitExtensionExampleTest.class.getName());
 
     @Nested
-    @DisplayName("Example 1: Single-Annotation Default Inditex Validation (No @Test Needed)")
+    @DisplayName("Example 1: Zero-Argument Default Validation (No File Path, No @Test Needed)")
     class DefaultInditexConventionExample {
 
-        @ValidateOas("/petstore-api.yaml")
-        @DisplayName("Validates against ApiConvention.INDITEX with a single annotation")
-        void shouldValidateWithDefaultInditexConvention() {
-            LOGGER.log(Level.INFO, "✅ Petstore API conforms to default Inditex convention!");
+        @ValidateOas
+        @DisplayName("Auto-discovers openapi.yml and validates against ApiConvention.INDITEX")
+        void shouldValidateWithDefaultOpenApiFileAndInditexConvention() {
+            LOGGER.log(
+                    Level.INFO,
+                    "✅ Default openapi.yml conforms to ApiConvention.INDITEX automatically!");
         }
     }
 

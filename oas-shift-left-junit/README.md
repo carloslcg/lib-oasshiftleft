@@ -16,7 +16,7 @@ Declarative, single-annotation JUnit extension (`@ValidateOas` + `OasShiftLeftEx
 
 `@ValidateOas` is meta-annotated with `@Test` and `@ExtendWith(OasShiftLeftExtension.class)`, so test methods only need `@ValidateOas` (no separate `@Test` annotation required):
 
-- `value` — Classpath resource (`"/api.yaml"`), file path (`"src/main/resources/api.yaml"`), or URL (`"https://..."`). When omitted on a method, inherits `value` from the enclosing class's `@ValidateOas`.
+- `value` — Optional OpenAPI specification location: classpath resource (`"/api.yaml"`), file path (`"src/main/resources/api.yaml"`), or URL (`"https://..."`). When omitted, inherits `value` from the enclosing class's `@ValidateOas`; if still empty, auto-discovers **`openapi.yml`** (falling back to **`openapi.yaml`**) from the classpath or working directory.
 - `resolveReferences = true` — Whether to resolve `$ref` references.
 - `convention = ApiConvention.INDITEX` — Default convention profile applied when no explicit category flags are set.
 - Category flags: `structural`, `operational`, `security`, `documentation`, `advanced`, or `all = true`.
@@ -25,14 +25,14 @@ Declarative, single-annotation JUnit extension (`@ValidateOas` + `OasShiftLeftEx
 
 ## Usage Examples
 
-### 1. Default Inditex Convention (One Annotation, No `@Test` Needed)
+### 1. Zero-Argument Default Validation (`openapi.yml` → `openapi.yaml`, No `@Test` Needed)
 
 ```java
 import inditex.oasleft.junit.ValidateOas;
 
-class PetstoreApiContractTest {
+class ApiContractTest {
 
-    @ValidateOas("/petstore-api.yaml")
+    @ValidateOas
     void apiConformsToInditexConvention() {}
 }
 ```

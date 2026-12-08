@@ -45,21 +45,23 @@ Fixing an OpenAPI contract flaw **during `./mvnw test` takes 10 seconds**. Fixin
 
 ## 🚀 Quick Start (3 Ways to Shift Left)
 
-### 1. Single-Annotation JUnit Check (`oas-shift-left-junit`)
+### 1. Zero-Config JUnit Check (`oas-shift-left-junit`)
 
-`@ValidateOas` is meta-annotated with `@Test`, so **one import and one annotation** is all you need—it validates your specification against **`ApiConvention.INDITEX` by default**:
+`@ValidateOas` is meta-annotated with `@Test`, auto-discovers **`openapi.yml`** (falling back to **`openapi.yaml`**) from your classpath or project root, and enforces **`ApiConvention.INDITEX` by default**:
 
 ```java
 import inditex.oasleft.junit.ValidateOas;
 
 class ApiContractTest {
 
-    @ValidateOas("/petstore-api.yaml")
+    @ValidateOas
     void contractMeetsInditexStandardsBeforeCommit() {
-        // Fails fast in IDE and ./mvnw test with actionable remediation guidance
+        // Zero arguments. Zero @Test boilerplate. Fails fast in IDE & ./mvnw test.
     }
 }
 ```
+
+Need a custom path? Pass it directly: `@ValidateOas("/petstore-api.yaml")`.
 
 ### 2. Local API Scoring & Severity Gates (`A+` to `D`)
 

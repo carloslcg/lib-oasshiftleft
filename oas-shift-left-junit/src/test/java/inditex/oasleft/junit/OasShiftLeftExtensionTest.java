@@ -20,6 +20,10 @@ class OasShiftLeftExtensionTest implements WithAssertions {
     @DisplayName("Valid API Compliance Tests (Zero @Test Boilerplate)")
     class ValidApiTests {
 
+        @ValidateOas
+        @DisplayName("should auto-discover default openapi.yml with zero arguments")
+        void shouldAutoDiscoverDefaultOpenApiYml() {}
+
         @ValidateOas(value = "/fixtures/valid-api.yaml", structural = true)
         @DisplayName("should pass structural validation for compliant API")
         void shouldPassStructuralValidation() {}

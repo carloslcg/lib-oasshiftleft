@@ -4,9 +4,14 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.parser.OpenAPIV3Parser;
 import io.swagger.v3.parser.core.models.ParseOptions;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 
 /** Wrapper around Swagger Parser for loading OpenAPI specs. */
 public final class OasParser {
+
+    static final List<String> DEFAULT_FILENAMES = List.of("openapi.yml", "openapi.yaml");
 
     private static final ParseOptions RESOLVED_OPTIONS = createParseOptions(true);
     private static final ParseOptions UNRESOLVED_OPTIONS = createParseOptions(false);
@@ -69,21 +74,9 @@ public final class OasParser {
      * @throws OasParseException if parsing fails
      */
     public static OpenAPI parseResource(String resourcePath, boolean resolveReferences) {
-        try (var is = OasParser.class.getResourceAsStream(resourcePath)) {
-            if (is == null) {
-                throw new OasParseException("Resource not found: " + resourcePath);
-            }
-
-            var content = new String(is.readAllBytes());
-            var result =
-                    new OpenAPIV3Parser()
-                            .readContents(content, null, optionsFor(resolveReferences));
-            return validateAndReturn(result, resourcePath);
-        } catch (OasParseException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new OasParseException("Failed to parse resource: " + resourcePath, e);
-        }
+        var normalized = resourcePath.startsWith("/") ? resourcePath.substring(1) : resourcePath;
+        return parseResourceFromLoader(
+                OasParser.class.getClassLoader(), normalized, resourcePath, resolveReferences);
     }
 
     /**
@@ -107,6 +100,70 @@ public final class OasParser {
      */
     public static OpenAPI parseUrl(String url, boolean resolveReferences) {
         return parse(url, resolveReferences);
+    }
+
+    /**
+     * Discover and parse the default OpenAPI specification ({@code openapi.yml}, falling back to
+     * {@code openapi.yaml}) from the classpath or current working directory.
+     *
+     * @return Parsed OpenAPI object
+     * @throws OasParseException if no default spec is found or parsing fails
+     */
+    public static OpenAPI parseDefault() {
+        return parseDefault(true);
+    }
+
+    /**
+     * Discover and parse the default OpenAPI specification ({@code openapi.yml}, falling back to
+     * {@code openapi.yaml}) from the classpath or current working directory.
+     *
+     * @param resolveReferences Whether to resolve {@code $ref} references
+     * @return Parsed OpenAPI object
+     * @throws OasParseException if no default spec is found or parsing fails
+     */
+    public static OpenAPI parseDefault(boolean resolveReferences) {
+        return parseDefault(Path.of(""), OasParser.class.getClassLoader(), resolveReferences);
+    }
+
+    static OpenAPI parseDefault(Path baseDir, ClassLoader classLoader, boolean resolveReferences) {
+        for (var filename : DEFAULT_FILENAMES) {
+            if (classLoader.getResource(filename) != null) {
+                return parseResourceFromLoader(
+                        classLoader, filename, "/" + filename, resolveReferences);
+            }
+        }
+        for (var filename : DEFAULT_FILENAMES) {
+            var candidate = baseDir.resolve(filename);
+            if (Files.isRegularFile(candidate)) {
+                return parse(candidate.toString(), resolveReferences);
+            }
+        }
+        throw new OasParseException(
+                "No default OpenAPI specification found. Looked for classpath:/openapi.yml,"
+                        + " classpath:/openapi.yaml, openapi.yml, openapi.yaml. Specify a path"
+                        + " explicitly via @ValidateOas(\"/path/to/spec.yaml\") or"
+                        + " OasShiftLeft.fromResource(\"/path/to/spec.yaml\").");
+    }
+
+    private static OpenAPI parseResourceFromLoader(
+            ClassLoader classLoader,
+            String resourceName,
+            String displayName,
+            boolean resolveReferences) {
+        try (var is = classLoader.getResourceAsStream(resourceName)) {
+            if (is == null) {
+                throw new OasParseException("Resource not found: " + displayName);
+            }
+            var content = new String(is.readAllBytes());
+            var result =
+                    new OpenAPIV3Parser()
+                            .readContents(content, null, optionsFor(resolveReferences));
+            return validateAndReturn(result, displayName);
+        } catch (OasParseException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new OasParseException("Failed to parse resource: " + displayName, e);
+        }
     }
 
     private static OpenAPI validateAndReturn(SwaggerParseResult result, String source) {

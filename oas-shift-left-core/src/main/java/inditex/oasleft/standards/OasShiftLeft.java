@@ -12,6 +12,21 @@ public final class OasShiftLeft {
     private OasShiftLeft() {}
 
     /**
+     * Discover and load the default OpenAPI specification ({@code openapi.yml}, falling back to
+     * {@code openapi.yaml}) from the classpath or current working directory.
+     *
+     * @return StandardsBuilder for fluent validation
+     */
+    public static StandardsBuilder fromDefault() {
+        return fromDefault(true);
+    }
+
+    public static StandardsBuilder fromDefault(boolean resolveReferences) {
+        var spec = OasParser.parseDefault(resolveReferences);
+        return new StandardsBuilder(spec);
+    }
+
+    /**
      * Load OpenAPI specification from file path. Supports YAML and JSON formats.
      *
      * @param specPath Path to OpenAPI spec file
