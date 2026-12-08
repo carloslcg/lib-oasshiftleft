@@ -2,16 +2,16 @@ package examples;
 
 import static java.lang.System.Logger.Level;
 
-import org.acme.openapi.junit5.OpenApiSpec;
-import org.acme.openapi.junit5.ValidateStandards;
+import org.acme.openapi.junit.OpenApiSpec;
+import org.acme.openapi.junit.ValidateStandards;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /**
- * Examples demonstrating JUnit5 Extension usage for OpenAPI Standards validation.
+ * Examples demonstrating JUnit Extension usage for OpenAPI Standards validation.
  *
- * <p>The {@link org.acme.openapi.junit5.OpenApiStandardsExtension} provides annotation-driven
+ * <p>The {@link org.acme.openapi.junit.OpenApiStandardsExtension} provides annotation-driven
  * validation that runs automatically before your tests.
  *
  * <p>Benefits:
@@ -24,11 +24,11 @@ import org.junit.jupiter.api.Test;
  *   <li>✅ Class-level or method-level annotations
  * </ul>
  */
-@DisplayName("JUnit5 Extension Usage Examples")
-class JUnit5ExtensionExampleTest {
+@DisplayName("JUnit Extension Usage Examples")
+class JUnitExtensionExampleTest {
 
     private static final System.Logger LOGGER =
-            System.getLogger(JUnit5ExtensionExampleTest.class.getName());
+            System.getLogger(JUnitExtensionExampleTest.class.getName());
 
     // Example 1: Complete API Validation
 

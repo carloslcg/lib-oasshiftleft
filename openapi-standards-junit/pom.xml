@@ -11,10 +11,10 @@
         <version>1.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>openapi-standards-junit5</artifactId>
+    <artifactId>openapi-standards-junit</artifactId>
 
-    <name>OpenAPI Standards JUnit5 Extension</name>
-    <description>JUnit5 extension for annotation-driven OpenAPI standards validation</description>
+    <name>OpenAPI Standards JUnit Extension</name>
+    <description>JUnit extension for annotation-driven OpenAPI standards validation</description>
 
     <dependencies>
         <!-- Core OpenAPI Standards Framework -->
@@ -23,7 +23,7 @@
             <artifactId>openapi-standards-core</artifactId>
         </dependency>
 
-        <!-- JUnit5 Extension API -->
+        <!-- JUnit Extension API -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-api</artifactId>

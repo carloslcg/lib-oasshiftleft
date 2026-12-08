@@ -1,4 +1,4 @@
-package org.acme.openapi.junit5;
+package org.acme.openapi.junit;
 
 import static org.assertj.core.api.Assertions.*;
 
@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /**
- * Comprehensive tests for JUnit5 OpenAPI Standards Extension.
+ * Comprehensive tests for JUnit OpenAPI Standards Extension.
  *
  * <p>This test suite validates that the {@link OpenApiStandardsExtension} correctly:
  *
@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  *   <li>Works with both class-level and method-level annotations
  * </ul>
  */
-@DisplayName("JUnit5 OpenAPI Standards Extension Tests")
+@DisplayName("JUnit OpenAPI Standards Extension Tests")
 class OpenApiStandardsExtensionTest implements WithAssertions {
 
     // Valid API Tests - Should Pass
@@ -258,9 +258,9 @@ class OpenApiStandardsExtensionTest implements WithAssertions {
         @Test
         @OpenApiSpec("/fixtures/valid-api.yaml")
         @ValidateStandards(all = true)
-        @DisplayName("should integrate with JUnit5 test lifecycle")
-        void shouldIntegrateWithJUnit5() {
-            // Extension integrates seamlessly with JUnit5
+        @DisplayName("should integrate with JUnit test lifecycle")
+        void shouldIntegrateWithJUnit() {
+            // Extension integrates seamlessly with JUnit
             // Validation happens automatically in beforeAll/beforeEach
         }
 

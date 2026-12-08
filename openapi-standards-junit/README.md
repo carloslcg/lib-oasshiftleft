@@ -7,7 +7,7 @@ Declarative, annotation-driven JUnit extension (`OpenApiStandardsExtension`) for
 ```xml
 <dependency>
     <groupId>org.acme</groupId>
-    <artifactId>openapi-standards-junit5</artifactId>
+    <artifactId>openapi-standards-junit</artifactId>
     <scope>test</scope>
 </dependency>
 ```
@@ -29,8 +29,8 @@ Declarative, annotation-driven JUnit extension (`OpenApiStandardsExtension`) for
 ### Validate All Categories
 
 ```java
-import org.acme.openapi.junit5.OpenApiSpec;
-import org.acme.openapi.junit5.ValidateStandards;
+import org.acme.openapi.junit.OpenApiSpec;
+import org.acme.openapi.junit.ValidateStandards;
 import org.junit.jupiter.api.Test;
 
 @OpenApiSpec("/ecommerce-api-complete.yaml")

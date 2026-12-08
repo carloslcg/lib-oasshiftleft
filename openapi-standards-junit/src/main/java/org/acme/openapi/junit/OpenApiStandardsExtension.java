@@ -1,4 +1,4 @@
-package org.acme.openapi.junit5;
+package org.acme.openapi.junit;
 
 import java.util.Optional;
 import org.acme.openapi.standards.ApiConvention;
@@ -10,7 +10,7 @@ import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 /**
- * JUnit5 extension for automatic OpenAPI standards validation.
+ * JUnit extension for automatic OpenAPI standards validation.
  *
  * <p>This extension automatically validates OpenAPI specifications against configured standards
  * when tests are executed.

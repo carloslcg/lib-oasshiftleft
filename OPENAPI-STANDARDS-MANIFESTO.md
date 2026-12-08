@@ -327,7 +327,7 @@ Per [RFC 8288 (Web Linking)](https://www.rfc-editor.org/rfc/rfc8288):
 
 ## Validation Framework, Conventions & Scoring
 
-### 17. Fluent API, Inditex Convention & JUnit 5 Extension
+### 17. Fluent API, Inditex Convention & JUnit Extension
 
 #### 17.1 Applying the Inditex Convention & Scoring (`openapi-standards-core`)
 
@@ -373,13 +373,13 @@ class ApiStandardsTest {
 }
 ```
 
-#### 17.2 Declarative JUnit Extension (`openapi-standards-junit5`)
+#### 17.2 Declarative JUnit Extension (`openapi-standards-junit`)
 
 `@ValidateStandards` uses `ApiConvention.INDITEX` by default when no explicit category flags are specified:
 
 ```java
-import org.acme.openapi.junit5.OpenApiSpec;
-import org.acme.openapi.junit5.ValidateStandards;
+import org.acme.openapi.junit.OpenApiSpec;
+import org.acme.openapi.junit.ValidateStandards;
 import org.junit.jupiter.api.Test;
 
 @OpenApiSpec(value = "/openapi.yaml", resolveReferences = true)

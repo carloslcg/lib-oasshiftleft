@@ -1,6 +1,6 @@
 # OpenAPI Standards Examples
 
-Runnable examples demonstrating OpenAPI 3.x standards validation using both the fluent Java API (`openapi-standards-core`) and JUnit annotations (`openapi-standards-junit5`).
+Runnable examples demonstrating OpenAPI 3.x standards validation using both the fluent Java API (`openapi-standards-core`) and JUnit annotations (`openapi-standards-junit`).
 
 ## Sample Specifications (`src/test/resources/`)
 
@@ -14,7 +14,7 @@ Runnable examples demonstrating OpenAPI 3.x standards validation using both the 
 
 - `EcommerceApiExampleTest` — Validates `ecommerce-api-complete.yaml` (passes) and inspects violations in `ecommerce-api-violations.yaml`.
 - `PetstoreApiStandardsTest` — Fluent API validation against `petstore-api.yaml`.
-- `JUnit5ExtensionExampleTest` — Declarative `@OpenApiSpec` + `@ValidateStandards` usage.
+- `JUnitExtensionExampleTest` — Declarative `@OpenApiSpec` + `@ValidateStandards` usage.
 
 ## Running the Examples
 
@@ -25,7 +25,7 @@ Runnable examples demonstrating OpenAPI 3.x standards validation using both the 
 # Run a specific suite
 ./mvnw test -pl openapi-standards-examples -Dtest=EcommerceApiExampleTest
 ./mvnw test -pl openapi-standards-examples -Dtest=PetstoreApiStandardsTest
-./mvnw test -pl openapi-standards-examples -Dtest=JUnit5ExtensionExampleTest
+./mvnw test -pl openapi-standards-examples -Dtest=JUnitExtensionExampleTest
 ```
 
 ## Quick Example
@@ -50,4 +50,4 @@ OpenApiStandards.fromResource("/ecommerce-api-complete.yaml")
 - [Project Overview](../README.md)
 - [Complete Rule Reference (59 Rules)](../docs/RULES.md)
 - [OpenAPI Standards Core](../openapi-standards-core/README.md)
-- [JUnit Extension](../openapi-standards-junit5/README.md)
+- [JUnit Extension](../openapi-standards-junit/README.md)

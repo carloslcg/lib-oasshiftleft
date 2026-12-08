@@ -15,7 +15,7 @@
 
     <modules>
         <module>openapi-standards-core</module>
-        <module>openapi-standards-junit5</module>
+        <module>openapi-standards-junit</module>
         <module>openapi-standards-examples</module>
     </modules>
 
@@ -54,7 +54,7 @@
             </dependency>
             <dependency>
                 <groupId>org.acme</groupId>
-                <artifactId>openapi-standards-junit5</artifactId>
+                <artifactId>openapi-standards-junit</artifactId>
                 <version>${project.version}</version>
             </dependency>
 

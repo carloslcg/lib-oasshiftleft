@@ -13,7 +13,7 @@ A **TDD-driven Java 25 framework** for enforcing OpenAPI 3.x design standards ag
 | Module | Description | Documentation |
 |--------|-------------|---------------|
 | `openapi-standards-core` | Fluent validation DSL (`OpenApiStandards` / `StandardsBuilder`), `ApiConvention`, `ValidationScore`, and 81 rules. | [README](openapi-standards-core/README.md) |
-| `openapi-standards-junit5` | Annotation-driven JUnit extension (`@OpenApiSpec`, `@ValidateStandards` with `ApiConvention.INDITEX` default). | [README](openapi-standards-junit5/README.md) |
+| `openapi-standards-junit` | Annotation-driven JUnit extension (`@OpenApiSpec`, `@ValidateStandards` with `ApiConvention.INDITEX` default). | [README](openapi-standards-junit/README.md) |
 | `openapi-standards-examples` | Compliant and non-compliant OpenAPI specs with runnable test suites. | [README](openapi-standards-examples/README.md) |
 
 ---
@@ -50,11 +50,11 @@ OpenApiStandards.from("path/to/openapi.yaml")
     .validate();
 ```
 
-### 2. Declarative JUnit Annotations (`openapi-standards-junit5`)
+### 2. Declarative JUnit Annotations (`openapi-standards-junit`)
 
 ```java
-import org.acme.openapi.junit5.OpenApiSpec;
-import org.acme.openapi.junit5.ValidateStandards;
+import org.acme.openapi.junit.OpenApiSpec;
+import org.acme.openapi.junit.ValidateStandards;
 import org.junit.jupiter.api.Test;
 
 @OpenApiSpec("/petstore-api.yaml")

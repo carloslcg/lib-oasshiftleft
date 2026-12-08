@@ -88,5 +88,5 @@ OpenApiStandards.from("api.yaml")
 
 - [Complete Rule Reference (59 Rules)](../docs/RULES.md)
 - [OpenAPI Standards Manifesto](../OPENAPI-STANDARDS-MANIFESTO.md)
-- [JUnit Extension](../openapi-standards-junit5/README.md)
+- [JUnit Extension](../openapi-standards-junit/README.md)
 - [Examples](../openapi-standards-examples/README.md)

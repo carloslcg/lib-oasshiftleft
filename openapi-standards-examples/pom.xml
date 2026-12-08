@@ -24,10 +24,10 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- JUnit5 Extension -->
+        <!-- JUnit Extension -->
         <dependency>
             <groupId>org.acme</groupId>
-            <artifactId>openapi-standards-junit5</artifactId>
+            <artifactId>openapi-standards-junit</artifactId>
             <scope>test</scope>
         </dependency>
 
