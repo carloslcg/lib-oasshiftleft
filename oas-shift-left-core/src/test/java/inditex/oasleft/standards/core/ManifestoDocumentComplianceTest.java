@@ -2,17 +2,25 @@ package inditex.oasleft.standards.core;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import inditex.oasleft.standards.OasShiftLeft;
+import io.swagger.v3.oas.models.OpenAPI;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /**
- * Verifies that {@code OPENAPI-STANDARDS-MANIFESTO.md} and {@code docs/RULES.md} stay synchronized
- * with all 81 implemented validation rules and modern OpenAPI 3.1 / RFC / Inditex conventions.
+ * Verifies that {@code docs/RULES.md} and {@code docs/GUIDE.md} stay synchronized with all 81
+ * implemented validation rules, live {@code ApiConvention} profile sizes, and modern OpenAPI 3.1 /
+ * RFC / Inditex conventions.
  */
 class ManifestoDocumentComplianceTest {
+
+    private static final Pattern RULE_ROW_PATTERN =
+            Pattern.compile(
+                    "^\\|\\s*`([A-Z]+-\\d+)`\\s*\\|[^|]+\\|[^|]+\\|[^|]+\\|[^|]+\\|([^|]+)\\|");
 
     private static final List<String> ALL_RULE_METHODS =
             List.of(
@@ -21,7 +29,7 @@ class ManifestoDocumentComplianceTest {
                     "pathSegmentsMustUseKebabCase",
                     "pathParametersUseCamelCase",
                     "maximumDepth",
-                    "checkVersioning",
+                    "pathsMustIncludeVersion",
                     "infoVersionUsesSemVer",
                     "detectBreakingChanges",
                     "noInlineSchemas",
@@ -113,54 +121,74 @@ class ManifestoDocumentComplianceTest {
     }
 
     @Test
-    void manifestoAndRulesCatalog_shouldDocumentAll81ImplementedRulesWithRuleIds()
+    void rulesCatalog_shouldDocumentAll81ImplementedRulesAndMatchLiveProfileCounts()
             throws IOException {
-        var manifesto = Files.readString(resolveRepoFile("OPENAPI-STANDARDS-MANIFESTO.md"));
         var rulesDoc = Files.readString(resolveRepoFile("docs/RULES.md"));
 
         assertThat(ALL_RULE_METHODS).hasSize(81);
 
         for (var ruleMethod : ALL_RULE_METHODS) {
-            assertThat(manifesto)
-                    .as("Manifesto should document rule method: %s", ruleMethod)
-                    .contains(ruleMethod);
             assertThat(rulesDoc)
                     .as("docs/RULES.md should document rule method: %s", ruleMethod)
                     .contains(ruleMethod);
         }
 
-        // Verify stable Rule ID prefixes are present in both documents
         for (var prefix : List.of("STR-001", "OPS-001", "SEC-001", "DOC-001", "ADV-001")) {
-            assertThat(manifesto).contains(prefix);
             assertThat(rulesDoc).contains(prefix);
         }
+
+        var totalRows = 0;
+        var inditexRows = 0;
+        var manifestoRows = 0;
+        for (var line : rulesDoc.lines().toList()) {
+            var matcher = RULE_ROW_PATTERN.matcher(line);
+            if (matcher.find()) {
+                totalRows++;
+                var profiles = matcher.group(2);
+                if (profiles.contains("`INDITEX`")) {
+                    inditexRows++;
+                }
+                if (profiles.contains("`MANIFESTO`")) {
+                    manifestoRows++;
+                }
+            }
+        }
+
+        var liveInditexCount =
+                OasShiftLeft.from(new OpenAPI()).useInditexConvention().score().totalRules();
+        var liveManifestoCount =
+                OasShiftLeft.from(new OpenAPI()).useManifestoConvention().score().totalRules();
+
+        assertThat(totalRows).isEqualTo(81);
+        assertThat(inditexRows).isEqualTo(liveInditexCount);
+        assertThat(manifestoRows).isEqualTo(liveManifestoCount);
     }
 
     @Test
-    void manifesto_shouldUseModernRfcsOpenApi31AndActualApiNames() throws IOException {
-        var manifesto = Files.readString(resolveRepoFile("OPENAPI-STANDARDS-MANIFESTO.md"));
+    void rulesAndGuide_shouldUseModernRfcsOpenApi31AndActualApiNames() throws IOException {
+        var rulesDoc = Files.readString(resolveRepoFile("docs/RULES.md"));
+        var guideDoc = Files.readString(resolveRepoFile("docs/GUIDE.md"));
 
-        // Modernized RFCs
-        assertThat(manifesto)
+        assertThat(rulesDoc)
                 .contains("RFC 9110")
                 .contains("RFC 9457")
                 .contains("RFC 8594")
                 .contains("RFC 8288")
-                .doesNotContain("nullable: true");
-
-        // Actual API names instead of fictional legacy classes/methods
-        assertThat(manifesto)
-                .contains("validateMustOnly()")
-                .contains("ViolationFormatter.formatJson")
                 .contains("ApiConvention.INDITEX")
                 .contains("useInditexConvention()")
                 .contains("ValidationScore")
                 .contains("@ValidateOas")
+                .doesNotContain("nullable: true")
                 .doesNotContain("ResourceNamingRule.")
                 .doesNotContain("HttpMethodRule.")
                 .doesNotContain("StatusCodeRule.")
                 .doesNotContain("ErrorFormatRule.")
                 .doesNotContain(".checkSchemas()")
                 .doesNotContain(".exceptPath(");
+
+        assertThat(guideDoc)
+                .contains("validateMustOnly()")
+                .contains("ViolationFormatter.formatJson")
+                .contains("@ValidateOas");
     }
 }

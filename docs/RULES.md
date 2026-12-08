@@ -1,18 +1,26 @@
-# OpenAPI Standards — Complete Rule Reference
+# OpenAPI Standards Manifesto & Rule Reference
 
-This is the authoritative catalog of all **81 validation rules** implemented in `oas-shift-left-core` (`StandardsBuilder`), aligned with the [OpenAPI Standards Manifesto](../OPENAPI-STANDARDS-MANIFESTO.md) and the **Inditex API Convention (`ApiConvention.INDITEX`)**.
+This document is the single source of truth for **all 81 validation rules** (`STR-*`, `OPS-*`, `SEC-*`, `DOC-*`, `ADV-*`) implemented in `oas-shift-left-core` (`StandardsBuilder`), aligned with OpenAPI 3.1, modern IETF RFCs (`RFC 9110`, `RFC 9457`, `RFC 8594`, `RFC 8288`), and the **Inditex API Convention (`ApiConvention.INDITEX`)**.
 
-All single-spec rule methods return `StandardsBuilder` directly for flat chaining (optional `.checkX()` category markers remain supported for readability). Call `.except("/path/*").withJustification("...")` immediately after a rule for a rule-scoped waiver, or `.exceptAll("/path/*").withJustification("...")` for an order-independent global waiver. Custom organization rules can also be registered via `.checkCustom(name, openApi -> ...)`.
+---
 
-**Verification Mode**:
-- **Static**: 100% deterministically verifiable from the OpenAPI structure alone.
-- **Heuristic**: Infers semantic intent from paths, descriptions, or naming patterns (see [Handling Heuristic False Positives](ADOPTION-GUIDE.md#31-handling-heuristic-false-positives)).
+## Governance & Requirement Levels
 
-**Profile Membership Summary**:
-- `INDITEX` (`ApiConvention.INDITEX` / `useInditexConvention()` / `@ValidateOas` default / `all = true`): **51 rules** (including 7 Heuristic rules: 5 `MUST`/`MUST NOT`, 2 `SHOULD`).
-- `MANIFESTO` (`ApiConvention.MANIFESTO` / `useManifestoConvention()`): **30 rules** (29 shared with `INDITEX`, plus `STR-019` instead of `STR-020`).
-- `@ValidateOas` category flags: `structural` (**7/23**), `operational` (**12/26**), `security` (**5/12**), `documentation` (**4/8**), `advanced` (**6/12**).
-- `Opt-in`: Enabled explicitly via `StandardsBuilder` fluent methods (not active in default conventions or category flags).
+Requirement keywords (`MUST`, `MUST NOT`, `SHOULD`, `SHOULD NOT`, `MAY`) follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119):
+
+- **`MUST` / `MUST NOT`**: Non-negotiable contract, security, and interoperability requirements.
+- **`SHOULD` / `SHOULD NOT`**: Strong defaults. Deviations require an explicit waiver (`.except("/v1/path").withJustification("...")` or `@ValidateOas(except = ..., justification = ...)`) reviewed in pull requests.
+- **Deprecation Policy**: Major API versions and deprecated endpoints MUST provide at least a **6-month deprecation window** communicated via `Deprecation` and `Sunset` (RFC 8594) headers before removal.
+- **Verification Mode**:
+  - **Static**: 100% deterministically verifiable from the OpenAPI structure alone.
+  - **Heuristic**: Infers semantic intent from paths, descriptions, or naming patterns (see [Waivers & Heuristic Rules](GUIDE.md#waivers-heuristic-rules--wildcard-matching)).
+
+### Profile Membership Summary
+
+- **`INDITEX`** (`ApiConvention.INDITEX` / `useInditexConvention()` / `@ValidateOas` default / `all = true`): **51 rules** — Inditex REST naming, OWASP input bounds, OAuth2 hardening, and documentation (includes 7 Heuristic rules: 5 `MUST`/`MUST NOT`, 2 `SHOULD`).
+- **`MANIFESTO`** (`ApiConvention.MANIFESTO` / `useManifestoConvention()`): **30 rules** — vendor-neutral baseline profile from this Manifesto (29 shared with `INDITEX`, plus flexible `STR-019` query naming instead of strict Inditex `STR-020`).
+- **`@ValidateOas` category flags**: `structural` (**7/23**), `operational` (**12/26**), `security` (**5/12**), `documentation` (**4/8**), `advanced` (**6/12**).
+- **`Opt-in`**: Enabled explicitly via `StandardsBuilder` fluent methods.
 
 ---
 
@@ -36,7 +44,7 @@ score            = round2(clamp(0.0, 100.0, 100.0 - deduction))
 | `C` (`Grade.C`) | `50.0 – 74.99` | Needs Improvement | `1` |
 | `D` (`Grade.D`) | `< 50.0` | Poor | Lowest (`0`) |
 
-> **Important**: `Grade` enums are ordered lowest-to-highest (`D < C < B < A < A_PLUS`), so `score.grade().isAtLeast(Grade.A)` and AssertJ `isGreaterThanOrEqualTo(Grade.A)` work intuitively. Compatibility rules (`STR-007` `detectBreakingChanges`) are evaluated separately from `score()`.
+`Grade` constants are ordered lowest-to-highest (`D < C < B < A < A_PLUS`), so `score.grade().isAtLeast(Grade.A)` and AssertJ `isGreaterThanOrEqualTo(Grade.A)` work intuitively. Compatibility rules (`STR-007`) are evaluated separately from `score()`.
 
 ---
 
@@ -60,13 +68,50 @@ score            = round2(clamp(0.0, 100.0, 100.0 - deduction))
 | `STR-009` | `checkSchema()` | `allSchemasNamed()` | SHOULD | Heuristic | `INDITEX`, `MANIFESTO`, `structural` | Component schemas use meaningful, non-generic names. |
 | `STR-010` | `checkSchema()` | `schemaPropertiesUseCamelCase()` | SHOULD | Static | `INDITEX` | Schema property names use `camelCase`. |
 | `STR-011` | `checkSchema()` | `schemasAvoidDtoSuffix()` | SHOULD | Static | `INDITEX` | Schema names do not end with `DTO`/`Dto` suffixes. |
-| `STR-012` | `checkSchema()` | `stringsHaveMaxLength()` | SHOULD | Static | `INDITEX` | String properties and parameters define `maxLength` (mitigates OWASP resource exhaustion). |
+| `STR-012` | `checkSchema()` | `stringsHaveMaxLength()` | SHOULD | Static | `INDITEX` | String properties and parameters define `maxLength` (mitigates OWASP API4 resource exhaustion). |
 | `STR-013` | `checkSchema()` | `numbersHaveMinMax()` | SHOULD | Static | `INDITEX` | Numeric properties define `minimum` and `maximum` bounds. |
 | `STR-014` | `checkSchema()` | `arraysHaveMaxItems()` | SHOULD | Static | `INDITEX` | Array schemas and properties define `maxItems`. |
 | `STR-015` | `checkSchema()` | `noEmptySchemas()` | MUST | Static | `INDITEX` | Component schemas and response headers do not use empty `{}` schemas. |
 | `STR-016` | `checkSchema()` | `allParametersHaveSchema()` | MUST | Static | `INDITEX` | All parameters (path, query, header, cookie) define a typed schema or content. |
 | `STR-017` | `checkSchema()` | `responsesHaveSchema()` | MUST | Static | `INDITEX` | All responses (except `204` and `304`) define a response schema. |
 | `STR-018` | `checkSchema()` | `objectsDefineAdditionalProperties()` | SHOULD | Static | `INDITEX` | Object schemas explicitly set `additionalProperties: false`. |
+
+Reference OWASP-bounded schema (satisfies `STR-008`–`STR-018`, `DOC-005`, `DOC-007`):
+
+```yaml
+components:
+  schemas:
+    User:
+      type: object
+      description: Domain representation of a user account
+      additionalProperties: false
+      required: [id, email]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique user identifier
+          example: 550e8400-e29b-41d4-a716-446655440000
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: User email address
+          example: user@example.com
+        age:
+          type: integer
+          minimum: 18
+          maximum: 150
+          description: User age in years
+          example: 30
+        roles:
+          type: array
+          maxItems: 20
+          description: Assigned role identifiers
+          items:
+            type: string
+            maxLength: 50
+```
 
 ### Query Parameter Conventions
 | Rule ID | Grouping Method | Rule Method | Severity | Mode | Profiles | Summary |
@@ -99,7 +144,7 @@ score            = round2(clamp(0.0, 100.0, 100.0 - deduction))
 ### Error Format & Content Negotiation
 | Rule ID | Grouping Method | Rule Method | Severity | Mode | Profiles | Summary |
 |---------|-----------------|-------------|----------|------|----------|---------|
-| `OPS-012` | `checkErrorFormat()` | `allErrorResponsesUseStandardSchema()` | SHOULD | Static | `INDITEX`, `MANIFESTO` | `4xx`/`5xx` responses (`application/problem+json` or `application/json`) reference a standard Error/Problem schema. |
+| `OPS-012` | `checkErrorFormat()` | `allErrorResponsesUseStandardSchema()` | SHOULD | Static | `INDITEX`, `MANIFESTO` | `4xx`/`5xx` responses (`application/problem+json` per RFC 9457 or `application/json`) reference a standard Error/Problem schema. |
 | `OPS-013` | `checkErrorFormat()` | `validationErrorsIncludeFieldDetails()` | SHOULD | Static | `INDITEX`, `MANIFESTO`, `operational` | `400`/`422` validation errors include field-level error details. |
 | `OPS-014` | `checkContentNegotiation()` | `allEndpointsSupportJson()` | MUST | Static | `INDITEX`, `MANIFESTO`, `operational` | `2xx` responses with content support `application/json`. |
 
@@ -184,3 +229,11 @@ score            = round2(clamp(0.0, 100.0, 100.0 - deduction))
 | `ADV-010` | `checkBulkOperations()` | `bulkRequestsHaveLimits()` | MUST | Static | `advanced` | Bulk endpoints enforce maximum batch sizes (`maxItems`, `413 Payload Too Large`). |
 | `ADV-011` | `checkBulkOperations()` | `bulkResponsesIncludeItemResults()` | SHOULD | Static | Opt-in | Bulk responses return per-item status/results. |
 | `ADV-012` | `checkBulkOperations()` | `bulkOperationsSupportPartialSuccess()` | SHOULD | Static | Opt-in | Bulk endpoints document `207 Multi-Status` partial success behavior. |
+
+---
+
+## References & Complete Example Specs
+
+- **CI-Verified Specs in This Repo**: [`petstore-api.yaml`](../oas-shift-left-examples/src/test/resources/petstore-api.yaml) (`Grade A+` under `ApiConvention.INDITEX`) · [`ecommerce-api-complete.yaml`](../oas-shift-left-examples/src/test/resources/ecommerce-api-complete.yaml) (OAuth2, pagination, caching, webhooks, callbacks)
+- **Specifications & RFCs**: [OpenAPI 3.1.0](https://spec.openapis.org/oas/v3.1.0) · [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) · [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110) · [RFC 9457: Problem Details](https://www.rfc-editor.org/rfc/rfc9457) · [RFC 8288: Web Linking](https://www.rfc-editor.org/rfc/rfc8288) · [RFC 8594: Sunset Header](https://www.rfc-editor.org/rfc/rfc8594) · [RFC 6902: JSON Patch](https://www.rfc-editor.org/rfc/rfc6902) · [RFC 7396: JSON Merge Patch](https://www.rfc-editor.org/rfc/rfc7396) · [RFC 8259: JSON](https://www.rfc-editor.org/rfc/rfc8259)
+- **Industry Guidelines**: [Inditex API Scoring Suite](https://inditextech.github.io/api-scoring-doc/scoring-system/rulesets/) · [Microsoft REST API Guidelines](https://github.com/microsoft/api-guidelines) · [Google API Design Guide](https://cloud.google.com/apis/design) · [Zalando RESTful API Guidelines](https://opensource.zalando.com/restful-api-guidelines/) · [Stripe API Reference](https://docs.stripe.com/api)

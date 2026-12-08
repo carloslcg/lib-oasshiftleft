@@ -1,50 +1,26 @@
 # AGENTS.md - AI Assistant Guide
 
-This document provides operational guidelines and workflows for AI assistants working on this repository.
+Operational guardrails for AI assistants working on `OAS<<` (`oas-shift-left`).
 
-## Source of Truth
-For comprehensive architectural context, module maps, as-built design decisions, and roadmaps, ALWAYS refer to:
+## Essential Commands
+- **Format Code**: `./mvnw spotless:apply` (mandatory after any Java change).
+- **Full Verification**: `./mvnw clean verify` (mandatory before completing any task — runs tests, Spotless check, Maven Enforcer, and JaCoCo gates).
 
-- **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)**
-- **[docs/ROADMAP.md](./docs/ROADMAP.md)**
+## Testing & Quality Gates
+- **Strict TDD**: Reproduce bugs with a failing test case before fixing.
+- **Fixture-Driven**: Use minimal `.yaml` fixtures under `oas-shift-left-core/src/test/resources/fixtures/`.
+- **Coverage Gates**: Instruction coverage MUST stay **>95%** and branch coverage **>80%** (verified via JaCoCo in `./mvnw verify`).
 
----
+## Coding & Maven Rules
+1. **Surgical Edits**: Prefer targeted edits over full-file rewrites; adhere strictly to Google Java Format (AOSP style).
+2. **Bare Minimum Maven POMs**: Never add `<version>` tags to dependencies in child modules. Define all versions in root `pom.xml` (`<properties>` + `<dependencyManagement>`) and use `${project.version}` for sibling modules.
+3. **Modern Java 25**: Use `record`s for data carriers, sealed interfaces/pattern matching where appropriate, and `var` for local variables when obvious from context.
+4. **No Inline FQDNs**: Always use explicit `import` / `import static` statements instead of inline fully qualified class names.
+5. **Logging**: Use `System.getLogger(...)` with `import static java.lang.System.Logger.Level;` instead of `System.out.println(...)` or `IO.println(...)`.
+6. **Clean Code**: Avoid "what" comments; keep comments only for non-obvious "why" rationale.
+7. **Rule Catalog Sync**: Whenever validation rules or convention profiles change, keep `docs/RULES.md` and `ManifestoDocumentComplianceTest` in sync.
 
-## Quick Start (Essential Commands)
-- **Full Verification**: `./mvnw verify` (Mandatory before completing any task).
-- **Format Code**: `./mvnw spotless:apply` (Mandatory after any Java change).
-- **Dependency Audit**: `./mvnw dependency:tree`.
-
-### Testing Requirements
-- **Strict TDD**: Bugs must be reproduced with a failing test case before a fix is applied.
-- **Fixture-Driven**: Use `.yaml` files in `src/test/resources/fixtures` to drive rule tests.
-- **Coverage Gate**: Instruction-level coverage MUST remain **>95%** and branch coverage **>80%** (verified via JaCoCo in `./mvnw verify`).
-
----
-
-## AI Assistance Guidelines
-
-1. **Surgical Edits**: Prefer targeted edits over full-file rewrites. Adhere strictly to Google Java Format (AOSP style).
-2. **Maven "Bare Minimum" Protocol**:
-   - **No Versions in Children**: Never add a `<version>` tag to a dependency in a child module.
-   - **Centralized Properties**: Define all versions in the Root Parent POM `<properties>` and `<dependencyManagement>` (`pom.xml` is the single source of truth).
-   - **Internal Sync**: Use `${project.version}` for all sibling module dependencies.
-3. **Modern Java Enforcement**:
-   - Use **Records** for data-carrying classes (e.g., `Violation`).
-   - Use **Sealed Interfaces** / pattern matching where hierarchical types apply.
-   - Use `var` for local variables where the type is obvious from context.
-   - **Never Use FQDNs in Code**: Always add explicit `import` (or `import static`) statements instead of inline fully qualified class names (e.g., use `List.of(...)` with `import java.util.List;`, never `java.util.List.of(...)`).
-   - **Use `System.Logger` for Output**: Always use `System.getLogger(...)` (`System.Logger`) with `import static java.lang.System.Logger.Level;` (using `Level.INFO`, etc.) instead of `System.out.println(...)` or `IO.println(...)` for logging/output.
-4. **Clean Code Mandate**:
-   - Remove "what" comments (e.g., `// Set name`).
-   - Use descriptive naming to make "how" comments unnecessary.
-   - Keep "why" comments only for non-obvious rationale.
-5. **Manifesto Compliance**: Before modifying validation logic, verify the rule definition in `OPENAPI-STANDARDS-MANIFESTO.md` and keep `docs/RULES.md` in sync.
-
----
-
-## Reference Index
-- `docs/ARCHITECTURE.md`: Architecture, module map, and as-built design decisions.
-- `OPENAPI-STANDARDS-MANIFESTO.md`: The authority on API design rules.
-- `docs/RULES.md`: Complete catalog of all 81 implemented validation rules.
-- `docs/ROADMAP.md`: Completed milestones and active priorities.
+## References
+- `CONTRIBUTING.md`: Codebase & engine map, 5-step rule workflow, and build standards.
+- `docs/RULES.md`: Single source of truth for all 81 validation rules, profile membership, and scoring formula.
+- `docs/GUIDE.md`: User guide, `@ValidateOas` reference, and Core Fluent DSL reference.
