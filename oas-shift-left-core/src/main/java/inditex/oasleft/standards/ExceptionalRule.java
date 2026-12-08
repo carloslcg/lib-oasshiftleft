@@ -116,6 +116,18 @@ public final class ExceptionalRule {
         return builder.detectBreakingChanges();
     }
 
+    public StandardsBuilder detectBreakingChangesAgainst(OpenAPI oldSpec) {
+        return builder.detectBreakingChangesAgainst(oldSpec);
+    }
+
+    public StandardsBuilder detectBreakingChangesAgainst(String oldSpecPath) {
+        return builder.detectBreakingChangesAgainst(oldSpecPath);
+    }
+
+    public StandardsBuilder detectBreakingChangesAgainstResource(String oldSpecResourcePath) {
+        return builder.detectBreakingChangesAgainstResource(oldSpecResourcePath);
+    }
+
     public StandardsBuilder checkCustom(Function<OpenAPI, List<Violation>> validator) {
         return builder.checkCustom(validator);
     }

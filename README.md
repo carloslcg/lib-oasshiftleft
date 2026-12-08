@@ -103,13 +103,14 @@ import inditex.oasleft.standards.OasShiftLeft;
 OasShiftLeft.fromResource("/openapi-v2.yaml")
     .checkResourceNaming()
         .collectionsMustUsePluralNouns()
+    .checkResourceNaming()
         .pathSegmentsMustUseKebabCase()
     .checkSecurity()
         .allEndpointsRequireAuthByDefault()
         .except("/v1/health", "/v1/metrics")
         .withJustification("Public observability endpoints")
-    .detectBreakingChanges()
-    .validate(OasShiftLeft.fromResource("/openapi-v1.yaml").getSpec());
+    .detectBreakingChangesAgainstResource("/openapi-v1.yaml")
+    .validate();
 ```
 
 When a rule fails, `OAS<<` prints a pinpointed, copy-paste-friendly diagnostic report right in your terminal:

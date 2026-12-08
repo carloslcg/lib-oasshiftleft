@@ -12,6 +12,8 @@ public final class ValidationContext {
     private final List<ValidationRule> rules = new ArrayList<>();
     private final Map<ValidationRule, Set<Pattern>> exceptions = new HashMap<>();
     private final Map<ValidationRule, String> justifications = new HashMap<>();
+    private final Set<Pattern> globalExceptions = new HashSet<>();
+    private String globalJustification;
 
     public ValidationContext(OpenAPI spec) {
         this.spec = Objects.requireNonNull(spec, "OpenAPI spec cannot be null");
@@ -50,6 +52,14 @@ public final class ValidationContext {
         justifications.put(rule, justification);
     }
 
+    public void addGlobalException(String pathPattern) {
+        globalExceptions.add(pathPatternToRegex(pathPattern));
+    }
+
+    public void setGlobalJustification(String justification) {
+        this.globalJustification = justification;
+    }
+
     /**
      * Check if a violation is excepted.
      *
@@ -58,6 +68,9 @@ public final class ValidationContext {
      * @return true if excepted, false otherwise
      */
     public boolean isExcepted(ValidationRule rule, String location) {
+        if (globalExceptions.stream().anyMatch(p -> p.matcher(location).matches())) {
+            return true;
+        }
         var patterns = exceptions.get(rule);
         if (patterns == null) {
             return false;
@@ -73,11 +86,14 @@ public final class ValidationContext {
      * @return Justification or null if not set
      */
     public String getJustification(ValidationRule rule) {
-        return justifications.get(rule);
+        return justifications.getOrDefault(rule, globalJustification);
     }
 
     public Map<String, String> getJustificationsByRuleName() {
         var byName = new LinkedHashMap<String, String>();
+        if (globalJustification != null && !globalJustification.isEmpty()) {
+            byName.put("*", globalJustification);
+        }
         for (var entry : justifications.entrySet()) {
             byName.put(entry.getKey().name(), entry.getValue());
         }

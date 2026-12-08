@@ -3,7 +3,9 @@ package inditex.oasleft.standards.core;
 import inditex.oasleft.parser.OasParseException;
 import inditex.oasleft.parser.OasParser;
 import inditex.oasleft.rules.RequirementLevel;
+import inditex.oasleft.standards.ApiConvention;
 import inditex.oasleft.standards.OasShiftLeft;
+import inditex.oasleft.standards.ValidationScore;
 import inditex.oasleft.violations.OasValidationException;
 import inditex.oasleft.violations.Violation;
 import inditex.oasleft.violations.ViolationFormatter;
@@ -19,6 +21,7 @@ import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.Test;
 
@@ -310,5 +313,49 @@ class OasShiftLeftFrameworkTest implements WithAssertions {
                                         .collectionsMustUsePluralNouns()
                                         .validateMustOnly());
         assertThat(mustEx.getViolationCount()).isGreaterThan(0);
+    }
+
+    @Test
+    void shouldFailFastWhenNoRulesAreRegistered() {
+        var builder = OasShiftLeft.from(new OpenAPI());
+        assertThat(builder.getSpec()).isNotNull();
+
+        assertThatThrownBy(builder::validate)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("No validation rules registered");
+
+        assertThatThrownBy(builder::validateMustOnly)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("No validation rules registered");
+    }
+
+    @Test
+    void shouldApplyBuilderLevelExceptionsRegardlessOfRegistrationOrder() {
+        assertThatNoException()
+                .isThrownBy(() ->
+                        OasShiftLeft.fromResource("/fixtures/invalid-api.yaml")
+                                .except(".*")
+                                .withJustification("Global waiver before convention")
+                                .withConvention(ApiConvention.INDITEX)
+                                .validate());
+    }
+
+    @Test
+    void score_shouldExecuteEachRuleOnlyOnceAndSupportComparableGrades() {
+        var invocations = new AtomicInteger();
+        var score =
+                OasShiftLeft.from(new OpenAPI())
+                        .checkCustom(
+                                "countingRule",
+                                spec -> {
+                                    invocations.incrementAndGet();
+                                    return List.of();
+                                })
+                        .score();
+
+        assertThat(invocations.get()).isEqualTo(1);
+        assertThat(score.grade()).isGreaterThanOrEqualTo(ValidationScore.Grade.A);
+        assertThat(ValidationScore.Grade.A_PLUS.isAtLeast(ValidationScore.Grade.A)).isTrue();
+        assertThat(ValidationScore.Grade.B.isAtLeast(ValidationScore.Grade.A)).isFalse();
     }
 }

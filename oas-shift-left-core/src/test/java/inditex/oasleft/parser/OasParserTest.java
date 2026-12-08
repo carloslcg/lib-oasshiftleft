@@ -66,4 +66,57 @@ class OasParserTest {
                 .hasMessageContaining("openapi.yml")
                 .hasMessageContaining("openapi.yaml");
     }
+
+    @Test
+    void parseDefault_shouldUseThreadContextClassLoaderAndResolveRelativeExternalRefs(
+            @TempDir Path tempDir) throws Exception {
+        Files.writeString(
+                tempDir.resolve("common.yaml"),
+                """
+                components:
+                  schemas:
+                    Item:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                """);
+        Files.writeString(
+                tempDir.resolve("openapi.yml"),
+                """
+                openapi: 3.0.3
+                info:
+                  title: External Ref API
+                  version: 1.0.0
+                paths:
+                  /v1/items:
+                    get:
+                      responses:
+                        '200':
+                          description: OK
+                          content:
+                            application/json:
+                              schema:
+                                $ref: './common.yaml#/components/schemas/Item'
+                """);
+
+        var previous = Thread.currentThread().getContextClassLoader();
+        try (var loader = new URLClassLoader(new URL[] {tempDir.toUri().toURL()}, previous)) {
+            Thread.currentThread().setContextClassLoader(loader);
+            var spec = OasParser.parseDefault(true);
+            assertThat(spec.getInfo().getTitle()).isEqualTo("External Ref API");
+            var responseSchema =
+                    spec.getPaths()
+                            .get("/v1/items")
+                            .getGet()
+                            .getResponses()
+                            .get("200")
+                            .getContent()
+                            .get("application/json")
+                            .getSchema();
+            assertThat(responseSchema.getProperties().containsKey("id")).isTrue();
+        } finally {
+            Thread.currentThread().setContextClassLoader(previous);
+        }
+    }
 }

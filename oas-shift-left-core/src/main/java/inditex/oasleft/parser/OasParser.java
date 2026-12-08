@@ -76,7 +76,7 @@ public final class OasParser {
     public static OpenAPI parseResource(String resourcePath, boolean resolveReferences) {
         var normalized = resourcePath.startsWith("/") ? resourcePath.substring(1) : resourcePath;
         return parseResourceFromLoader(
-                OasParser.class.getClassLoader(), normalized, resourcePath, resolveReferences);
+                resolveClassLoader(), normalized, resourcePath, resolveReferences);
     }
 
     /**
@@ -122,7 +122,12 @@ public final class OasParser {
      * @throws OasParseException if no default spec is found or parsing fails
      */
     public static OpenAPI parseDefault(boolean resolveReferences) {
-        return parseDefault(Path.of(""), OasParser.class.getClassLoader(), resolveReferences);
+        return parseDefault(Path.of(""), resolveClassLoader(), resolveReferences);
+    }
+
+    private static ClassLoader resolveClassLoader() {
+        var tccl = Thread.currentThread().getContextClassLoader();
+        return tccl != null ? tccl : OasParser.class.getClassLoader();
     }
 
     static OpenAPI parseDefault(Path baseDir, ClassLoader classLoader, boolean resolveReferences) {
@@ -150,20 +155,15 @@ public final class OasParser {
             String resourceName,
             String displayName,
             boolean resolveReferences) {
-        try (var is = classLoader.getResourceAsStream(resourceName)) {
-            if (is == null) {
-                throw new OasParseException("Resource not found: " + displayName);
-            }
-            var content = new String(is.readAllBytes());
-            var result =
-                    new OpenAPIV3Parser()
-                            .readContents(content, null, optionsFor(resolveReferences));
-            return validateAndReturn(result, displayName);
-        } catch (OasParseException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new OasParseException("Failed to parse resource: " + displayName, e);
+        var resource = classLoader.getResource(resourceName);
+        if (resource == null) {
+            throw new OasParseException("Resource not found: " + displayName);
         }
+        var result =
+                new OpenAPIV3Parser()
+                        .readLocation(
+                                resource.toExternalForm(), null, optionsFor(resolveReferences));
+        return validateAndReturn(result, displayName);
     }
 
     private static OpenAPI validateAndReturn(SwaggerParseResult result, String source) {

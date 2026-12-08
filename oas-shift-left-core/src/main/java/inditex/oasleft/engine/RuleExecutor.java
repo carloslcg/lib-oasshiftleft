@@ -3,7 +3,10 @@ package inditex.oasleft.engine;
 import inditex.oasleft.rules.RequirementLevel;
 import inditex.oasleft.standards.ValidationContext;
 import inditex.oasleft.violations.Violation;
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /** Executes validation rules against an OpenAPI specification. */
 public final class RuleExecutor {
@@ -18,9 +21,38 @@ public final class RuleExecutor {
      */
     public static List<Violation> execute(ValidationContext context) {
         return context.getRules().parallelStream()
-                .flatMap(rule -> rule.validate(context.getSpec()).stream())
-                .filter(violation -> !isExcepted(violation, context))
+                .flatMap(rule ->
+                        rule.validate(context.getSpec()).stream()
+                                .filter(v -> !context.isExcepted(rule, v.location())))
                 .toList();
+    }
+
+    /**
+     * Execute all registered rules once and partition non-excepted violations by {@link
+     * RequirementLevel}.
+     *
+     * @param context Validation context with spec and rules
+     * @return Map of requirement level to violations
+     */
+    public static Map<RequirementLevel, List<Violation>> executeByLevel(ValidationContext context) {
+        var byLevel = new EnumMap<RequirementLevel, List<Violation>>(RequirementLevel.class);
+        for (var level : RequirementLevel.values()) {
+            byLevel.put(level, new ArrayList<>());
+        }
+        var results =
+                context.getRules().parallelStream()
+                        .map(rule ->
+                                Map.entry(
+                                        rule.level(),
+                                        rule.validate(context.getSpec()).stream()
+                                                .filter(v ->
+                                                        !context.isExcepted(rule, v.location()))
+                                                .toList()))
+                        .toList();
+        for (var entry : results) {
+            byLevel.get(entry.getKey()).addAll(entry.getValue());
+        }
+        return byLevel;
     }
 
     /**
@@ -33,15 +65,9 @@ public final class RuleExecutor {
     public static List<Violation> execute(ValidationContext context, RequirementLevel level) {
         return context.getRules().parallelStream()
                 .filter(rule -> rule.level() == level)
-                .flatMap(rule -> rule.validate(context.getSpec()).stream())
-                .filter(violation -> !isExcepted(violation, context))
+                .flatMap(rule ->
+                        rule.validate(context.getSpec()).stream()
+                                .filter(v -> !context.isExcepted(rule, v.location())))
                 .toList();
-    }
-
-    private static boolean isExcepted(Violation violation, ValidationContext context) {
-        // Find rule that generated this violation
-        return context.getRules().stream()
-                .filter(rule -> rule.name().equals(violation.ruleName()))
-                .anyMatch(rule -> context.isExcepted(rule, violation.location()));
     }
 }

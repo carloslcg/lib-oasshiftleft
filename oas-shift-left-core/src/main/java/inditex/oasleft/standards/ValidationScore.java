@@ -30,13 +30,13 @@ public record ValidationScore(
         violations = violations != null ? List.copyOf(violations) : List.of();
     }
 
-    /** Letter grade scale from the Inditex API Scoring system. */
+    /** Letter grade scale from the Inditex API Scoring system (ordered lowest to highest). */
     public enum Grade {
-        A_PLUS("A+", "Excellent"),
-        A("A", "Very Good"),
-        B("B", "Good"),
+        D("D", "Poor"),
         C("C", "Needs Improvement"),
-        D("D", "Poor");
+        B("B", "Good"),
+        A("A", "Very Good"),
+        A_PLUS("A+", "Excellent");
 
         private final String label;
         private final String description;
@@ -52,6 +52,11 @@ public record ValidationScore(
 
         public String description() {
             return description;
+        }
+
+        public boolean isAtLeast(Grade minimum) {
+            Objects.requireNonNull(minimum, "minimum grade cannot be null");
+            return this.ordinal() >= minimum.ordinal();
         }
 
         public static Grade fromScore(double score) {

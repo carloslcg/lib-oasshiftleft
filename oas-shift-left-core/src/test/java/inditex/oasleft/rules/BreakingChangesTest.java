@@ -13,7 +13,10 @@ import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.Paths;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class BreakingChangesTest {
 
@@ -85,6 +88,53 @@ class BreakingChangesTest {
                 .contains("paths", "components.schemas");
         assertThatThrownBy(() -> breakingBuilder.validate(oldSpec))
                 .isInstanceOf(OasValidationException.class);
+
+        assertThatThrownBy(() -> OasShiftLeft.from(emptyNewSpec).detectBreakingChanges().validate())
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("baseline");
+
+        assertThatNoException()
+                .isThrownBy(() ->
+                        OasShiftLeft.from(identicalSpec)
+                                .detectBreakingChangesAgainst(oldSpec)
+                                .validate());
+
+        assertThatThrownBy(() ->
+                        OasShiftLeft.from(emptyNewSpec)
+                                .detectBreakingChangesAgainst(oldSpec)
+                                .validate())
+                .isInstanceOf(OasValidationException.class);
+    }
+
+    @Test
+    void shouldSupportDetectBreakingChangesAgainstResourceAndFile(@TempDir Path tempDir)
+            throws Exception {
+        assertThatNoException()
+                .isThrownBy(() ->
+                        OasShiftLeft.fromResource("/fixtures/valid-api.yaml")
+                                .detectBreakingChangesAgainstResource("/fixtures/valid-api.yaml")
+                                .validate());
+
+        var specFile = tempDir.resolve("v1.yaml");
+        Files.writeString(
+                specFile,
+                """
+                openapi: 3.0.3
+                info:
+                  title: File API
+                  version: 1.0.0
+                paths:
+                  /v1/items:
+                    get:
+                      responses:
+                        '200':
+                          description: OK
+                """);
+        assertThatNoException()
+                .isThrownBy(() ->
+                        OasShiftLeft.from(specFile.toString())
+                                .detectBreakingChangesAgainst(specFile.toString())
+                                .validate());
     }
 
     private OpenAPI createBaseSpec() {

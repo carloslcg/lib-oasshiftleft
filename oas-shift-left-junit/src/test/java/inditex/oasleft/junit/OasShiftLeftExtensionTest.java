@@ -1,9 +1,11 @@
 package inditex.oasleft.junit;
 
 import inditex.oasleft.standards.ApiConvention;
+import java.nio.file.Path;
 import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -152,9 +154,26 @@ class OasShiftLeftExtensionTest implements WithAssertions {
         @DisplayName("should reuse validation results across methods")
         void testTwo() {}
 
+        @RepeatedTest(1)
+        @DisplayName("should trigger class-level validation for @RepeatedTest templates")
+        void shouldSupportRepeatedTest() {}
+
         @ValidateOas(structural = true)
         @DisplayName("should inherit class spec path when method overrides category")
         void shouldInheritClassSpec() {}
+    }
+
+    @Nested
+    @ValidateOas(
+            value = "/fixtures/invalid-api.yaml",
+            except = {"/*"},
+            justification = "Shared class-level waiver")
+    @DisplayName("Inherited Class-Level Waiver Tests")
+    class InheritedWaiverTests {
+
+        @ValidateOas(structural = true)
+        @DisplayName("should inherit class-level except and justification on method override")
+        void shouldInheritClassLevelExceptAndJustification() {}
     }
 
     @Nested
@@ -165,13 +184,24 @@ class OasShiftLeftExtensionTest implements WithAssertions {
         @DisplayName("should validate with method-level annotations")
         void shouldValidateWithMethodLevelAnnotations() {}
 
-        @ValidateOas(
-                value = "/fixtures/invalid-api.yaml",
-                convention = ApiConvention.NONE,
-                structural = false,
-                security = false)
-        @DisplayName("should allow invalid API when validation disabled")
-        void shouldAllowInvalidApiWhenDisabled() {}
+        @Test
+        @DisplayName("should fail fast when convention=NONE and no categories are enabled")
+        void shouldFailFastWhenNoRulesConfigured() throws Exception {
+            var method = DisabledHolder.class.getDeclaredMethod("disabledValidation");
+            var annotation = method.getAnnotation(ValidateOas.class);
+            var extension = new OasShiftLeftExtension();
+
+            assertThatThrownBy(() ->
+                            extension.performValidation(
+                                    OasShiftLeftExtension.ResolvedConfig.from(annotation, null)))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("No validation rules registered");
+        }
+    }
+
+    static class DisabledHolder {
+        @ValidateOas(value = "/fixtures/invalid-api.yaml", convention = ApiConvention.NONE)
+        void disabledValidation() {}
     }
 
     @Nested
@@ -182,9 +212,28 @@ class OasShiftLeftExtensionTest implements WithAssertions {
         @DisplayName("should load spec from classpath resource")
         void shouldLoadFromClasspath() {}
 
+        @ValidateOas(value = "classpath:/fixtures/valid-api.yaml", structural = true)
+        @DisplayName("should load spec with explicit classpath: prefix")
+        void shouldLoadWithClasspathPrefix() {}
+
         @ValidateOas(value = "src/test/resources/fixtures/valid-api.yaml", structural = true)
         @DisplayName("should load spec from relative file path")
         void shouldLoadFromFilePath() {}
+
+        @ValidateOas(value = "file:src/test/resources/fixtures/valid-api.yaml", structural = true)
+        @DisplayName("should load spec with explicit file: prefix")
+        void shouldLoadWithFilePrefix() {}
+
+        @Test
+        @DisplayName("should load spec from absolute filesystem path starting with /")
+        void shouldLoadFromAbsoluteFilePath() {
+            var absolutePath =
+                    Path.of("src/test/resources/fixtures/valid-api.yaml")
+                            .toAbsolutePath()
+                            .toString();
+            var builder = new OasShiftLeftExtension().loadSpec(absolutePath, true);
+            assertThat(builder.getSpec().getInfo().getTitle()).isEqualTo("Valid Test API");
+        }
     }
 
     @Nested

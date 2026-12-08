@@ -1,12 +1,14 @@
 package inditex.oasleft.standards;
 
 import inditex.oasleft.engine.RuleExecutor;
+import inditex.oasleft.parser.OasParser;
 import inditex.oasleft.rules.*;
 import inditex.oasleft.violations.OasValidationException;
 import inditex.oasleft.violations.Violation;
 import io.swagger.v3.oas.models.OpenAPI;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 
 /** Fluent builder for accumulating and executing OpenAPI validation rules. */
@@ -14,9 +16,15 @@ public final class StandardsBuilder {
 
     private final ValidationContext context;
     private final List<CompatibilityRule> compatibilityRules = new ArrayList<>();
+    private OpenAPI baselineSpec;
 
     public StandardsBuilder(OpenAPI spec) {
         this.context = new ValidationContext(spec);
+    }
+
+    /** Returns the parsed OpenAPI specification bound to this builder. */
+    public OpenAPI getSpec() {
+        return context.getSpec();
     }
 
     public StandardsBuilder checkResourceNaming() {
@@ -45,6 +53,22 @@ public final class StandardsBuilder {
     public StandardsBuilder detectBreakingChanges() {
         compatibilityRules.add(new VersioningRules.BreakingChangeRule());
         return this;
+    }
+
+    /** Rule: Detect breaking changes against a previous {@link OpenAPI} baseline. */
+    public StandardsBuilder detectBreakingChangesAgainst(OpenAPI oldSpec) {
+        this.baselineSpec = Objects.requireNonNull(oldSpec, "Baseline OpenAPI spec cannot be null");
+        return detectBreakingChanges();
+    }
+
+    /** Rule: Detect breaking changes against a previous specification file path. */
+    public StandardsBuilder detectBreakingChangesAgainst(String oldSpecPath) {
+        return detectBreakingChangesAgainst(OasParser.parse(oldSpecPath));
+    }
+
+    /** Rule: Detect breaking changes against a previous classpath specification resource. */
+    public StandardsBuilder detectBreakingChangesAgainstResource(String oldSpecResourcePath) {
+        return detectBreakingChangesAgainst(OasParser.parseResource(oldSpecResourcePath));
     }
 
     public StandardsBuilder checkSchema() {
@@ -1330,43 +1354,44 @@ public final class StandardsBuilder {
     }
 
     /**
-     * Except specific path or location patterns across all currently registered rules.
+     * Except specific path or location patterns across all rules (regardless of registration
+     * order).
      *
      * @param pathPatterns Path or location patterns to except (supports * wildcard)
      * @return this builder for chaining
      */
     public StandardsBuilder except(String... pathPatterns) {
-        for (var rule : context.getRules()) {
-            for (var pattern : pathPatterns) {
-                context.addException(rule, pattern);
-            }
+        for (var pattern : pathPatterns) {
+            context.addGlobalException(pattern);
         }
         return this;
     }
 
     /**
-     * Document a justification across all currently registered rules that have exceptions.
+     * Document a justification across all rules that have exceptions.
      *
      * @param justification Documented reason for the exceptions
      * @return this builder for chaining
      */
     public StandardsBuilder withJustification(String justification) {
-        for (var rule : context.getRules()) {
-            context.setJustification(rule, justification);
-        }
+        context.setGlobalJustification(justification);
         return this;
     }
 
     /**
      * Compute an Inditex-style {@link ValidationScore} (0–100 score and {@code A+} to {@code D}
-     * grade) across all registered rules.
+     * grade) across all registered rules in a single pass.
      *
      * @return calculated {@link ValidationScore}
      */
     public ValidationScore score() {
-        var mustViolations = getViolations(RequirementLevel.MUST);
-        var shouldViolations = getViolations(RequirementLevel.SHOULD);
-        var allViolations = getViolations();
+        var byLevel = RuleExecutor.executeByLevel(context);
+        var mustViolations = byLevel.get(RequirementLevel.MUST);
+        var shouldViolations = byLevel.get(RequirementLevel.SHOULD);
+        var allViolations = new ArrayList<Violation>();
+        allViolations.addAll(mustViolations);
+        allViolations.addAll(shouldViolations);
+        allViolations.addAll(byLevel.get(RequirementLevel.MAY));
         return ValidationScore.calculate(
                 mustViolations.size(),
                 shouldViolations.size(),
@@ -1378,7 +1403,13 @@ public final class StandardsBuilder {
      * Execute all registered validation rules. Throws OasValidationException if violations found.
      */
     public void validate() {
-        var violations = getViolations();
+        ensureRulesRegistered();
+        if (!compatibilityRules.isEmpty() && baselineSpec == null) {
+            throw new IllegalStateException(
+                    "Breaking-change rules were registered, but no baseline spec was provided. "
+                            + "Call validate(oldSpec) or detectBreakingChangesAgainst(...).");
+        }
+        var violations = baselineSpec != null ? getViolations(baselineSpec) : getViolations();
 
         if (!violations.isEmpty()) {
             throw new OasValidationException(violations, context.getJustificationsByRuleName());
@@ -1392,6 +1423,7 @@ public final class StandardsBuilder {
      * @param oldSpec Previous version of the specification for compatibility checks
      */
     public void validate(OpenAPI oldSpec) {
+        ensureRulesRegistered();
         var violations = getViolations(oldSpec);
 
         if (!violations.isEmpty()) {
@@ -1401,7 +1433,13 @@ public final class StandardsBuilder {
 
     /** Execute validation and return violations without throwing. */
     public List<Violation> getViolations() {
-        return RuleExecutor.execute(context);
+        var violations = new ArrayList<>(RuleExecutor.execute(context));
+        if (baselineSpec != null) {
+            for (var rule : compatibilityRules) {
+                violations.addAll(rule.validate(baselineSpec, context.getSpec()));
+            }
+        }
+        return violations;
     }
 
     /** Execute only rules at the specified {@link RequirementLevel} and return their violations. */
@@ -1414,6 +1452,7 @@ public final class StandardsBuilder {
      * SHOULD and MAY rules are ignored.
      */
     public void validateMustOnly() {
+        ensureRulesRegistered();
         var mustViolations = getViolations(RequirementLevel.MUST);
 
         if (!mustViolations.isEmpty()) {
@@ -1427,13 +1466,22 @@ public final class StandardsBuilder {
      * @param oldSpec Previous version of the specification for compatibility checks
      */
     public List<Violation> getViolations(OpenAPI oldSpec) {
-        var violations = new ArrayList<>(getViolations());
+        var violations = new ArrayList<>(RuleExecutor.execute(context));
 
         for (var rule : compatibilityRules) {
             violations.addAll(rule.validate(oldSpec, context.getSpec()));
         }
 
         return violations;
+    }
+
+    private void ensureRulesRegistered() {
+        if (context.getRules().isEmpty() && compatibilityRules.isEmpty()) {
+            throw new IllegalStateException(
+                    "No validation rules registered. Apply a convention (e.g.,"
+                            + " .withConvention(ApiConvention.INDITEX)) or register at least one"
+                            + " rule before calling validate().");
+        }
     }
 
     /** Check if spec conforms to all registered rules. */
