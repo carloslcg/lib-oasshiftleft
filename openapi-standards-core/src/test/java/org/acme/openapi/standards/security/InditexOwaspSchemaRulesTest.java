@@ -14,6 +14,7 @@ import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.MediaType;
+import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
@@ -62,15 +63,23 @@ class InditexOwaspSchemaRulesTest {
     @Test
     void stringsHaveMaxLength_shouldPassWhenBoundedOrUuidDateEmailEnum() {
         var boundedString = new StringSchema().maxLength(100);
+        var patternString = new StringSchema().pattern("^[a-z]+$");
         var uuidString = new StringSchema().format("uuid");
         var enumString = new StringSchema();
         enumString.setEnum(List.of("ACTIVE"));
         var userSchema =
                 new ObjectSchema()
                         .addProperty("name", boundedString)
+                        .addProperty("slug", patternString)
                         .addProperty("id", uuidString)
                         .addProperty("status", enumString);
-        var spec = new OpenAPI().components(new Components().addSchemas("User", userSchema));
+        var op =
+                new Operation()
+                        .addParametersItem(new PathParameter().name("id").schema(boundedString));
+        var spec =
+                new OpenAPI()
+                        .components(new Components().addSchemas("User", userSchema))
+                        .paths(new Paths().addPathItem("/v1/users/{id}", new PathItem().get(op)));
 
         assertThatNoException()
                 .isThrownBy(() ->
@@ -85,6 +94,7 @@ class InditexOwaspSchemaRulesTest {
         var productSchema =
                 new ObjectSchema()
                         .addProperty("quantity", new IntegerSchema())
+                        .addProperty("price", new NumberSchema().minimum(BigDecimal.ZERO))
                         .addProperty(
                                 "boundedScore",
                                 new IntegerSchema()
@@ -103,9 +113,11 @@ class InditexOwaspSchemaRulesTest {
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
-                .hasSize(1)
+                .hasSize(2)
                 .extracting("location")
-                .containsExactly("components.schemas.Product.properties.quantity");
+                .containsExactlyInAnyOrder(
+                        "components.schemas.Product.properties.quantity",
+                        "components.schemas.Product.properties.price");
     }
 
     @Test
@@ -146,8 +158,15 @@ class InditexOwaspSchemaRulesTest {
         var emptyObject = new ObjectSchema();
         var emptyArray = new ArraySchema();
         var composedSchema = new Schema<>().allOf(List.of(new StringSchema()));
+        var oneOfSchema = new Schema<>().oneOf(List.of(new StringSchema()));
+        var anyOfSchema = new Schema<>().anyOf(List.of(new StringSchema()));
+        var refSchema = new Schema<>().$ref("#/components/schemas/Composed");
         var responseWithHeaderWithoutSchema =
-                new ApiResponse().description("OK").addHeaderObject("X-Request-Id", new Header());
+                new ApiResponse()
+                        .description("OK")
+                        .addHeaderObject("X-Request-Id", new Header())
+                        .addHeaderObject("X-Empty", new Header().schema(new Schema<>()))
+                        .addHeaderObject("X-Typed", new Header().schema(new StringSchema()));
         var op =
                 new Operation()
                         .responses(
@@ -160,7 +179,10 @@ class InditexOwaspSchemaRulesTest {
                                         .addSchemas("EmptyPayload", emptySchema)
                                         .addSchemas("EmptyObject", emptyObject)
                                         .addSchemas("EmptyArray", emptyArray)
-                                        .addSchemas("Composed", composedSchema))
+                                        .addSchemas("Composed", composedSchema)
+                                        .addSchemas("OneOf", oneOfSchema)
+                                        .addSchemas("AnyOf", anyOfSchema)
+                                        .addSchemas("RefAlias", refSchema))
                         .paths(new Paths().addPathItem("/v1/items", new PathItem().get(op)));
 
         var exception =
@@ -174,7 +196,7 @@ class InditexOwaspSchemaRulesTest {
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
-                .hasSize(4)
+                .hasSize(5)
                 .extracting("ruleName")
                 .containsOnly("noEmptySchemas");
     }
@@ -182,7 +204,21 @@ class InditexOwaspSchemaRulesTest {
     @Test
     void allParametersHaveSchema_shouldRejectParametersWithoutSchemaOrContent() {
         var headerWithoutSchema = new HeaderParameter().name("X-Tenant-Id");
-        var op = new Operation().addParametersItem(headerWithoutSchema);
+        var headerWithSchema = new HeaderParameter().name("X-Trace-Id").schema(new StringSchema());
+        var headerWithRefSchema =
+                new HeaderParameter()
+                        .name("X-Ref")
+                        .schema(new Schema<>().$ref("#/components/schemas/Id"));
+        var headerWithContent =
+                new HeaderParameter()
+                        .name("X-Json")
+                        .content(new Content().addMediaType("application/json", new MediaType()));
+        var op =
+                new Operation()
+                        .addParametersItem(headerWithoutSchema)
+                        .addParametersItem(headerWithSchema)
+                        .addParametersItem(headerWithRefSchema)
+                        .addParametersItem(headerWithContent);
         var spec =
                 new OpenAPI().paths(new Paths().addPathItem("/v1/items", new PathItem().get(op)));
 

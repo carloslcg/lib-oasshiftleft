@@ -3,6 +3,11 @@ package org.acme.openapi.standards.advanced;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.media.ArraySchema;
+import io.swagger.v3.oas.models.media.ObjectSchema;
+import io.swagger.v3.oas.models.media.Schema;
 import org.acme.openapi.standards.OpenApiStandards;
 import org.acme.openapi.violations.OpenApiValidationException;
 import org.junit.jupiter.api.Test;
@@ -52,6 +57,23 @@ class HateoasRulesTest {
                 .isInstanceOf(OpenApiValidationException.class)
                 .hasMessageContaining("linksFollowRFC8288")
                 .hasMessageContaining("missing required RFC 8288 properties");
+
+        var arrayLinksSchema =
+                new ObjectSchema()
+                        .addProperty(
+                                "_links",
+                                new ArraySchema()
+                                        .items(
+                                                new Schema<>()
+                                                        .$ref("#/components/schemas/BadLink")));
+        var spec =
+                new OpenAPI()
+                        .components(
+                                new Components()
+                                        .addSchemas("Order", arrayLinksSchema)
+                                        .addSchemas("BadLink", new ObjectSchema()));
+        assertThat(OpenApiStandards.from(spec).checkHateoas().linksFollowRFC8288().getViolations())
+                .hasSize(1);
     }
 
     @Test

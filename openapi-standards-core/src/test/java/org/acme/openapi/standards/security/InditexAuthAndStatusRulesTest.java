@@ -57,13 +57,17 @@ class InditexAuthAndStatusRulesTest {
     void noLegacyAuthSchemes_shouldRejectNegotiateAndOAuth1Schemes() {
         var negotiateScheme =
                 new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("negotiate");
-        var oauth1Scheme = new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("OAuth");
+        var oauthScheme = new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("OAuth");
+        var oauth1Scheme = new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("oauth1");
+        var apiKeyScheme = new SecurityScheme().type(SecurityScheme.Type.APIKEY);
         var spec =
                 new OpenAPI()
                         .components(
                                 new Components()
                                         .addSecuritySchemes("negotiateAuth", negotiateScheme)
-                                        .addSecuritySchemes("oauth1", oauth1Scheme));
+                                        .addSecuritySchemes("oauth", oauthScheme)
+                                        .addSecuritySchemes("oauth1", oauth1Scheme)
+                                        .addSecuritySchemes("apiKey", apiKeyScheme));
 
         var exception =
                 catchThrowableOfType(
@@ -76,7 +80,7 @@ class InditexAuthAndStatusRulesTest {
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
-                .hasSize(2)
+                .hasSize(3)
                 .extracting("ruleName")
                 .containsOnly("noLegacyAuthSchemes");
     }
@@ -137,11 +141,23 @@ class InditexAuthAndStatusRulesTest {
                         .type(SecurityScheme.Type.OAUTH2)
                         .flows(new OAuthFlows().authorizationCode(new OAuthFlow().scopes(scopes)));
         var req =
-                new SecurityRequirement().addList("oauth2", List.of("read:users", "admin:delete"));
-        var opReq = new SecurityRequirement().addList("oauth2", List.of("write:users"));
+                new SecurityRequirement()
+                        .addList("oauth2", List.of("read:users", "admin:delete"))
+                        .addList("apiKey", List.of())
+                        .addList("unknown", List.of("x"));
+        var opReq =
+                new SecurityRequirement()
+                        .addList("oauth2", List.of("write:users"))
+                        .addList("oauth2Empty", List.of());
+        var apiKeyScheme = new SecurityScheme().type(SecurityScheme.Type.APIKEY);
+        var oauthEmptyFlows = new SecurityScheme().type(SecurityScheme.Type.OAUTH2);
         var spec =
                 new OpenAPI()
-                        .components(new Components().addSecuritySchemes("oauth2", oauthScheme))
+                        .components(
+                                new Components()
+                                        .addSecuritySchemes("oauth2", oauthScheme)
+                                        .addSecuritySchemes("oauth2Empty", oauthEmptyFlows)
+                                        .addSecuritySchemes("apiKey", apiKeyScheme))
                         .addSecurityItem(req)
                         .paths(
                                 new Paths()

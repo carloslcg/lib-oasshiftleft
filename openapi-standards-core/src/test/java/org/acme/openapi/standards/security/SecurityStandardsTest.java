@@ -1,8 +1,15 @@
 package org.acme.openapi.standards.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.Paths;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import java.util.List;
 import org.acme.openapi.standards.OpenApiStandards;
 import org.acme.openapi.violations.OpenApiValidationException;
 import org.junit.jupiter.api.Test;
@@ -77,7 +84,31 @@ class SecurityStandardsTest {
                 .allEndpointsRequireAuthByDefault()
                 .validate();
 
-        // No exception thrown = test passes
+        var publicAndSecuredPaths =
+                new OpenAPI()
+                        .paths(
+                                new Paths()
+                                        .addPathItem(
+                                                "/v1/public",
+                                                new PathItem()
+                                                        .get(new Operation().security(List.of())))
+                                        .addPathItem(
+                                                "/v1/secured",
+                                                new PathItem()
+                                                        .get(
+                                                                new Operation()
+                                                                        .addSecurityItem(
+                                                                                new SecurityRequirement()
+                                                                                        .addList(
+                                                                                                "bearer",
+                                                                                                List
+                                                                                                        .of())))));
+        assertThatNoException()
+                .isThrownBy(() ->
+                        OpenApiStandards.from(publicAndSecuredPaths)
+                                .checkSecurity()
+                                .allEndpointsRequireAuthByDefault()
+                                .validate());
     }
 
     // Rule: noBasicAuthOverHttp

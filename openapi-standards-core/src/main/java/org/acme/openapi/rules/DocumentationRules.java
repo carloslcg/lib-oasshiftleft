@@ -85,10 +85,6 @@ public final class DocumentationRules {
             return violations;
         }
 
-        private boolean isEmpty(String value) {
-            return value == null || value.trim().isEmpty();
-        }
-
         @Override
         public String name() {
             return "infoObjectComplete";
@@ -139,10 +135,6 @@ public final class DocumentationRules {
             return violations;
         }
 
-        private boolean isEmpty(String value) {
-            return value == null || value.trim().isEmpty();
-        }
-
         @Override
         public String name() {
             return "allOperationsHaveDescriptions";
@@ -191,10 +183,6 @@ public final class DocumentationRules {
             }
 
             return violations;
-        }
-
-        private boolean isEmpty(String value) {
-            return value == null || value.trim().isEmpty();
         }
 
         @Override
@@ -348,10 +336,6 @@ public final class DocumentationRules {
             }
 
             return violations;
-        }
-
-        private boolean isEmpty(String value) {
-            return value == null || value.trim().isEmpty();
         }
 
         @Override
@@ -512,5 +496,9 @@ public final class DocumentationRules {
         public RequirementLevel level() {
             return RequirementLevel.SHOULD;
         }
+    }
+
+    private static boolean isEmpty(String value) {
+        return value == null || value.trim().isEmpty();
     }
 }

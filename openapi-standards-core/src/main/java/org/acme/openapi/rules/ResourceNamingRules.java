@@ -50,7 +50,9 @@ public final class ResourceNamingRules {
         }
 
         private boolean isCollectionEndpoint(PathItem pathItem) {
-            if (pathItem.getGet() == null || pathItem.getGet().getResponses() == null) {
+            if (pathItem == null
+                    || pathItem.getGet() == null
+                    || pathItem.getGet().getResponses() == null) {
                 return false;
             }
 

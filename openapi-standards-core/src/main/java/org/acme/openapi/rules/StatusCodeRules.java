@@ -88,24 +88,13 @@ public final class StatusCodeRules {
                     var method = opEntry.getKey();
                     var operation = opEntry.getValue();
 
-                    if (has429Response(operation) && !has429WithRetryAfter(operation)) {
+                    if (isMissingRetryAfter(operation, "429")) {
                         violations.add(createViolation(path, method));
                     }
                 }
             }
 
             return violations;
-        }
-
-        private boolean has429Response(Operation operation) {
-            return operation.getResponses() != null && operation.getResponses().containsKey("429");
-        }
-
-        private boolean has429WithRetryAfter(Operation operation) {
-            var response429 = operation.getResponses().get("429");
-            return response429.getHeaders() != null
-                    && (response429.getHeaders().containsKey("Retry-After")
-                            || response429.getHeaders().containsKey("retry-after"));
         }
 
         private Violation createViolation(String path, String method) {
@@ -147,24 +136,13 @@ public final class StatusCodeRules {
                     var method = opEntry.getKey();
                     var operation = opEntry.getValue();
 
-                    if (has503Response(operation) && !has503WithRetryAfter(operation)) {
+                    if (isMissingRetryAfter(operation, "503")) {
                         violations.add(createViolation(path, method));
                     }
                 }
             }
 
             return violations;
-        }
-
-        private boolean has503Response(Operation operation) {
-            return operation.getResponses() != null && operation.getResponses().containsKey("503");
-        }
-
-        private boolean has503WithRetryAfter(Operation operation) {
-            var response503 = operation.getResponses().get("503");
-            return response503.getHeaders() != null
-                    && (response503.getHeaders().containsKey("Retry-After")
-                            || response503.getHeaders().containsKey("retry-after"));
         }
 
         private Violation createViolation(String path, String method) {
@@ -315,5 +293,14 @@ public final class StatusCodeRules {
         public String description() {
             return "HTTP response status codes MUST match HTTP verb semantics";
         }
+    }
+
+    private static boolean isMissingRetryAfter(Operation operation, String statusCode) {
+        if (operation.getResponses() == null || !operation.getResponses().containsKey(statusCode)) {
+            return false;
+        }
+        var headers = operation.getResponses().get(statusCode).getHeaders();
+        return headers == null
+                || headers.keySet().stream().noneMatch("retry-after"::equalsIgnoreCase);
     }
 }

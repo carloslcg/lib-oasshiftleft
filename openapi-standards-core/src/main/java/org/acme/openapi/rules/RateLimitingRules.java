@@ -55,12 +55,7 @@ public final class RateLimitingRules {
         }
 
         private boolean isSuccessResponse(String statusCode) {
-            try {
-                var code = Integer.parseInt(statusCode);
-                return code >= 200 && code < 300;
-            } catch (NumberFormatException e) {
-                return statusCode.startsWith("2");
-            }
+            return statusCode != null && statusCode.startsWith("2");
         }
 
         private void checkRateLimitHeaders(

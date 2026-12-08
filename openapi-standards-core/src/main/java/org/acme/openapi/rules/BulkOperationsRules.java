@@ -74,20 +74,6 @@ public final class BulkOperationsRules {
                                 "Add bulk operation support: POST with array body for batch create, or PATCH for batch update"));
             }
         }
-
-        private boolean acceptsArrayInput(Operation operation) {
-            if (operation.getRequestBody() == null
-                    || operation.getRequestBody().getContent() == null) {
-                return false;
-            }
-
-            var jsonContent = operation.getRequestBody().getContent().get("application/json");
-            if (jsonContent == null || jsonContent.getSchema() == null) {
-                return false;
-            }
-
-            return jsonContent.getSchema() instanceof ArraySchema;
-        }
     }
 
     /** Bulk operations MUST enforce request size limits to prevent abuse. */
@@ -198,16 +184,6 @@ public final class BulkOperationsRules {
             return violations;
         }
 
-        private boolean acceptsArrayInput(Operation operation) {
-            if (operation.getRequestBody() == null
-                    || operation.getRequestBody().getContent() == null) {
-                return false;
-            }
-
-            var jsonContent = operation.getRequestBody().getContent().get("application/json");
-            return jsonContent != null && jsonContent.getSchema() instanceof ArraySchema;
-        }
-
         private void checkBulkResponse(
                 String path, String method, Operation operation, List<Violation> violations) {
             if (operation.getResponses() == null) return;
@@ -284,16 +260,6 @@ public final class BulkOperationsRules {
             return violations;
         }
 
-        private boolean acceptsArrayInput(Operation operation) {
-            if (operation.getRequestBody() == null
-                    || operation.getRequestBody().getContent() == null) {
-                return false;
-            }
-
-            var jsonContent = operation.getRequestBody().getContent().get("application/json");
-            return jsonContent != null && jsonContent.getSchema() instanceof ArraySchema;
-        }
-
         private void checkPartialSuccess(
                 String path, String method, Operation operation, List<Violation> violations) {
             if (operation.getResponses() == null || !operation.getResponses().containsKey("207")) {
@@ -307,5 +273,13 @@ public final class BulkOperationsRules {
                                 "Add 207 Multi-Status response to handle cases where some items succeed and others fail"));
             }
         }
+    }
+
+    private static boolean acceptsArrayInput(Operation operation) {
+        if (operation.getRequestBody() == null || operation.getRequestBody().getContent() == null) {
+            return false;
+        }
+        var jsonContent = operation.getRequestBody().getContent().get("application/json");
+        return jsonContent != null && jsonContent.getSchema() instanceof ArraySchema;
     }
 }

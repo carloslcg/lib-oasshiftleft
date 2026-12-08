@@ -9,11 +9,15 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.Paths;
+import io.swagger.v3.oas.models.examples.Example;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.ObjectSchema;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.PathParameter;
 import io.swagger.v3.oas.models.parameters.QueryParameter;
+import java.util.List;
 import org.acme.openapi.standards.OpenApiStandards;
 import org.acme.openapi.violations.OpenApiValidationException;
 import org.junit.jupiter.api.Test;
@@ -200,5 +204,45 @@ class InditexNamingAndExamplesRulesTest {
                 .hasSize(3)
                 .extracting("ruleName")
                 .containsOnly("allParametersIncludeExamples", "allSchemaPropertiesIncludeExamples");
+
+        var propWithExamples = new StringSchema();
+        propWithExamples.setExamples(List.of("a@example.com"));
+        var validUserSchema =
+                new ObjectSchema()
+                        .addProperty("email", propWithExamples)
+                        .addProperty("nested", new ObjectSchema())
+                        .addProperty("tags", new ArraySchema())
+                        .addProperty("refProp", new Schema<>().$ref("#/components/schemas/Other"));
+        var validOp =
+                new Operation()
+                        .addParametersItem(new QueryParameter().name("p1").example("v1"))
+                        .addParametersItem(
+                                new QueryParameter()
+                                        .name("p2")
+                                        .addExample("ex", new Example().value("v2")))
+                        .addParametersItem(
+                                new QueryParameter()
+                                        .name("p3")
+                                        .schema(new StringSchema().example("v3")));
+        var validSpec =
+                new OpenAPI()
+                        .components(
+                                new Components()
+                                        .addSchemas("User", validUserSchema)
+                                        .addParameters(
+                                                "tenantId",
+                                                new QueryParameter()
+                                                        .name("tenantId")
+                                                        .example("t1")))
+                        .paths(new Paths().addPathItem("/v1/users", new PathItem().get(validOp)));
+
+        assertThatNoException()
+                .isThrownBy(() ->
+                        OpenApiStandards.from(validSpec)
+                                .checkDocumentation()
+                                .allParametersIncludeExamples()
+                                .checkDocumentation()
+                                .allSchemaPropertiesIncludeExamples()
+                                .validate());
     }
 }

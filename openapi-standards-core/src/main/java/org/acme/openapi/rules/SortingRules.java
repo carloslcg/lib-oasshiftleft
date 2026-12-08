@@ -29,7 +29,7 @@ public final class SortingRules {
 
             spec.getPaths()
                     .forEach((path, pathItem) -> {
-                        if (pathItem.getGet() != null) {
+                        if (pathItem != null && pathItem.getGet() != null) {
                             checkSorting(path, pathItem.getGet(), violations);
                         }
                     });

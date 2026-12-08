@@ -30,7 +30,7 @@ public final class CachingRules {
 
             spec.getPaths()
                     .forEach((path, pathItem) -> {
-                        if (pathItem.getGet() != null) {
+                        if (pathItem != null && pathItem.getGet() != null) {
                             checkCacheControl(path, "get", pathItem.getGet(), violations);
                         }
                     });
@@ -96,6 +96,9 @@ public final class CachingRules {
 
             spec.getPaths()
                     .forEach((path, pathItem) -> {
+                        if (pathItem == null) {
+                            return;
+                        }
                         if (pathItem.getPost() != null) {
                             checkNoCaching(path, "post", pathItem.getPost(), violations);
                         }
@@ -197,7 +200,7 @@ public final class CachingRules {
 
             spec.getPaths()
                     .forEach((path, pathItem) -> {
-                        if (pathItem.getGet() != null) {
+                        if (pathItem != null && pathItem.getGet() != null) {
                             checkConditionalSupport(path, pathItem.getGet(), violations);
                         }
                     });
@@ -231,7 +234,7 @@ public final class CachingRules {
                                 "Add ETag or Last-Modified header",
                                 "Add ETag or Last-Modified header to enable conditional requests"
                                         + " and 304 responses"));
-            } else if ((hasETag || hasLastModified) && !has304Response) {
+            } else if (!has304Response) {
                 violations.add(
                         new Violation(
                                 "conditionalRequestSupport",
@@ -276,6 +279,9 @@ public final class CachingRules {
 
             spec.getPaths()
                     .forEach((path, pathItem) -> {
+                        if (pathItem == null) {
+                            return;
+                        }
                         if (pathItem.getPut() != null) {
                             checkOptimisticLocking(path, "put", pathItem.getPut(), violations);
                         }

@@ -185,6 +185,24 @@ class OpenApiStandardsExtensionTest implements WithAssertions {
         void shouldApplyInditexConventionByDefault() {
             // Uses ApiConvention.INDITEX by default and excepts all locations
         }
+
+        @Test
+        @OpenApiSpec("/fixtures/invalid-api.yaml")
+        @ValidateStandards(except = {".*"})
+        @DisplayName("should apply Inditex convention with except and empty justification")
+        void shouldApplyInditexConventionWithEmptyJustification() {
+            // Uses ApiConvention.INDITEX with except and default empty justification
+        }
+
+        @Test
+        @OpenApiSpec("/fixtures/invalid-api.yaml")
+        @ValidateStandards(
+                structural = true,
+                except = {".*"})
+        @DisplayName("should apply category rules with except and empty justification")
+        void shouldApplyCategoryRulesWithEmptyJustification() {
+            // Exercises withExceptions when justification is empty
+        }
     }
 
     // Class-Level Annotation Tests

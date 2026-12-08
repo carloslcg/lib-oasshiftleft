@@ -52,16 +52,7 @@ public final class IdempotencyRules {
                 String path, String method, Operation operation, List<Violation> violations) {
             if (operation == null) return;
 
-            var hasIdempotencyKey = false;
-            if (operation.getParameters() != null) {
-                hasIdempotencyKey =
-                        operation.getParameters().stream()
-                                .anyMatch(p ->
-                                        "header".equals(p.getIn())
-                                                && isIdempotencyKeyHeader(p.getName()));
-            }
-
-            if (!hasIdempotencyKey) {
+            if (!hasIdempotencyKey(operation)) {
                 violations.add(
                         new Violation(
                                 name(),
@@ -71,12 +62,6 @@ public final class IdempotencyRules {
                                 "Header parameter named 'Idempotency-Key' or 'X-Idempotency-Key'",
                                 "Add Idempotency-Key header parameter to support safe retries and prevent duplicate operations"));
             }
-        }
-
-        private boolean isIdempotencyKeyHeader(String name) {
-            return name != null
-                    && (name.equalsIgnoreCase("Idempotency-Key")
-                            || name.equalsIgnoreCase("X-Idempotency-Key"));
         }
     }
 
@@ -141,16 +126,6 @@ public final class IdempotencyRules {
                                 "Document that this operation is idempotent and safe to retry, or explain duplicate request handling"));
             }
         }
-
-        private boolean hasIdempotencyKey(Operation operation) {
-            if (operation.getParameters() == null) return false;
-            return operation.getParameters().stream()
-                    .anyMatch(p ->
-                            "header".equals(p.getIn())
-                                    && p.getName() != null
-                                    && (p.getName().equalsIgnoreCase("Idempotency-Key")
-                                            || p.getName().equalsIgnoreCase("X-Idempotency-Key")));
-        }
     }
 
     /**
@@ -193,18 +168,9 @@ public final class IdempotencyRules {
                 return;
             }
 
-            var hasIdempotencyKey = false;
             var has409Response = operation.getResponses().containsKey("409");
 
-            if (operation.getParameters() != null) {
-                hasIdempotencyKey =
-                        operation.getParameters().stream()
-                                .anyMatch(p ->
-                                        "header".equals(p.getIn())
-                                                && isIdempotencyKeyHeader(p.getName()));
-            }
-
-            if (!hasIdempotencyKey || !has409Response) {
+            if (!hasIdempotencyKey(operation) || !has409Response) {
                 violations.add(
                         new Violation(
                                 name(),
@@ -215,11 +181,16 @@ public final class IdempotencyRules {
                                 "Add Idempotency-Key header and 409 response to handle duplicate creation requests safely"));
             }
         }
+    }
 
-        private boolean isIdempotencyKeyHeader(String name) {
-            return name != null
-                    && (name.equalsIgnoreCase("Idempotency-Key")
-                            || name.equalsIgnoreCase("X-Idempotency-Key"));
+    private static boolean hasIdempotencyKey(Operation operation) {
+        if (operation.getParameters() == null) {
+            return false;
         }
+        return operation.getParameters().stream()
+                .anyMatch(p ->
+                        "header".equals(p.getIn())
+                                && ("Idempotency-Key".equalsIgnoreCase(p.getName())
+                                        || "X-Idempotency-Key".equalsIgnoreCase(p.getName())));
     }
 }

@@ -12,7 +12,7 @@ Consolidated view of completed foundations and active priorities for the OpenAPI
 | **JUnit Extension** | `openapi-standards-junit` | Annotation-driven `@OpenApiSpec` and `@ValidateStandards` extension with category selection and wildcard path exceptions. |
 | **Reference Examples** | `openapi-standards-examples` | Compliant and anti-pattern E-Commerce & Petstore specs with runnable test suites. |
 | **Bare Minimum Maven POMs** | All 3 modules + root `pom.xml` | Centralized all dependency/plugin versions and executions in root `pom.xml`; zero child POM boilerplate. |
-| **JaCoCo Coverage Gates** | Root `pom.xml` | Global `prepare-agent`, `report`, and `check` enforcing **90% instruction** and **70% branch** coverage on `./mvnw verify`. |
+| **JaCoCo Coverage Gates** | Root `pom.xml` | Global `prepare-agent`, `report`, and `check` enforcing **95% instruction** and **80% branch** coverage on `./mvnw verify`. |
 | **`var` Adoption (Main)** | Core & JUnit | Adopted local variable type inference across main production sources where types are obvious from context. |
 
 ---

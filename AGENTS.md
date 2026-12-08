@@ -18,7 +18,7 @@ For comprehensive architectural context, module maps, as-built design decisions,
 ### Testing Requirements
 - **Strict TDD**: Bugs must be reproduced with a failing test case before a fix is applied.
 - **Fixture-Driven**: Use `.yaml` files in `src/test/resources/fixtures` to drive rule tests.
-- **Coverage Gate**: Instruction-level coverage MUST remain **>90%** and branch coverage **>70%** (verified via JaCoCo in `./mvnw verify`).
+- **Coverage Gate**: Instruction-level coverage MUST remain **>95%** and branch coverage **>80%** (verified via JaCoCo in `./mvnw verify`).
 
 ---
 

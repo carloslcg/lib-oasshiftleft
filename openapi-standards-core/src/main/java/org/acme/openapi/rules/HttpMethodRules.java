@@ -33,7 +33,7 @@ public final class HttpMethodRules {
                 var path = entry.getKey();
                 var pathItem = entry.getValue();
 
-                if (pathItem.getGet() != null) {
+                if (pathItem != null && pathItem.getGet() != null) {
                     var getOp = pathItem.getGet();
                     if (hasRequestBody(getOp)) {
                         violations.add(createViolation(path, "GET"));
@@ -90,7 +90,7 @@ public final class HttpMethodRules {
                 var path = entry.getKey();
                 var pathItem = entry.getValue();
 
-                if (pathItem.getPost() != null) {
+                if (pathItem != null && pathItem.getPost() != null) {
                     var postOp = pathItem.getPost();
 
                     // Check if this looks like a creation operation
@@ -174,7 +174,7 @@ public final class HttpMethodRules {
                 var path = entry.getKey();
                 var pathItem = entry.getValue();
 
-                if (pathItem.getDelete() != null) {
+                if (pathItem != null && pathItem.getDelete() != null) {
                     var deleteOp = pathItem.getDelete();
 
                     if (!hasIdempotentDeleteResponses(deleteOp)) {
@@ -258,7 +258,7 @@ public final class HttpMethodRules {
                 var path = entry.getKey();
                 var pathItem = entry.getValue();
 
-                if (pathItem.getGet() != null) {
+                if (pathItem != null && pathItem.getGet() != null) {
                     if (pathContainsUnsafeVerbs(path)) {
                         violations.add(createViolation(path));
                     }
@@ -318,7 +318,7 @@ public final class HttpMethodRules {
                 var path = entry.getKey();
                 var pathItem = entry.getValue();
 
-                if (pathItem.getPut() != null) {
+                if (pathItem != null && pathItem.getPut() != null) {
                     var putOp = pathItem.getPut();
 
                     // Check if description/summary suggests partial update
@@ -331,23 +331,12 @@ public final class HttpMethodRules {
             return violations;
         }
 
+        private static final List<String> PARTIAL_UPDATE_KEYWORDS =
+                List.of("partial", "update field", "modify specific", "change only");
+
         private boolean appearsToBePartialUpdate(Operation operation) {
             var description = getOperationText(operation).toLowerCase();
-            return description.contains("partial")
-                    || description.contains("update field")
-                    || description.contains("modify specific")
-                    || description.contains("change only");
-        }
-
-        private String getOperationText(Operation operation) {
-            var text = new StringBuilder();
-            if (operation.getSummary() != null) {
-                text.append(operation.getSummary()).append(" ");
-            }
-            if (operation.getDescription() != null) {
-                text.append(operation.getDescription());
-            }
-            return text.toString();
+            return PARTIAL_UPDATE_KEYWORDS.stream().anyMatch(description::contains);
         }
 
         private Violation createViolation(String path) {
@@ -395,7 +384,7 @@ public final class HttpMethodRules {
                 var path = entry.getKey();
                 var pathItem = entry.getValue();
 
-                if (pathItem.getPatch() != null) {
+                if (pathItem != null && pathItem.getPatch() != null) {
                     var patchOp = pathItem.getPatch();
 
                     // Check if description suggests full replacement
@@ -408,22 +397,12 @@ public final class HttpMethodRules {
             return violations;
         }
 
+        private static final List<String> FULL_REPLACEMENT_KEYWORDS =
+                List.of("replace entire", "full replacement", "replace all");
+
         private boolean appearsToBeFullReplacement(Operation operation) {
             var description = getOperationText(operation).toLowerCase();
-            return description.contains("replace entire")
-                    || description.contains("full replacement")
-                    || description.contains("replace all");
-        }
-
-        private String getOperationText(Operation operation) {
-            var text = new StringBuilder();
-            if (operation.getSummary() != null) {
-                text.append(operation.getSummary()).append(" ");
-            }
-            if (operation.getDescription() != null) {
-                text.append(operation.getDescription());
-            }
-            return text.toString();
+            return FULL_REPLACEMENT_KEYWORDS.stream().anyMatch(description::contains);
         }
 
         private Violation createViolation(String path) {
@@ -450,5 +429,16 @@ public final class HttpMethodRules {
         public RequirementLevel level() {
             return RequirementLevel.SHOULD;
         }
+    }
+
+    private static String getOperationText(Operation operation) {
+        var text = new StringBuilder();
+        if (operation.getSummary() != null) {
+            text.append(operation.getSummary()).append(" ");
+        }
+        if (operation.getDescription() != null) {
+            text.append(operation.getDescription());
+        }
+        return text.toString();
     }
 }

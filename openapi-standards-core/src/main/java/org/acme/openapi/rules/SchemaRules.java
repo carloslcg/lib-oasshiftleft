@@ -6,6 +6,7 @@ import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -199,19 +200,16 @@ public final class SchemaRules {
             return violations;
         }
 
+        private static final Set<String> GENERIC_SCHEMA_NAMES =
+                Set.of("schema", "object", "model", "data", "response", "request");
+
         private boolean isMeaningfulName(String name) {
             if (name == null || name.isEmpty()) {
                 return false;
             }
 
-            // Generic names to avoid
             var lowerName = name.toLowerCase();
-            return !lowerName.equals("schema")
-                    && !lowerName.equals("object")
-                    && !lowerName.equals("model")
-                    && !lowerName.equals("data")
-                    && !lowerName.equals("response")
-                    && !lowerName.equals("request")
+            return !GENERIC_SCHEMA_NAMES.contains(lowerName)
                     && !lowerName.matches("schema\\d+")
                     && !lowerName.matches("object\\d+");
         }
@@ -421,10 +419,9 @@ public final class SchemaRules {
             if (schema == null || schema.get$ref() != null || !Schemas.hasType(schema, "string")) {
                 return false;
             }
-            if (schema.getMaxLength() != null || schema.getPattern() != null) {
-                return false;
-            }
-            if (schema.getEnum() != null && !schema.getEnum().isEmpty()) {
+            if (schema.getMaxLength() != null
+                    || schema.getPattern() != null
+                    || isNonEmpty(schema.getEnum())) {
                 return false;
             }
             var format = schema.getFormat();
@@ -660,18 +657,18 @@ public final class SchemaRules {
                 return false;
             }
             var hasComposition =
-                    (schema.getAllOf() != null && !schema.getAllOf().isEmpty())
-                            || (schema.getOneOf() != null && !schema.getOneOf().isEmpty())
-                            || (schema.getAnyOf() != null && !schema.getAnyOf().isEmpty());
+                    isNonEmpty(schema.getAllOf())
+                            || isNonEmpty(schema.getOneOf())
+                            || isNonEmpty(schema.getAnyOf());
             if (hasComposition) {
                 return false;
             }
             var primaryType = Schemas.primaryType(schema);
             if (primaryType == null) {
-                return schema.getProperties() == null || schema.getProperties().isEmpty();
+                return !isNonEmpty(schema.getProperties());
             }
             if ("object".equals(primaryType)) {
-                return (schema.getProperties() == null || schema.getProperties().isEmpty())
+                return !isNonEmpty(schema.getProperties())
                         && schema.getAdditionalProperties() == null;
             }
             if ("array".equals(primaryType)) {
@@ -717,9 +714,7 @@ public final class SchemaRules {
                                 param.getSchema() != null
                                         && (param.getSchema().get$ref() != null
                                                 || Schemas.primaryType(param.getSchema()) != null);
-                        var hasContent =
-                                param.getContent() != null && !param.getContent().isEmpty();
-                        if (!hasSchema && !hasContent) {
+                        if (!hasSchema && !isNonEmpty(param.getContent())) {
                             violations.add(
                                     new Violation(
                                             name(),
@@ -811,7 +806,7 @@ public final class SchemaRules {
             if (response.get$ref() != null) {
                 return true;
             }
-            if (response.getContent() == null || response.getContent().isEmpty()) {
+            if (!isNonEmpty(response.getContent())) {
                 return false;
             }
             return response.getContent().values().stream()
@@ -877,5 +872,13 @@ public final class SchemaRules {
         public RequirementLevel level() {
             return RequirementLevel.SHOULD;
         }
+    }
+
+    private static boolean isNonEmpty(Collection<?> collection) {
+        return collection != null && !collection.isEmpty();
+    }
+
+    private static boolean isNonEmpty(Map<?, ?> map) {
+        return map != null && !map.isEmpty();
     }
 }
