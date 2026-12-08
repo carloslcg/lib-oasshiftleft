@@ -3,6 +3,16 @@ package org.acme.openapi.standards.core;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.Paths;
+import io.swagger.v3.oas.models.media.Content;
+import io.swagger.v3.oas.models.media.MediaType;
+import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.responses.ApiResponse;
+import io.swagger.v3.oas.models.responses.ApiResponses;
+import org.acme.openapi.standards.ApiConvention;
 import org.acme.openapi.standards.OpenApiStandards;
 import org.junit.jupiter.api.Test;
 
@@ -162,5 +172,77 @@ class EmptySpecEdgeCasesTest {
                                 .checkSchema()
                                 .allSchemasNamed()
                                 .validate());
+    }
+
+    @Test
+    void specWithNullPaths_shouldNotThrowNullPointerExceptionAcrossAnyRule() {
+        var openApi = new OpenAPI();
+
+        assertThatNoException()
+                .isThrownBy(() -> {
+                    var builder =
+                            OpenApiStandards.from(openApi).withConvention(ApiConvention.INDITEX);
+                    builder.checkBulkOperations().bulkOperationsSupported();
+                    builder.checkBulkOperations().bulkOperationsSupportPartialSuccess();
+                    builder.checkBulkOperations().bulkResponsesIncludeItemResults();
+                    builder.checkBulkOperations().bulkRequestsHaveLimits();
+                    builder.checkIdempotency().mutationOperationsIncludeIdempotencyKey();
+                    builder.checkIdempotency().idempotentOperationsDocumented();
+                    builder.checkIdempotency().postCreationSupportsIdempotency();
+                    builder.checkHateoas().includesLinkRelations();
+                    builder.checkHateoas().linksFollowRFC8288();
+                    builder.checkHateoas().paginationIncludesLinkRelations();
+                    builder.checkCors().noWildcardOriginWithCredentials();
+                    builder.checkWebhook().webhookSecurityValidation();
+                    builder.checkCallback().callbackSchemaValidation();
+                    builder.checkFiltering().allFilterParametersDocumented();
+                    builder.getViolations();
+                });
+    }
+
+    @Test
+    void specWithUnresolvedSchemaRefs_shouldNotThrowNullPointerExceptionInHateoasRules() {
+        var missingRefSchema = new Schema<>().$ref("#/components/schemas/NonExistent");
+        var externalRefSchema = new Schema<>().$ref("common.yaml#/Item");
+
+        var operation =
+                new Operation()
+                        .responses(
+                                new ApiResponses()
+                                        .addApiResponse(
+                                                "200",
+                                                new ApiResponse()
+                                                        .content(
+                                                                new Content()
+                                                                        .addMediaType(
+                                                                                "application/json",
+                                                                                new MediaType()
+                                                                                        .schema(
+                                                                                                missingRefSchema))))
+                                        .addApiResponse(
+                                                "201",
+                                                new ApiResponse()
+                                                        .content(
+                                                                new Content()
+                                                                        .addMediaType(
+                                                                                "application/json",
+                                                                                new MediaType()
+                                                                                        .schema(
+                                                                                                externalRefSchema)))));
+
+        var openApi =
+                new OpenAPI()
+                        .paths(
+                                new Paths()
+                                        .addPathItem("/v1/orders", new PathItem().get(operation)));
+
+        assertThatNoException()
+                .isThrownBy(() -> {
+                    var builder = OpenApiStandards.from(openApi);
+                    builder.checkHateoas().includesLinkRelations();
+                    builder.checkHateoas().linksFollowRFC8288();
+                    builder.checkHateoas().paginationIncludesLinkRelations();
+                    builder.getViolations();
+                });
     }
 }

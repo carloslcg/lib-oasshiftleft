@@ -5,7 +5,6 @@ import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.ObjectSchema;
-import io.swagger.v3.oas.models.responses.ApiResponse;
 import java.util.ArrayList;
 import java.util.List;
 import org.acme.openapi.violations.Violation;
@@ -29,11 +28,14 @@ public final class BulkOperationsRules {
         @Override
         public List<Violation> validate(OpenAPI openApi) {
             var violations = new ArrayList<Violation>();
+            if (openApi.getPaths() == null) {
+                return violations;
+            }
 
             // Check for collection endpoints that might benefit from bulk operations
             openApi.getPaths()
                     .forEach((path, pathItem) -> {
-                        if (isCollectionPath(path) && !path.contains("{")) {
+                        if (pathItem != null && isCollectionPath(path) && !path.contains("{")) {
                             checkForBulkOperations(path, pathItem, violations);
                         }
                     });
@@ -102,9 +104,15 @@ public final class BulkOperationsRules {
         @Override
         public List<Violation> validate(OpenAPI openApi) {
             var violations = new ArrayList<Violation>();
+            if (openApi.getPaths() == null) {
+                return violations;
+            }
 
             openApi.getPaths()
                     .forEach((path, pathItem) -> {
+                        if (pathItem == null) {
+                            return;
+                        }
                         if (pathItem.getPost() != null) {
                             checkBulkLimits(path, "POST", pathItem.getPost(), violations);
                         }
@@ -168,9 +176,15 @@ public final class BulkOperationsRules {
         @Override
         public List<Violation> validate(OpenAPI openApi) {
             var violations = new ArrayList<Violation>();
+            if (openApi.getPaths() == null) {
+                return violations;
+            }
 
             openApi.getPaths()
                     .forEach((path, pathItem) -> {
+                        if (pathItem == null) {
+                            return;
+                        }
                         if (pathItem.getPost() != null && acceptsArrayInput(pathItem.getPost())) {
                             checkBulkResponse(path, "POST", pathItem.getPost(), violations);
                         }
@@ -196,15 +210,13 @@ public final class BulkOperationsRules {
                 String path, String method, Operation operation, List<Violation> violations) {
             if (operation.getResponses() == null) return;
 
-            ApiResponse successResponse = null;
-            if (operation.getResponses().containsKey("200")) {
-                successResponse = operation.getResponses().get("200");
-            } else if (operation.getResponses().containsKey("201")) {
-                successResponse = operation.getResponses().get("201");
-            } else if (operation.getResponses().containsKey("207")) {
-                // 207 Multi-Status is good for bulk operations
+            if (operation.getResponses().containsKey("207")) {
                 return;
             }
+            var successResponse =
+                    operation.getResponses().containsKey("200")
+                            ? operation.getResponses().get("200")
+                            : operation.getResponses().get("201");
 
             if (successResponse == null || successResponse.getContent() == null) {
                 return;
@@ -250,9 +262,15 @@ public final class BulkOperationsRules {
         @Override
         public List<Violation> validate(OpenAPI openApi) {
             var violations = new ArrayList<Violation>();
+            if (openApi.getPaths() == null) {
+                return violations;
+            }
 
             openApi.getPaths()
                     .forEach((path, pathItem) -> {
+                        if (pathItem == null) {
+                            return;
+                        }
                         if (pathItem.getPost() != null && acceptsArrayInput(pathItem.getPost())) {
                             checkPartialSuccess(path, "POST", pathItem.getPost(), violations);
                         }

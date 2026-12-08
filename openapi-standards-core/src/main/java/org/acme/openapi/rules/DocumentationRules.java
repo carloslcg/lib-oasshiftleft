@@ -2,13 +2,10 @@ package org.acme.openapi.rules;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
-import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.Schema;
-import io.swagger.v3.oas.models.responses.ApiResponse;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import org.acme.openapi.violations.Violation;
 
 /** Documentation validation rules. */
@@ -113,9 +110,12 @@ public final class DocumentationRules {
                 return violations;
             }
 
-            for (Map.Entry<String, PathItem> entry : spec.getPaths().entrySet()) {
+            for (var entry : spec.getPaths().entrySet()) {
                 var path = entry.getKey();
                 var pathItem = entry.getValue();
+                if (pathItem == null) {
+                    continue;
+                }
 
                 violations.addAll(checkOperation(path, "get", pathItem.getGet()));
                 violations.addAll(checkOperation(path, "post", pathItem.getPost()));
@@ -176,9 +176,12 @@ public final class DocumentationRules {
                 return violations;
             }
 
-            for (Map.Entry<String, PathItem> entry : spec.getPaths().entrySet()) {
+            for (var entry : spec.getPaths().entrySet()) {
                 var path = entry.getKey();
                 var pathItem = entry.getValue();
+                if (pathItem == null) {
+                    continue;
+                }
 
                 violations.addAll(checkOperation(path, "get", pathItem.getGet()));
                 violations.addAll(checkOperation(path, "post", pathItem.getPost()));
@@ -244,9 +247,12 @@ public final class DocumentationRules {
                 return violations;
             }
 
-            for (Map.Entry<String, PathItem> entry : spec.getPaths().entrySet()) {
+            for (var entry : spec.getPaths().entrySet()) {
                 var path = entry.getKey();
                 var pathItem = entry.getValue();
+                if (pathItem == null) {
+                    continue;
+                }
 
                 violations.addAll(checkOperation(path, "get", pathItem.getGet()));
                 violations.addAll(checkOperation(path, "post", pathItem.getPost()));
@@ -282,12 +288,13 @@ public final class DocumentationRules {
 
             // Check response examples
             if (operation.getResponses() != null) {
-                for (Map.Entry<String, ApiResponse> respEntry :
-                        operation.getResponses().entrySet()) {
+                for (var respEntry : operation.getResponses().entrySet()) {
                     var statusCode = respEntry.getKey();
                     var response = respEntry.getValue();
 
-                    if (response.getContent() != null && !hasExamples(response.getContent())) {
+                    if (response != null
+                            && response.getContent() != null
+                            && !hasExamples(response.getContent())) {
                         violations.add(
                                 new Violation(
                                         name(),
@@ -351,14 +358,14 @@ public final class DocumentationRules {
 
             for (var schemaEntry : schemas.entrySet()) {
                 var schemaName = schemaEntry.getKey();
-                Schema<?> schema = schemaEntry.getValue();
+                var schema = (Schema<?>) schemaEntry.getValue();
 
-                if (schema.getProperties() != null) {
+                if (schema != null && schema.getProperties() != null) {
                     for (var propEntry : schema.getProperties().entrySet()) {
                         var propName = propEntry.getKey();
-                        Schema<?> propSchema = propEntry.getValue();
+                        var propSchema = (Schema<?>) propEntry.getValue();
 
-                        if (isEmpty(propSchema.getDescription())) {
+                        if (propSchema != null && isEmpty(propSchema.getDescription())) {
                             violations.add(
                                     new Violation(
                                             name(),
@@ -492,14 +499,15 @@ public final class DocumentationRules {
 
             for (var schemaEntry : spec.getComponents().getSchemas().entrySet()) {
                 var schemaName = schemaEntry.getKey();
-                Schema<?> schema = schemaEntry.getValue();
-                if (schema.getProperties() == null) {
+                var schema = (Schema<?>) schemaEntry.getValue();
+                if (schema == null || schema.getProperties() == null) {
                     continue;
                 }
                 for (var propEntry : schema.getProperties().entrySet()) {
                     var propName = propEntry.getKey();
-                    Schema<?> propSchema = propEntry.getValue();
-                    if (propSchema.get$ref() != null
+                    var propSchema = (Schema<?>) propEntry.getValue();
+                    if (propSchema == null
+                            || propSchema.get$ref() != null
                             || Schemas.hasType(propSchema, "object")
                             || Schemas.hasType(propSchema, "array")) {
                         continue;

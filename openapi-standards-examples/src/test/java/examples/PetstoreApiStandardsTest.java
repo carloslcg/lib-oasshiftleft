@@ -189,14 +189,15 @@ class PetstoreApiStandardsTest implements WithAssertions {
                 .checkCustom(
                         "apiVersionMustBeV1",
                         spec -> {
-                            String version = spec.getInfo().getVersion();
-                            if (!version.startsWith("1.")) {
+                            var version =
+                                    spec.getInfo() != null ? spec.getInfo().getVersion() : null;
+                            if (version == null || !version.startsWith("1.")) {
                                 return List.of(
                                         new Violation(
                                                 "apiVersionMustBeV1",
                                                 "API version must be 1.x for compatibility",
                                                 "info.version",
-                                                version,
+                                                String.valueOf(version),
                                                 "1.0.0",
                                                 "Update version to 1.x range"));
                             }

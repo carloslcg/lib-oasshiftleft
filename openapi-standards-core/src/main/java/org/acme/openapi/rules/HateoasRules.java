@@ -28,10 +28,16 @@ public final class HateoasRules {
         @Override
         public List<Violation> validate(OpenAPI openApi) {
             var violations = new ArrayList<Violation>();
+            if (openApi.getPaths() == null) {
+                return violations;
+            }
 
             // Check response schemas for link properties (both inline and $ref schemas)
             openApi.getPaths()
                     .forEach((path, pathItem) -> {
+                        if (pathItem == null) {
+                            return;
+                        }
                         pathItem.readOperations()
                                 .forEach(operation -> {
                                     if (operation.getResponses() == null) return;
@@ -62,13 +68,14 @@ public final class HateoasRules {
                 String code,
                 ApiResponse response,
                 List<Violation> violations) {
-            if (response.getContent() == null) return;
+            if (response == null || response.getContent() == null) return;
 
             var jsonContent = response.getContent().get("application/json");
             if (jsonContent == null || jsonContent.getSchema() == null) return;
 
             var schema = jsonContent.getSchema();
             var resolvedSchema = resolveSchema(openApi, schema);
+            if (resolvedSchema == null) return;
 
             // Check for object schemas with properties (either ObjectSchema instances or inline
             // schemas)
@@ -90,17 +97,6 @@ public final class HateoasRules {
                                     "Add a 'links' property to response schema with link relations (self, related, etc.)"));
                 }
             }
-        }
-
-        private Schema<?> resolveSchema(OpenAPI openApi, Schema<?> schema) {
-            if (schema.get$ref() != null) {
-                var refName = schema.get$ref().substring("#/components/schemas/".length());
-                if (openApi.getComponents() != null
-                        && openApi.getComponents().getSchemas() != null) {
-                    return openApi.getComponents().getSchemas().get(refName);
-                }
-            }
-            return schema;
         }
     }
 
@@ -196,17 +192,6 @@ public final class HateoasRules {
                                 "Add 'rel' (relation type) and 'href' (URL) properties to link objects following RFC 8288"));
             }
         }
-
-        private Schema<?> resolveSchema(OpenAPI openApi, Schema<?> schema) {
-            if (schema.get$ref() != null) {
-                var refName = schema.get$ref().substring("#/components/schemas/".length());
-                if (openApi.getComponents() != null
-                        && openApi.getComponents().getSchemas() != null) {
-                    return openApi.getComponents().getSchemas().get(refName);
-                }
-            }
-            return schema;
-        }
     }
 
     /** Collection responses SHOULD include pagination link relations. */
@@ -225,9 +210,15 @@ public final class HateoasRules {
         @Override
         public List<Violation> validate(OpenAPI openApi) {
             var violations = new ArrayList<Violation>();
+            if (openApi.getPaths() == null) {
+                return violations;
+            }
 
             openApi.getPaths()
                     .forEach((path, pathItem) -> {
+                        if (pathItem == null) {
+                            return;
+                        }
                         // Check collection endpoints (plural paths without path params)
                         if (!path.contains("{") && isCollectionPath(path)) {
                             var getOp = pathItem.getGet();
@@ -281,16 +272,21 @@ public final class HateoasRules {
                 }
             }
         }
+    }
 
-        private Schema<?> resolveSchema(OpenAPI openApi, Schema<?> schema) {
-            if (schema.get$ref() != null) {
-                var refName = schema.get$ref().substring("#/components/schemas/".length());
-                if (openApi.getComponents() != null
-                        && openApi.getComponents().getSchemas() != null) {
-                    return openApi.getComponents().getSchemas().get(refName);
-                }
-            }
-            return schema;
+    private static Schema<?> resolveSchema(OpenAPI openApi, Schema<?> schema) {
+        if (schema == null) {
+            return null;
         }
+        var ref = schema.get$ref();
+        var prefix = "#/components/schemas/";
+        if (ref != null && ref.startsWith(prefix)) {
+            var refName = ref.substring(prefix.length());
+            if (openApi.getComponents() != null && openApi.getComponents().getSchemas() != null) {
+                var resolved = openApi.getComponents().getSchemas().get(refName);
+                return resolved != null ? resolved : schema;
+            }
+        }
+        return schema;
     }
 }

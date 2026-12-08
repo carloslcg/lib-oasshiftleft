@@ -1,12 +1,10 @@
 package org.acme.openapi.rules;
 
 import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import org.acme.openapi.violations.Violation;
 
 /** Validation rules for error response format standards. */
@@ -32,7 +30,7 @@ public final class ErrorFormatRules {
                 return violations;
             }
 
-            for (Map.Entry<String, PathItem> pathEntry : spec.getPaths().entrySet()) {
+            for (var pathEntry : spec.getPaths().entrySet()) {
                 var path = pathEntry.getKey();
                 var pathItem = pathEntry.getValue();
 
@@ -44,8 +42,7 @@ public final class ErrorFormatRules {
                         continue;
                     }
 
-                    for (Map.Entry<String, ApiResponse> respEntry :
-                            operation.getResponses().entrySet()) {
+                    for (var respEntry : operation.getResponses().entrySet()) {
                         var statusCode = respEntry.getKey();
                         var response = respEntry.getValue();
 
@@ -132,7 +129,7 @@ public final class ErrorFormatRules {
                 return violations;
             }
 
-            for (Map.Entry<String, PathItem> pathEntry : spec.getPaths().entrySet()) {
+            for (var pathEntry : spec.getPaths().entrySet()) {
                 var path = pathEntry.getKey();
                 var pathItem = pathEntry.getValue();
 

@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.parser.OpenAPIV3Parser;
 import io.swagger.v3.parser.core.models.ParseOptions;
+import java.util.Objects;
 import org.acme.openapi.standards.OpenApiStandards;
 import org.acme.openapi.violations.ViolationFormatter;
 import org.junit.jupiter.api.DisplayName;
@@ -43,7 +44,7 @@ class EcommerceApiExampleTest {
     @Test
     @DisplayName("Complete API has all required components")
     void testCompleteApiStructure() {
-        OpenAPI spec = loadSpec("ecommerce-api-complete.yaml");
+        var spec = loadSpec("ecommerce-api-complete.yaml");
 
         // Verify spec loaded successfully
         assertThat(spec).isNotNull();
@@ -139,7 +140,7 @@ class EcommerceApiExampleTest {
     @Test
     @DisplayName("Complete API demonstrates comprehensive features")
     void testCompleteApiFeatures() {
-        OpenAPI spec = loadSpec("ecommerce-api-complete.yaml");
+        var spec = loadSpec("ecommerce-api-complete.yaml");
 
         LOGGER.log(Level.INFO, "\n=== Complete API Feature Showcase ===");
 
@@ -193,7 +194,7 @@ class EcommerceApiExampleTest {
     @Test
     @DisplayName("Compare complete vs violations design")
     void testSpecificationComparison() {
-        OpenAPI completeSpec = loadSpec("ecommerce-api-complete.yaml");
+        var completeSpec = loadSpec("ecommerce-api-complete.yaml");
 
         LOGGER.log(Level.INFO, "\n=== Specification Comparison ===");
         LOGGER.log(Level.INFO, "");
@@ -225,11 +226,12 @@ class EcommerceApiExampleTest {
     }
 
     private OpenAPI loadSpec(String filename) {
-        ParseOptions parseOptions = new ParseOptions();
+        var parseOptions = new ParseOptions();
         parseOptions.setResolve(true);
         parseOptions.setResolveFully(true);
 
-        String specPath = getClass().getClassLoader().getResource(filename).getPath();
+        var resource = Objects.requireNonNull(getClass().getClassLoader().getResource(filename));
+        var specPath = resource.getPath();
         return new OpenAPIV3Parser().read(specPath, null, parseOptions);
     }
 }

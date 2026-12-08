@@ -28,9 +28,15 @@ public final class IdempotencyRules {
         @Override
         public List<Violation> validate(OpenAPI openApi) {
             var violations = new ArrayList<Violation>();
+            if (openApi.getPaths() == null) {
+                return violations;
+            }
 
             openApi.getPaths()
                     .forEach((path, pathItem) -> {
+                        if (pathItem == null) {
+                            return;
+                        }
                         checkOperation(path, "POST", pathItem.getPost(), violations);
                         checkOperation(path, "PUT", pathItem.getPut(), violations);
                         checkOperation(path, "PATCH", pathItem.getPatch(), violations);
@@ -88,9 +94,15 @@ public final class IdempotencyRules {
         @Override
         public List<Violation> validate(OpenAPI openApi) {
             var violations = new ArrayList<Violation>();
+            if (openApi.getPaths() == null) {
+                return violations;
+            }
 
             openApi.getPaths()
                     .forEach((path, pathItem) -> {
+                        if (pathItem == null) {
+                            return;
+                        }
                         // Check idempotent methods
                         checkIdempotentOperation(path, "GET", pathItem.getGet(), violations);
                         checkIdempotentOperation(path, "PUT", pathItem.getPut(), violations);
@@ -158,10 +170,13 @@ public final class IdempotencyRules {
         @Override
         public List<Violation> validate(OpenAPI openApi) {
             var violations = new ArrayList<Violation>();
+            if (openApi.getPaths() == null) {
+                return violations;
+            }
 
             openApi.getPaths()
                     .forEach((path, pathItem) -> {
-                        if (pathItem.getPost() != null) {
+                        if (pathItem != null && pathItem.getPost() != null) {
                             checkPostCreation(path, pathItem.getPost(), violations);
                         }
                     });

@@ -38,8 +38,10 @@ public final class SchemaRules {
 
             var componentSchemas = new IdentityHashMap<Schema<?>, Boolean>();
             if (spec.getComponents() != null && spec.getComponents().getSchemas() != null) {
-                for (Schema<?> s : spec.getComponents().getSchemas().values()) {
-                    componentSchemas.put(s, Boolean.TRUE);
+                for (var s : spec.getComponents().getSchemas().values()) {
+                    if (s != null) {
+                        componentSchemas.put(s, Boolean.TRUE);
+                    }
                 }
             }
 
@@ -254,8 +256,8 @@ public final class SchemaRules {
 
             for (var schemaEntry : spec.getComponents().getSchemas().entrySet()) {
                 var schemaName = schemaEntry.getKey();
-                Schema<?> schema = schemaEntry.getValue();
-                if (schema.getProperties() == null) {
+                var schema = (Schema<?>) schemaEntry.getValue();
+                if (schema == null || schema.getProperties() == null) {
                     continue;
                 }
                 for (var propName : schema.getProperties().keySet()) {
@@ -354,13 +356,13 @@ public final class SchemaRules {
             if (spec.getComponents() != null && spec.getComponents().getSchemas() != null) {
                 for (var schemaEntry : spec.getComponents().getSchemas().entrySet()) {
                     var schemaName = schemaEntry.getKey();
-                    Schema<?> schema = schemaEntry.getValue();
-                    if (schema.getProperties() == null) {
+                    var schema = (Schema<?>) schemaEntry.getValue();
+                    if (schema == null || schema.getProperties() == null) {
                         continue;
                     }
                     for (var propEntry : schema.getProperties().entrySet()) {
                         var propName = propEntry.getKey();
-                        Schema<?> propSchema = propEntry.getValue();
+                        var propSchema = (Schema<?>) propEntry.getValue();
                         if (isUnboundedString(propSchema)) {
                             violations.add(
                                     new Violation(
@@ -460,13 +462,13 @@ public final class SchemaRules {
 
             for (var schemaEntry : spec.getComponents().getSchemas().entrySet()) {
                 var schemaName = schemaEntry.getKey();
-                Schema<?> schema = schemaEntry.getValue();
-                if (schema.getProperties() == null) {
+                var schema = (Schema<?>) schemaEntry.getValue();
+                if (schema == null || schema.getProperties() == null) {
                     continue;
                 }
                 for (var propEntry : schema.getProperties().entrySet()) {
                     var propName = propEntry.getKey();
-                    Schema<?> propSchema = propEntry.getValue();
+                    var propSchema = (Schema<?>) propEntry.getValue();
                     if ((Schemas.hasType(propSchema, "integer")
                                     || Schemas.hasType(propSchema, "number"))
                             && (propSchema.getMinimum() == null
@@ -519,7 +521,10 @@ public final class SchemaRules {
 
             for (var schemaEntry : spec.getComponents().getSchemas().entrySet()) {
                 var schemaName = schemaEntry.getKey();
-                Schema<?> schema = schemaEntry.getValue();
+                var schema = (Schema<?>) schemaEntry.getValue();
+                if (schema == null) {
+                    continue;
+                }
                 if (Schemas.hasType(schema, "array") && schema.getMaxItems() == null) {
                     violations.add(
                             new Violation(
@@ -535,7 +540,7 @@ public final class SchemaRules {
                 }
                 for (var propEntry : schema.getProperties().entrySet()) {
                     var propName = propEntry.getKey();
-                    Schema<?> propSchema = propEntry.getValue();
+                    var propSchema = (Schema<?>) propEntry.getValue();
                     if (Schemas.hasType(propSchema, "array") && propSchema.getMaxItems() == null) {
                         violations.add(
                                 new Violation(
@@ -584,7 +589,7 @@ public final class SchemaRules {
             if (spec.getComponents() != null && spec.getComponents().getSchemas() != null) {
                 for (var entry : spec.getComponents().getSchemas().entrySet()) {
                     var schemaName = entry.getKey();
-                    Schema<?> schema = entry.getValue();
+                    var schema = (Schema<?>) entry.getValue();
                     if (isEmptySchema(schema)) {
                         violations.add(
                                 new Violation(
@@ -839,7 +844,7 @@ public final class SchemaRules {
 
             for (var entry : spec.getComponents().getSchemas().entrySet()) {
                 var schemaName = entry.getKey();
-                Schema<?> schema = entry.getValue();
+                var schema = (Schema<?>) entry.getValue();
                 if (Schemas.hasType(schema, "object")
                         && !Boolean.FALSE.equals(schema.getAdditionalProperties())) {
                     violations.add(

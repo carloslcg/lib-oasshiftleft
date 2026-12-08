@@ -31,6 +31,9 @@ public final class CorsRules {
 
             spec.getPaths()
                     .forEach((path, pathItem) -> {
+                        if (pathItem == null) {
+                            return;
+                        }
                         checkOperation(path, "get", pathItem.getGet(), violations);
                         checkOperation(path, "post", pathItem.getPost(), violations);
                         checkOperation(path, "put", pathItem.getPut(), violations);
@@ -62,6 +65,9 @@ public final class CorsRules {
                 String statusCode,
                 ApiResponse response,
                 List<Violation> violations) {
+            if (response == null) {
+                return;
+            }
             var headers = response.getHeaders();
 
             if (headers == null) {
