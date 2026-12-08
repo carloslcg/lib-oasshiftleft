@@ -34,7 +34,7 @@ For comprehensive architectural context, module maps, as-built design decisions,
    - Use **Sealed Interfaces** / pattern matching where hierarchical types apply.
    - Use `var` for local variables where the type is obvious from context.
    - **Never Use FQDNs in Code**: Always add explicit `import` (or `import static`) statements instead of inline fully qualified class names (e.g., use `List.of(...)` with `import java.util.List;`, never `java.util.List.of(...)`).
-   - **Use `System.Logger` for Output**: Always use `System.getLogger(...)` (`System.Logger`) instead of `System.out.println(...)` or `IO.println(...)` for logging/output.
+   - **Use `System.Logger` for Output**: Always use `System.getLogger(...)` (`System.Logger`) with `import static java.lang.System.Logger.Level;` (using `Level.INFO`, etc.) instead of `System.out.println(...)` or `IO.println(...)` for logging/output.
 4. **Clean Code Mandate**:
    - Remove "what" comments (e.g., `// Set name`).
    - Use descriptive naming to make "how" comments unnecessary.

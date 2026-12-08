@@ -1,5 +1,7 @@
 package examples;
 
+import static java.lang.System.Logger.Level;
+
 import org.acme.openapi.junit5.OpenApiSpec;
 import org.acme.openapi.junit5.ValidateStandards;
 import org.junit.jupiter.api.DisplayName;
@@ -42,7 +44,7 @@ class JUnit5ExtensionExampleTest {
             // The OpenAPI spec is automatically validated before this test runs
             // If violations are found, the test fails with detailed error messages
             // If validation passes, your test executes normally
-            LOGGER.log(System.Logger.Level.INFO, "✅ Petstore API meets all standards!");
+            LOGGER.log(Level.INFO, "✅ Petstore API meets all standards!");
         }
 
         @Test
@@ -50,8 +52,7 @@ class JUnit5ExtensionExampleTest {
         void testAnotherFeature() {
             // Class-level annotations apply to ALL tests in the class
             // Validation runs once before all tests (efficient!)
-            LOGGER.log(
-                    System.Logger.Level.INFO, "✅ Validation already passed, testing features...");
+            LOGGER.log(Level.INFO, "✅ Validation already passed, testing features...");
         }
     }
 
@@ -69,7 +70,7 @@ class JUnit5ExtensionExampleTest {
             // Only checks:
             // - Structural: resource naming, versioning, schemas
             // - Security: HTTPS, authentication, sensitive data
-            LOGGER.log(System.Logger.Level.INFO, "✅ Structural and security standards met!");
+            LOGGER.log(Level.INFO, "✅ Structural and security standards met!");
         }
 
         @Test
@@ -79,7 +80,7 @@ class JUnit5ExtensionExampleTest {
         void testOperationalStandards() {
             // Only checks:
             // - Operational: HTTP methods, status codes, pagination, caching
-            LOGGER.log(System.Logger.Level.INFO, "✅ Operational standards met!");
+            LOGGER.log(Level.INFO, "✅ Operational standards met!");
         }
 
         @Test
@@ -89,7 +90,7 @@ class JUnit5ExtensionExampleTest {
         void testDocumentationStandards() {
             // Only checks:
             // - Documentation: info object, descriptions, operation IDs, examples
-            LOGGER.log(System.Logger.Level.INFO, "✅ Documentation standards met!");
+            LOGGER.log(Level.INFO, "✅ Documentation standards met!");
         }
     }
 
@@ -109,8 +110,7 @@ class JUnit5ExtensionExampleTest {
         void testWithExceptions() {
             // Specific endpoints are excluded from security checks
             // Justification is documented in the annotation
-            LOGGER.log(
-                    System.Logger.Level.INFO, "✅ Security validated with documented exceptions!");
+            LOGGER.log(Level.INFO, "✅ Security validated with documented exceptions!");
         }
 
         @Test
@@ -121,7 +121,7 @@ class JUnit5ExtensionExampleTest {
         @DisplayName("Supports wildcard path patterns")
         void testWithWildcardExceptions() {
             // All paths matching /v1/pets/* are excluded
-            LOGGER.log(System.Logger.Level.INFO, "✅ Wildcard exceptions applied!");
+            LOGGER.log(Level.INFO, "✅ Wildcard exceptions applied!");
         }
     }
 
@@ -138,14 +138,14 @@ class JUnit5ExtensionExampleTest {
         void test1() {
             // Class-level annotations are validated ONCE before all tests
             // This is more efficient for multiple tests
-            LOGGER.log(System.Logger.Level.INFO, "✅ Test 1 passed!");
+            LOGGER.log(Level.INFO, "✅ Test 1 passed!");
         }
 
         @Test
         @DisplayName("Test 2 - reuses class-level validation")
         void test2() {
             // No re-validation needed, uses cached results
-            LOGGER.log(System.Logger.Level.INFO, "✅ Test 2 passed!");
+            LOGGER.log(Level.INFO, "✅ Test 2 passed!");
         }
     }
 
@@ -160,7 +160,7 @@ class JUnit5ExtensionExampleTest {
         void testStructural() {
             // Method-level annotations override class-level
             // Validation runs before THIS specific test
-            LOGGER.log(System.Logger.Level.INFO, "✅ Structural validation passed!");
+            LOGGER.log(Level.INFO, "✅ Structural validation passed!");
         }
 
         @Test
@@ -169,7 +169,7 @@ class JUnit5ExtensionExampleTest {
         @DisplayName("Test with same spec but different validation")
         void testOperationalSameSpec() {
             // Each test can validate with different rules
-            LOGGER.log(System.Logger.Level.INFO, "✅ Operational validation passed!");
+            LOGGER.log(Level.INFO, "✅ Operational validation passed!");
         }
     }
 
@@ -187,7 +187,7 @@ class JUnit5ExtensionExampleTest {
             // Run this test in your CI/CD pipeline before deployment
             // Ensures your API spec meets all organizational standards
             // Fails the build if standards are violated
-            LOGGER.log(System.Logger.Level.INFO, "✅ API contract verified, safe to deploy!");
+            LOGGER.log(Level.INFO, "✅ API contract verified, safe to deploy!");
         }
 
         @Test
@@ -201,7 +201,7 @@ class JUnit5ExtensionExampleTest {
             // Validate security standards across entire API
             // Document public endpoints with clear justification
             // Generates audit trail in test reports
-            LOGGER.log(System.Logger.Level.INFO, "✅ Security audit passed!");
+            LOGGER.log(Level.INFO, "✅ Security audit passed!");
         }
 
         @Test
@@ -212,7 +212,7 @@ class JUnit5ExtensionExampleTest {
             // Ensure all endpoints, parameters, and responses are documented
             // Enforce documentation standards in code review process
             // Block merges if documentation is incomplete
-            LOGGER.log(System.Logger.Level.INFO, "✅ Documentation quality verified!");
+            LOGGER.log(Level.INFO, "✅ Documentation quality verified!");
         }
     }
 
@@ -234,7 +234,7 @@ class JUnit5ExtensionExampleTest {
             // Start with this test BEFORE implementing your API
             // The test will fail initially, showing which standards are violated
             // This is your TDD "red" phase
-            LOGGER.log(System.Logger.Level.INFO, "✅ Standards defined!");
+            LOGGER.log(Level.INFO, "✅ Standards defined!");
         }
 
         @Test
@@ -245,7 +245,7 @@ class JUnit5ExtensionExampleTest {
             // Modify your OpenAPI spec to fix violations
             // Re-run this test to see progress
             // When all violations are fixed, test passes (TDD "green" phase)
-            LOGGER.log(System.Logger.Level.INFO, "✅ All violations fixed!");
+            LOGGER.log(Level.INFO, "✅ All violations fixed!");
         }
 
         @Test
@@ -256,7 +256,7 @@ class JUnit5ExtensionExampleTest {
             // Keep this test in your suite
             // Prevents regression - any new violations fail the test
             // Maintains API quality over time
-            LOGGER.log(System.Logger.Level.INFO, "✅ Standards maintained!");
+            LOGGER.log(Level.INFO, "✅ Standards maintained!");
         }
     }
 
@@ -270,9 +270,7 @@ class JUnit5ExtensionExampleTest {
         @DisplayName(
                 "Validates against ApiConvention.INDITEX by default with class-level @OpenApiSpec")
         void shouldValidateWithDefaultInditexConvention() {
-            LOGGER.log(
-                    System.Logger.Level.INFO,
-                    "✅ Petstore API conforms to default Inditex convention!");
+            LOGGER.log(Level.INFO, "✅ Petstore API conforms to default Inditex convention!");
         }
     }
 }
