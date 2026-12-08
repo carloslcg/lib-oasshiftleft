@@ -4,7 +4,7 @@ Consolidated view of completed foundations and active priorities for the OpenAPI
 
 ---
 
-## ✅ Completed Milestones
+## Completed Milestones
 
 | Milestone | Scope | Summary |
 |-----------|-------|---------|
@@ -19,7 +19,7 @@ Consolidated view of completed foundations and active priorities for the OpenAPI
 
 ---
 
-## 🚧 Active Priorities
+## Active Priorities
 
 ### 1. InnerSource Launch Readiness
 - **BOM & Stable `1.0.0` Release**: Publish an `oas-shift-left-bom` and configure `<distributionManagement>` for internal Maven registry publishing so teams don't need `./mvnw install` or `1.0-SNAPSHOT`.

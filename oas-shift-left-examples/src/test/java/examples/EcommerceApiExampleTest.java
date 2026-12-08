@@ -74,7 +74,7 @@ class EcommerceApiExampleTest {
 
         // Print summary
         LOGGER.log(Level.INFO, "\n=== E-Commerce API - Complete Example ===");
-        LOGGER.log(Level.INFO, "✅ API follows all OpenAPI standards");
+        LOGGER.log(Level.INFO, "API follows all OpenAPI standards");
         LOGGER.log(Level.INFO, "   • Endpoints: " + spec.getPaths().size());
         LOGGER.log(Level.INFO, "   • Schemas: " + spec.getComponents().getSchemas().size());
         LOGGER.log(Level.INFO, "   • Webhooks: " + spec.getWebhooks().size());
@@ -137,7 +137,7 @@ class EcommerceApiExampleTest {
                 .as("Complete API should pass structural validations")
                 .doesNotThrowAnyException();
 
-        LOGGER.log(Level.INFO, "\n✅ Complete API passed structural validation checks");
+        LOGGER.log(Level.INFO, "\nComplete API passed structural validation checks");
     }
 
     @Test
@@ -147,48 +147,41 @@ class EcommerceApiExampleTest {
 
         LOGGER.log(Level.INFO, "\n=== Complete API Feature Showcase ===");
 
-        // Phase 1: Structural Standards
-        LOGGER.log(Level.INFO, "\n📐 Phase 1 - Structural Standards:");
-        LOGGER.log(Level.INFO, "   ✅ Plural collection paths: /products, /orders, /customers");
-        LOGGER.log(Level.INFO, "   ✅ Version in URL: /v1");
-        LOGGER.log(Level.INFO, "   ✅ Proper nesting: /products/{productId}/reviews");
-        LOGGER.log(Level.INFO, "   ✅ Reusable schemas in components/schemas");
+        LOGGER.log(Level.INFO, "\nPhase 1 - Structural Standards:");
+        LOGGER.log(Level.INFO, "   - Plural collection paths: /products, /orders, /customers");
+        LOGGER.log(Level.INFO, "   - Version in URL: /v1");
+        LOGGER.log(Level.INFO, "   - Proper nesting: /products/{productId}/reviews");
+        LOGGER.log(Level.INFO, "   - Reusable schemas in components/schemas");
 
-        // Phase 2: Operational Standards
-        LOGGER.log(Level.INFO, "\n⚙️ Phase 2 - Operational Standards:");
-        LOGGER.log(Level.INFO, "   ✅ POST returns 201 with Location header");
-        LOGGER.log(Level.INFO, "   ✅ DELETE returns 204 with no content");
-        LOGGER.log(Level.INFO, "   ✅ Proper status codes (400, 401, 403, 404, 422, 429, 500)");
-        LOGGER.log(Level.INFO, "   ✅ Consistent error format");
+        LOGGER.log(Level.INFO, "\nPhase 2 - Operational Standards:");
+        LOGGER.log(Level.INFO, "   - POST returns 201 with Location header");
+        LOGGER.log(Level.INFO, "   - DELETE returns 204 with no content");
+        LOGGER.log(Level.INFO, "   - Proper status codes (400, 401, 403, 404, 422, 429, 500)");
+        LOGGER.log(Level.INFO, "   - Consistent error format");
 
-        // Phase 3: Documentation
-        LOGGER.log(Level.INFO, "\n📚 Phase 3 - Documentation:");
-        LOGGER.log(Level.INFO, "   ✅ All operations have descriptions");
-        LOGGER.log(Level.INFO, "   ✅ All parameters documented");
-        LOGGER.log(Level.INFO, "   ✅ Request/response examples");
+        LOGGER.log(Level.INFO, "\nPhase 3 - Documentation:");
+        LOGGER.log(Level.INFO, "   - All operations have descriptions");
+        LOGGER.log(Level.INFO, "   - All parameters documented");
+        LOGGER.log(Level.INFO, "   - Request/response examples");
 
-        // Phase 4: Operational Excellence
-        LOGGER.log(Level.INFO, "\n🎯 Phase 4 - Operational Excellence:");
-        LOGGER.log(Level.INFO, "   ✅ Pagination (limit/offset + Link headers)");
-        LOGGER.log(Level.INFO, "   ✅ Caching (ETag, Cache-Control)");
-        LOGGER.log(Level.INFO, "   ✅ Rate limiting (X-RateLimit-* headers)");
-        LOGGER.log(Level.INFO, "   ✅ Content negotiation");
+        LOGGER.log(Level.INFO, "\nPhase 4 - Operational Excellence:");
+        LOGGER.log(Level.INFO, "   - Pagination (limit/offset + Link headers)");
+        LOGGER.log(Level.INFO, "   - Caching (ETag, Cache-Control)");
+        LOGGER.log(Level.INFO, "   - Rate limiting (X-RateLimit-* headers)");
+        LOGGER.log(Level.INFO, "   - Content negotiation");
 
-        // Phase 4: Security
-        LOGGER.log(Level.INFO, "\n🔒 Phase 4 - Security:");
-        LOGGER.log(Level.INFO, "   ✅ Global OAuth2 + API Key authentication");
-        LOGGER.log(Level.INFO, "   ✅ WWW-Authenticate header on 401");
+        LOGGER.log(Level.INFO, "\nPhase 4 - Security:");
+        LOGGER.log(Level.INFO, "   - Global OAuth2 + API Key authentication");
+        LOGGER.log(Level.INFO, "   - WWW-Authenticate header on 401");
 
-        // Phase 5: Advanced Features
-        LOGGER.log(Level.INFO, "\n🚀 Phase 5 - Advanced Features:");
+        LOGGER.log(Level.INFO, "\nPhase 5 - Advanced Features:");
         LOGGER.log(
                 Level.INFO,
-                "   ✅ Webhooks with authentication: "
+                "   - Webhooks with authentication: "
                         + String.join(", ", spec.getWebhooks().keySet()));
-        LOGGER.log(Level.INFO, "   ✅ Callbacks for async operations");
-        LOGGER.log(Level.INFO, "   ✅ Filter parameters documented");
+        LOGGER.log(Level.INFO, "   - Callbacks for async operations");
+        LOGGER.log(Level.INFO, "   - Filter parameters documented");
 
-        // Verify key features
         assertThat(spec.getPaths()).containsKeys("/products", "/orders", "/customers");
         assertThat(spec.getWebhooks()).isNotEmpty();
         assertThat(spec.getSecurity()).isNotEmpty();
@@ -206,26 +199,25 @@ class EcommerceApiExampleTest {
         LOGGER.log(
                 Level.INFO,
                 String.format(
-                        "Plural collection paths    | %-12s | %-18s", "✅ Yes", "❌ No (/product)"));
+                        "Plural collection paths    | %-12s | %-18s", "Yes", "No (/product)"));
         LOGGER.log(
                 Level.INFO,
                 String.format(
                         "Global security            | %-12s | %-18s",
-                        completeSpec.getSecurity() != null ? "✅ Yes" : "❌ No", "❌ No"));
+                        completeSpec.getSecurity() != null ? "Yes" : "No", "No"));
         LOGGER.log(
                 Level.INFO,
-                String.format("Webhook security           | %-12s | %-18s", "✅ Yes", "❌ No"));
+                String.format("Webhook security           | %-12s | %-18s", "Yes", "No"));
         LOGGER.log(
                 Level.INFO,
-                String.format("Pagination parameters      | %-12s | %-18s", "✅ Yes", "❌ Missing"));
+                String.format("Pagination parameters      | %-12s | %-18s", "Yes", "Missing"));
         LOGGER.log(
                 Level.INFO,
-                String.format(
-                        "Filter documentation       | %-12s | %-18s", "✅ Complete", "❌ Missing"));
+                String.format("Filter documentation       | %-12s | %-18s", "Complete", "Missing"));
 
         LOGGER.log(
                 Level.INFO,
-                "\n💡 Tip: Use ecommerce-api-complete.yaml as a reference for proper API design");
+                "\nTip: Use ecommerce-api-complete.yaml as a reference for proper API design");
     }
 
     private OpenAPI loadSpec(String filename) {

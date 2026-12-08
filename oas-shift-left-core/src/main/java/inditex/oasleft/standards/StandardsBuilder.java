@@ -198,8 +198,8 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ /orgs/{orgId}/teams/{teamId}/projects/{projId}/tasks/{taskId}/comments/{cId} (depth 5)
-     * ✅ /organizations/{orgId}/projects/{projectId}/tasks/{taskId} (depth 3)
+     * Invalid: /orgs/{orgId}/teams/{teamId}/projects/{projId}/tasks/{taskId}/comments/{cId} (depth 5)
+     * Valid: /organizations/{orgId}/projects/{projectId}/tasks/{taskId} (depth 3)
      * </pre>
      *
      * @param maxDepth Maximum allowed nesting depth (recommended: 3)
@@ -224,9 +224,9 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ HTTP Basic auth with http:// server
-     * ✅ HTTP Basic auth with https:// server only
-     * ✅ Bearer token auth with any server
+     * Invalid: HTTP Basic auth with http:// server
+     * Valid: HTTP Basic auth with https:// server only
+     * Valid: Bearer token auth with any server
      * </pre>
      */
     public StandardsBuilder noBasicAuthOverHttp() {
@@ -239,10 +239,10 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ GET /users?apiKey=secret123
-     * ❌ GET /users?ssn=123-45-6789
-     * ❌ GET /auth?password=secret
-     * ✅ GET /users (with Authorization header)
+     * Invalid: GET /users?apiKey=secret123
+     * Invalid: GET /users?ssn=123-45-6789
+     * Invalid: GET /auth?password=secret
+     * Valid: GET /users (with Authorization header)
      * </pre>
      */
     public StandardsBuilder noSensitiveDataInUrls() {
@@ -290,8 +290,8 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ GET /users/{userId} without operationId
-     * ✅ GET /users/{userId} with operationId: getUserById
+     * Invalid: GET /users/{userId} without operationId
+     * Valid: GET /users/{userId} with operationId: getUserById
      * </pre>
      */
     public StandardsBuilder allOperationsHaveOperationId() {
@@ -304,9 +304,9 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ POST /users without request body examples
-     * ❌ GET /users without 200 response examples
-     * ✅ POST /users with request and response examples
+     * Invalid: POST /users without request body examples
+     * Invalid: GET /users without 200 response examples
+     * Valid: POST /users with request and response examples
      * </pre>
      */
     public StandardsBuilder allOperationsIncludeExamples() {
@@ -319,8 +319,8 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ User schema with 'email' property without description
-     * ✅ User schema with 'email' property described as "User's email address"
+     * Invalid: User schema with 'email' property without description
+     * Valid: User schema with 'email' property described as "User's email address"
      * </pre>
      */
     public StandardsBuilder allSchemaPropertiesHaveDescriptions() {
@@ -343,9 +343,9 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ Request body with inline schema definition
-     * ❌ Response with inline object schema
-     * ✅ Request body with $ref: '#/components/schemas/User'
+     * Invalid: Request body with inline schema definition
+     * Invalid: Response with inline object schema
+     * Valid: Request body with $ref: '#/components/schemas/User'
      * </pre>
      */
     public StandardsBuilder noInlineSchemas() {
@@ -358,9 +358,9 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ Schema named "Schema" or "Object"
-     * ❌ Generic names like "Schema1", "Data", "Response"
-     * ✅ Meaningful names like "User", "Product", "OrderRequest"
+     * Invalid: Schema named "Schema" or "Object"
+     * Invalid: Generic names like "Schema1", "Data", "Response"
+     * Valid: Meaningful names like "User", "Product", "OrderRequest"
      * </pre>
      */
     public StandardsBuilder allSchemasNamed() {
@@ -426,10 +426,10 @@ public final class StandardsBuilder {
      * <p>Examples:
      *
      * <ul>
-     *   <li>✓ All camelCase: userId, orderDate, pageSize
-     *   <li>✓ All snake_case: user_id, order_date, page_size
-     *   <li>✗ Mixed: userId, order_date (inconsistent)
-     *   <li>✗ Non-standard: UserID, order-date
+     *   <li>Valid: All camelCase: userId, orderDate, pageSize
+     *   <li>Valid: All snake_case: user_id, order_date, page_size
+     *   <li>Invalid: Mixed: userId, order_date (inconsistent)
+     *   <li>Invalid: Non-standard: UserID, order-date
      * </ul>
      *
      * <p><strong>SHOULD</strong> rule - supports exceptions via .except()
@@ -447,10 +447,10 @@ public final class StandardsBuilder {
      * <p>Examples:
      *
      * <ul>
-     *   <li>✓ limit: schema: {type: integer}
-     *   <li>✓ sortBy: schema: {type: string}
-     *   <li>✗ filter: (no schema)
-     *   <li>✗ status: schema: {} (no type)
+     *   <li>Valid: limit: schema: {type: integer}
+     *   <li>Valid: sortBy: schema: {type: string}
+     *   <li>Invalid: filter: (no schema)
+     *   <li>Invalid: status: schema: {} (no type)
      * </ul>
      *
      * <p><strong>MUST</strong> rule - critical for client generation
@@ -474,10 +474,10 @@ public final class StandardsBuilder {
      * <p>Examples:
      *
      * <ul>
-     *   <li>✓ createdAt: {type: string, format: date-time}
-     *   <li>✓ isActive: {type: boolean}
-     *   <li>✗ createdAt: {type: string} (missing format)
-     *   <li>✗ isActive: {type: string} (should be boolean)
+     *   <li>Valid: createdAt: {type: string, format: date-time}
+     *   <li>Valid: isActive: {type: boolean}
+     *   <li>Invalid: createdAt: {type: string} (missing format)
+     *   <li>Invalid: isActive: {type: string} (should be boolean)
      * </ul>
      *
      * <p><strong>SHOULD</strong> rule - supports exceptions via .except()
@@ -499,10 +499,10 @@ public final class StandardsBuilder {
      * <p>Examples:
      *
      * <ul>
-     *   <li>✓ limit: {type: integer}
-     *   <li>✓ sort: {type: string}
-     *   <li>✗ limit: {type: string} (should be integer)
-     *   <li>✗ sortBy: {type: integer} (should be string)
+     *   <li>Valid: limit: {type: integer}
+     *   <li>Valid: sort: {type: string}
+     *   <li>Invalid: limit: {type: string} (should be integer)
+     *   <li>Invalid: sortBy: {type: integer} (should be string)
      * </ul>
      *
      * <p><strong>SHOULD</strong> rule - supports exceptions via .except()
@@ -517,8 +517,8 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ GET /users with requestBody
-     * ✅ GET /users without requestBody
+     * Invalid: GET /users with requestBody
+     * Valid: GET /users without requestBody
      * </pre>
      */
     public StandardsBuilder getCannotHaveRequestBody() {
@@ -531,9 +531,9 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ POST /users returns 200
-     * ❌ POST /users returns 201 without Location header
-     * ✅ POST /users returns 201 with Location header
+     * Invalid: POST /users returns 200
+     * Invalid: POST /users returns 201 without Location header
+     * Valid: POST /users returns 201 with Location header
      * </pre>
      */
     public StandardsBuilder postCreationReturns201WithLocation() {
@@ -546,8 +546,8 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ DELETE /users/{id} only defines 204 response
-     * ✅ DELETE /users/{id} defines both 204 and 404 responses
+     * Invalid: DELETE /users/{id} only defines 204 response
+     * Valid: DELETE /users/{id} defines both 204 and 404 responses
      * </pre>
      */
     public StandardsBuilder deleteMustBeIdempotent() {
@@ -560,9 +560,9 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ GET /users/{id}/activate
-     * ❌ GET /orders/{id}/process
-     * ✅ GET /users/{id}
+     * Invalid: GET /users/{id}/activate
+     * Invalid: GET /orders/{id}/process
+     * Valid: GET /users/{id}
      * </pre>
      */
     public StandardsBuilder getMustBeSafeAndIdempotent() {
@@ -575,8 +575,8 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ PUT /users/{id} with description "Update specific fields"
-     * ✅ PUT /users/{id} with description "Replace entire user resource"
+     * Invalid: PUT /users/{id} with description "Update specific fields"
+     * Valid: PUT /users/{id} with description "Replace entire user resource"
      * </pre>
      */
     public StandardsBuilder putMustReplaceEntireResource() {
@@ -589,8 +589,8 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ PATCH /users/{id} with description "Replace entire user"
-     * ✅ PATCH /users/{id} with description "Update user email"
+     * Invalid: PATCH /users/{id} with description "Replace entire user"
+     * Valid: PATCH /users/{id} with description "Update user email"
      * </pre>
      */
     public StandardsBuilder patchMustBePartialUpdate() {
@@ -608,8 +608,8 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ 429 response without Retry-After header
-     * ✅ 429 response with Retry-After header
+     * Invalid: 429 response without Retry-After header
+     * Valid: 429 response with Retry-After header
      * </pre>
      */
     public StandardsBuilder rateLimitMustIncludeRetryAfter() {
@@ -622,8 +622,8 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ 503 response without Retry-After header
-     * ✅ 503 response with Retry-After header
+     * Invalid: 503 response without Retry-After header
+     * Valid: 503 response with Retry-After header
      * </pre>
      */
     public StandardsBuilder serviceUnavailableMustIncludeRetryAfter() {
@@ -646,8 +646,8 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ 404 response with inline schema
-     * ✅ 404 response with $ref: '#/components/schemas/Error'
+     * Invalid: 404 response with inline schema
+     * Valid: 404 response with $ref: '#/components/schemas/Error'
      * </pre>
      */
     public StandardsBuilder allErrorResponsesUseStandardSchema() {
@@ -660,8 +660,8 @@ public final class StandardsBuilder {
      * <p>Example violations:
      *
      * <pre>
-     * ❌ 422 response without field-level errors array
-     * ✅ 422 response with errors array containing field/message/code
+     * Invalid: 422 response without field-level errors array
+     * Valid: 422 response with errors array containing field/message/code
      * </pre>
      */
     public StandardsBuilder validationErrorsIncludeFieldDetails() {
@@ -824,10 +824,10 @@ public final class StandardsBuilder {
      * <p>Examples:
      *
      * <ul>
-     *   <li>✓ 200 response with application/json content
-     *   <li>✓ 204 No Content (no content required)
-     *   <li>✗ 200 response with only application/xml
-     *   <li>✗ 201 response with text/plain only
+     *   <li>Valid: 200 response with application/json content
+     *   <li>Valid: 204 No Content (no content required)
+     *   <li>Invalid: 200 response with only application/xml
+     *   <li>Invalid: 201 response with text/plain only
      * </ul>
      */
     public StandardsBuilder allEndpointsSupportJson() {
@@ -849,8 +849,8 @@ public final class StandardsBuilder {
      * <p>Examples:
      *
      * <ul>
-     *   <li>✓ 200 response with X-RateLimit-* headers
-     *   <li>✗ 200 response without any rate limit headers
+     *   <li>Valid: 200 response with X-RateLimit-* headers
+     *   <li>Invalid: 200 response without any rate limit headers
      * </ul>
      */
     public StandardsBuilder includesRateLimitHeaders() {
@@ -866,9 +866,9 @@ public final class StandardsBuilder {
      * <p>Examples:
      *
      * <ul>
-     *   <li>✓ Operation has 429 response with Retry-After header
-     *   <li>✗ Operation missing 429 response
-     *   <li>✗ 429 response without Retry-After header
+     *   <li>Valid: Operation has 429 response with Retry-After header
+     *   <li>Invalid: Operation missing 429 response
+     *   <li>Invalid: 429 response without Retry-After header
      * </ul>
      */
     public StandardsBuilder uses429OnExceeded() {
@@ -885,9 +885,9 @@ public final class StandardsBuilder {
      * <p>Examples:
      *
      * <ul>
-     *   <li>✓ Access-Control-Allow-Origin: https://app.example.com (explicit origin)
-     *   <li>✓ Access-Control-Allow-Origin: * with no credentials header
-     *   <li>✗ Access-Control-Allow-Origin: * with Access-Control-Allow-Credentials: true
+     *   <li>Valid: Access-Control-Allow-Origin: https://app.example.com (explicit origin)
+     *   <li>Valid: Access-Control-Allow-Origin: * with no credentials header
+     *   <li>Invalid: Access-Control-Allow-Origin: * with Access-Control-Allow-Credentials: true
      * </ul>
      */
     public StandardsBuilder noWildcardOriginWithCredentials() {

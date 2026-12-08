@@ -2,15 +2,15 @@
 
 This document provides operational guidelines and workflows for AI assistants working on this repository.
 
-## 📖 Source of Truth
+## Source of Truth
 For comprehensive architectural context, module maps, as-built design decisions, and roadmaps, ALWAYS refer to:
 
-- 👉 **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)**
-- 👉 **[docs/ROADMAP.md](./docs/ROADMAP.md)**
+- **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)**
+- **[docs/ROADMAP.md](./docs/ROADMAP.md)**
 
 ---
 
-## 🛠️ Quick Start (Essential Commands)
+## Quick Start (Essential Commands)
 - **Full Verification**: `./mvnw verify` (Mandatory before completing any task).
 - **Format Code**: `./mvnw spotless:apply` (Mandatory after any Java change).
 - **Dependency Audit**: `./mvnw dependency:tree`.
@@ -22,7 +22,7 @@ For comprehensive architectural context, module maps, as-built design decisions,
 
 ---
 
-## 🤖 AI Assistance Guidelines
+## AI Assistance Guidelines
 
 1. **Surgical Edits**: Prefer targeted edits over full-file rewrites. Adhere strictly to Google Java Format (AOSP style).
 2. **Maven "Bare Minimum" Protocol**:
@@ -43,7 +43,7 @@ For comprehensive architectural context, module maps, as-built design decisions,
 
 ---
 
-## 🔗 Reference Index
+## Reference Index
 - `docs/ARCHITECTURE.md`: Architecture, module map, and as-built design decisions.
 - `OPENAPI-STANDARDS-MANIFESTO.md`: The authority on API design rules.
 - `docs/RULES.md`: Complete catalog of all 81 implemented validation rules.

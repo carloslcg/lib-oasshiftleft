@@ -6,7 +6,7 @@
 
 ---
 
-## 🎯 Core Philosophy
+## Core Philosophy
 
 - **Design-First**: The OpenAPI specification is the contract, validated against the [OpenAPI Standards Manifesto](../OPENAPI-STANDARDS-MANIFESTO.md).
 - **Test-Driven Governance**: API design standards are enforced automatically in JUnit test suites.
@@ -15,7 +15,7 @@
 
 ---
 
-## 📦 Module Architecture
+## Module Architecture
 
 ```text
 api-sdks/
@@ -26,7 +26,7 @@ api-sdks/
 
 ---
 
-## 🏛️ As-Built Design
+## As-Built Design
 
 ### 1. Core Validation Engine (`oas-shift-left-core`)
 - **Parser (`inditex.oasleft.parser`)**: `OasParser` wraps Swagger Parser v3 (`swagger-parser-v3`) with full `$ref` resolution via TCCL and `URL.toExternalForm()` (supporting relative external `$ref`s), exposed through `OasShiftLeft.fromDefault()` (`openapi.yml` → `openapi.yaml`), `from(...)`, `fromResource(...)`, `fromUrl(...)`, and `from(OpenAPI)`.
@@ -38,7 +38,7 @@ api-sdks/
 
 ---
 
-## 🛠️ Quality Gates & Verification
+## Quality Gates & Verification
 
 ```bash
 # Full build, tests, Spotless check, and JaCoCo coverage check (95% instruction / 80% branch)

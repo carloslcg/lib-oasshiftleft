@@ -34,7 +34,7 @@ class JUnitExtensionExampleTest {
         void shouldValidateWithDefaultOpenApiFileAndInditexConvention() {
             LOGGER.log(
                     Level.INFO,
-                    "✅ Default openapi.yml conforms to ApiConvention.INDITEX automatically!");
+                    "Default openapi.yml conforms to ApiConvention.INDITEX automatically!");
         }
     }
 
@@ -46,13 +46,13 @@ class JUnitExtensionExampleTest {
         @Test
         @DisplayName("Validates all standards automatically before test runs")
         void testApiCompliance() {
-            LOGGER.log(Level.INFO, "✅ Petstore API meets all standards!");
+            LOGGER.log(Level.INFO, "Petstore API meets all standards!");
         }
 
         @Test
         @DisplayName("All tests in this class reuse the class-level validation")
         void testAnotherFeature() {
-            LOGGER.log(Level.INFO, "✅ Validation already passed, testing features...");
+            LOGGER.log(Level.INFO, "Validation already passed, testing features...");
         }
     }
 
@@ -63,19 +63,19 @@ class JUnitExtensionExampleTest {
         @ValidateOas(value = "/petstore-api.yaml", structural = true, security = true)
         @DisplayName("Validates only structural and security standards")
         void testStructuralAndSecurity() {
-            LOGGER.log(Level.INFO, "✅ Structural and security standards met!");
+            LOGGER.log(Level.INFO, "Structural and security standards met!");
         }
 
         @ValidateOas(value = "/petstore-api.yaml", operational = true)
         @DisplayName("Validates only operational standards")
         void testOperationalStandards() {
-            LOGGER.log(Level.INFO, "✅ Operational standards met!");
+            LOGGER.log(Level.INFO, "Operational standards met!");
         }
 
         @ValidateOas(value = "/petstore-api.yaml", documentation = true)
         @DisplayName("Validates only documentation standards")
         void testDocumentationStandards() {
-            LOGGER.log(Level.INFO, "✅ Documentation standards met!");
+            LOGGER.log(Level.INFO, "Documentation standards met!");
         }
     }
 
@@ -90,7 +90,7 @@ class JUnitExtensionExampleTest {
                 justification = "Public pet listing endpoint")
         @DisplayName("Allows justified exceptions for specific paths")
         void testWithExceptions() {
-            LOGGER.log(Level.INFO, "✅ Security validated with documented exceptions!");
+            LOGGER.log(Level.INFO, "Security validated with documented exceptions!");
         }
 
         @ValidateOas(
@@ -99,7 +99,7 @@ class JUnitExtensionExampleTest {
                 except = {"/v1/pets/*"})
         @DisplayName("Supports wildcard path patterns")
         void testWithWildcardExceptions() {
-            LOGGER.log(Level.INFO, "✅ Wildcard exceptions applied!");
+            LOGGER.log(Level.INFO, "Wildcard exceptions applied!");
         }
     }
 
@@ -111,13 +111,13 @@ class JUnitExtensionExampleTest {
         @ValidateOas(structural = true)
         @DisplayName("Inherits /petstore-api.yaml from class and checks structural rules")
         void testStructural() {
-            LOGGER.log(Level.INFO, "✅ Structural validation passed!");
+            LOGGER.log(Level.INFO, "Structural validation passed!");
         }
 
         @ValidateOas(operational = true)
         @DisplayName("Inherits /petstore-api.yaml from class and checks operational rules")
         void testOperationalSameSpec() {
-            LOGGER.log(Level.INFO, "✅ Operational validation passed!");
+            LOGGER.log(Level.INFO, "Operational validation passed!");
         }
     }
 
@@ -128,7 +128,7 @@ class JUnitExtensionExampleTest {
         @ValidateOas(value = "/petstore-api.yaml", all = true)
         @DisplayName("Pre-deployment API contract verification")
         void testApiContractBeforeDeployment() {
-            LOGGER.log(Level.INFO, "✅ API contract verified, safe to deploy!");
+            LOGGER.log(Level.INFO, "API contract verified, safe to deploy!");
         }
 
         @ValidateOas(
@@ -138,13 +138,13 @@ class JUnitExtensionExampleTest {
                 justification = "Public pet catalog endpoint")
         @DisplayName("Security audit with documented public endpoints")
         void testSecurityAudit() {
-            LOGGER.log(Level.INFO, "✅ Security audit passed!");
+            LOGGER.log(Level.INFO, "Security audit passed!");
         }
 
         @ValidateOas(value = "/petstore-api.yaml", documentation = true)
         @DisplayName("Documentation quality gate")
         void testDocumentationQuality() {
-            LOGGER.log(Level.INFO, "✅ Documentation quality verified!");
+            LOGGER.log(Level.INFO, "Documentation quality verified!");
         }
     }
 
@@ -160,19 +160,19 @@ class JUnitExtensionExampleTest {
                 documentation = true)
         @DisplayName("Step 1: Define API standards as tests")
         void step1_defineStandards() {
-            LOGGER.log(Level.INFO, "✅ Standards defined!");
+            LOGGER.log(Level.INFO, "Standards defined!");
         }
 
         @ValidateOas(value = "/petstore-api.yaml", all = true)
         @DisplayName("Step 2: Iteratively fix violations")
         void step2_fixViolations() {
-            LOGGER.log(Level.INFO, "✅ All violations fixed!");
+            LOGGER.log(Level.INFO, "All violations fixed!");
         }
 
         @ValidateOas(value = "/petstore-api.yaml", all = true)
         @DisplayName("Step 3: Keep standards enforced")
         void step3_maintainStandards() {
-            LOGGER.log(Level.INFO, "✅ Standards maintained!");
+            LOGGER.log(Level.INFO, "Standards maintained!");
         }
     }
 
@@ -191,7 +191,7 @@ class JUnitExtensionExampleTest {
             assertThat(spec.getInfo().getTitle()).isNotBlank();
             LOGGER.log(
                     Level.INFO,
-                    "✅ {0} scored {1}/100 (Grade {2})",
+                    "{0} scored {1}/100 (Grade {2})",
                     spec.getInfo().getTitle(),
                     score.score(),
                     score.grade().label());

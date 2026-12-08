@@ -16,7 +16,7 @@
 
 ---
 
-## ⚡ 2-Minute Setup
+## 2-Minute Setup
 
 Add the JUnit extension (`oas-shift-left-junit` brings in `oas-shift-left-core` transitively):
 
@@ -57,7 +57,7 @@ Need a custom location? Pass it directly: `@ValidateOas("/petstore-api.yaml")`, 
 
 ---
 
-## 🪜 Adopting on an Existing (Brownfield) API
+## Adopting on an Existing (Brownfield) API
 
 Don't block your sprint with 50 legacy violations on Day 1. Ratchet quality incrementally at your team's pace (full walkthrough and snippets in the **[Adoption Guide](docs/ADOPTION-GUIDE.md)**):
 
@@ -70,7 +70,7 @@ Don't block your sprint with 50 legacy violations on Day 1. Ratchet quality incr
 
 ---
 
-## 🛠️ Pragmatic by Design: Flat DSL, Auditable Waivers & Breaking Diffs
+## Pragmatic by Design: Flat DSL, Auditable Waivers & Breaking Diffs
 
 Some rules are **Heuristic** (7 of the 51 `INDITEX` rules, such as plural collection naming). When your domain has a legitimate exception—like `/v1/inventory` or `/v1/health`—you don't disable the whole linter. Document a surgical, PR-reviewed waiver right next to your test:
 
@@ -93,7 +93,7 @@ OasShiftLeft.fromResource("/openapi-v2.yaml")
 When validation fails, `OAS<<` throws `OasValidationException` (an `AssertionError` exposing `getScore()` and `getViolations()`) with deterministic, severity-sorted terminal output (`MUST` before `SHOULD`):
 
 ```text
-❌ OAS<< Validation Violations — classpath:/openapi-v2.yaml
+OAS<< Validation Violations — classpath:/openapi-v2.yaml
 Score: 95.00 / 100 (Grade A) | 0 MUST errors, 1 SHOULD warnings
 
 Rule: [SHOULD] stringsHaveMaxLength
@@ -107,7 +107,7 @@ Description: String properties and parameters SHOULD define maxLength
 
 ---
 
-## ⚡ Why `OAS<<`? (Local Companion to CI API Scoring)
+## Why `OAS<<`? (Local Companion to CI API Scoring)
 
 `OAS<<` complements your central CI **[Inditex API Scoring](https://inditextech.github.io/api-scoring-doc/)** pipeline—bringing an in-process, Inditex-aligned early-warning scorecard into `./mvnw test` so you fix issues in seconds instead of waiting for PR review:
 
@@ -123,7 +123,7 @@ Description: String properties and parameters SHOULD define maxLength
 
 ---
 
-## 📦 Modules
+## Modules
 
 | Module | Description | Docs |
 |---|---|---|
@@ -133,7 +133,7 @@ Description: String properties and parameters SHOULD define maxLength
 
 ---
 
-## 📖 Documentation
+## Documentation
 
 ### Adopt
 - **[Adoption Guide, Brownfield Cookbook & FAQ](docs/ADOPTION-GUIDE.md)** — 5-minute first test, 4-stage brownfield rollout, heuristic waivers, CI JSON export, multi-file `$ref`, and FAQ.
@@ -151,6 +151,6 @@ Description: String properties and parameters SHOULD define maxLength
 
 ---
 
-## 📄 License
+## License
 
 Released into the public domain under the [Unlicense](UNLICENSE).

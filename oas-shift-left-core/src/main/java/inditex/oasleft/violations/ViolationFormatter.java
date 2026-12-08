@@ -37,12 +37,12 @@ public final class ViolationFormatter {
             ValidationScore score,
             String specSource) {
         if (violations.isEmpty()) {
-            return "✅ No violations found";
+            return "No violations found";
         }
 
         var sorted = violations.stream().sorted(VIOLATION_ORDER).toList();
         var output = new StringBuilder();
-        output.append("❌ OAS<< Validation Violations");
+        output.append("OAS<< Validation Violations");
         if (specSource != null && !specSource.isBlank()) {
             output.append(" — ").append(specSource);
         }

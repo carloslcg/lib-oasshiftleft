@@ -66,14 +66,14 @@ The keywords "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHOULD", "SHOULD NOT", "R
 **MUST** use plural nouns for collection resources:
 
 ```yaml
-# ✅ COMPLIANT:
+# COMPLIANT:
 paths:
   /v1/users:
     get: ...
   /v1/users/{userId}:
     get: ...
 
-# ❌ VIOLATION:
+# VIOLATION:
 paths:
   /v1/user:
     get: ...
@@ -92,11 +92,11 @@ paths:
 - **`STR-004` (SHOULD NOT)**: Resources SHOULD NOT be nested more than 3 levels deep.
 
 ```yaml
-# ✅ COMPLIANT:
+# COMPLIANT:
   /v1/user-profiles/{profileId}
   /v1/organizations/{orgId}/projects/{projectId}/tasks/{taskId}
 
-# ❌ VIOLATION:
+# VIOLATION:
   /v1/userProfiles/{profile_id}  # camelCase segment + snake_case path parameter
 ```
 
