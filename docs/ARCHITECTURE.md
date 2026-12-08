@@ -1,8 +1,8 @@
 # OAS<< Architecture & As-Built Design
 
 **Version**: 1.0-SNAPSHOT
-**Java**: 25
-**Build**: Maven (parent [`pom.xml`](../pom.xml) is the single source of truth for all dependency/plugin versions)
+**Java**: 25 · **JUnit**: 6.1.3
+**Build**: Maven 3.9+ (parent [`pom.xml`](../pom.xml) is the single source of truth for all dependency/plugin versions)
 
 ---
 
@@ -47,3 +47,5 @@ api-sdks/
 # Apply Google Java Format (AOSP style)
 ./mvnw spotless:apply
 ```
+
+For onboarding walkthroughs and FAQ, see [`docs/ADOPTION-GUIDE.md`](ADOPTION-GUIDE.md). For contribution and rule-authoring guidelines, see [`CONTRIBUTING.md`](../CONTRIBUTING.md).

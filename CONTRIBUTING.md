@@ -1,0 +1,60 @@
+# Contributing to `OAS<<` (`oas-shift-left`)
+
+`OAS<<` is an InnerSource project built for Java teams to catch OpenAPI design, security, and compatibility issues inside JUnit before `git push`. Contributions—from reporting a heuristic false positive to adding a new rule—are welcome via GitHub Issues and Pull Requests.
+
+---
+
+## 1. Reporting a Bug or Heuristic False Positive
+
+If a rule flags a legitimate API pattern (especially one of the 7 Heuristic rules in `ApiConvention.INDITEX`), open a GitHub Issue including:
+
+1. **Rule name / ID** (e.g., `STR-001` / `collectionsMustUsePluralNouns`).
+2. **Minimal OpenAPI YAML reproducer** (10–25 lines demonstrating the false positive or bug).
+3. **Actual vs. expected behavior** (copy-paste the violation output if helpful).
+
+*(Need an immediate unblock while an issue is reviewed? Add a PR-reviewed waiver via `.except("/v1/path").withJustification("...")` — see [docs/ADOPTION-GUIDE.md](docs/ADOPTION-GUIDE.md).)*
+
+---
+
+## 2. Adding or Updating a Validation Rule (5-Step Workflow)
+
+1. **Reproduce or Specify First (Strict TDD)**
+   - Add a minimal YAML fixture under `oas-shift-left-core/src/test/resources/fixtures/` and write a failing JUnit test reproducing the target rule behavior.
+2. **Implement the Rule & Expose on `StandardsBuilder`**
+   - Implement `ValidationRule` (choosing accurate `RequirementLevel`: `MUST`, `SHOULD`, or `MAY`) in `oas-shift-left-core/src/main/java/inditex/oasleft/rules/`.
+   - Register the rule via `register(...)` on `StandardsBuilder` so it returns `StandardsBuilder` directly for flat chaining and rule-scoped `.except(...)`.
+3. **Decide Convention Membership**
+   - Decide whether the rule should be opt-in or part of `useInditexConvention()` / `useManifestoConvention()` (and, if applicable, a `@ValidateOas` category flag in `OasShiftLeftExtension`).
+4. **Keep Standards Docs & Compliance Tests in Sync**
+   - Update [`docs/RULES.md`](docs/RULES.md) (including the `Mode` and `Profiles` columns), [`OPENAPI-STANDARDS-MANIFESTO.md`](OPENAPI-STANDARDS-MANIFESTO.md), and `ManifestoDocumentComplianceTest` (which enforces synchronization across all documented rule methods).
+5. **Format & Verify**
+   - Run the full verification pipeline before opening your PR:
+     ```bash
+     ./mvnw spotless:apply
+     ./mvnw clean verify
+     ```
+
+---
+
+## 3. Code & Build Standards
+
+- **Runtime & Toolchain**: Java 25, JUnit Jupiter `6.1.3`, Maven `3.9+` (use the included `./mvnw`).
+- **Formatting**: Google Java Format (**AOSP style**) enforced by Spotless (`./mvnw spotless:apply`).
+- **Coverage Gates**: JaCoCo enforces **>95% instruction coverage** and **>80% branch coverage** globally in `./mvnw verify`.
+- **Modern Java Style**:
+  - Prefer `record` types for immutable data carriers and `var` for local variables when the type is clear from context.
+  - Always use explicit `import` statements (no inline fully qualified class names).
+  - Use `System.getLogger(...)` (`import static java.lang.System.Logger.Level;`) rather than `System.out.println(...)`.
+  - Keep comments focused on *"why"*, not *"what"*.
+- **Bare Minimum Maven POMs**:
+  - Define all dependency and plugin versions centrally in the root [`pom.xml`](pom.xml) `<properties>` and `<dependencyManagement>`.
+  - Never add `<version>` tags to child module POMs; use `${project.version}` for sibling module dependencies.
+
+---
+
+## 4. Helpful Links
+
+- [Adoption Guide & FAQ](docs/ADOPTION-GUIDE.md)
+- [Complete Rule Reference & Scoring Formula](docs/RULES.md)
+- [Architecture & As-Built Design](docs/ARCHITECTURE.md)
+- [Project Roadmap](docs/ROADMAP.md)

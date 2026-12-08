@@ -6,7 +6,7 @@ All single-spec rule methods return `StandardsBuilder` directly for flat chainin
 
 **Verification Mode**:
 - **Static**: 100% deterministically verifiable from the OpenAPI structure alone.
-- **Heuristic**: Infers semantic intent from paths, descriptions, or naming patterns (see [Handling Heuristic False Positives](ADOPTION-GUIDE.md#handling-heuristic-false-positives)).
+- **Heuristic**: Infers semantic intent from paths, descriptions, or naming patterns (see [Handling Heuristic False Positives](ADOPTION-GUIDE.md#31-handling-heuristic-false-positives)).
 
 **Profile Membership Summary**:
 - `INDITEX` (`ApiConvention.INDITEX` / `useInditexConvention()` / `@ValidateOas` default / `all = true`): **51 rules** (including 7 Heuristic rules: 5 `MUST`/`MUST NOT`, 2 `SHOULD`).
