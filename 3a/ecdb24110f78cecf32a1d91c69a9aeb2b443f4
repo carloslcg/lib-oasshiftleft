@@ -1,0 +1,14 @@
+README.md
+  h_15058bfea153ec 1,4-6,9-10,14,16-32,36,38,40-42,46-80,82-100,105,111-114,117,119-120,122-123,125-128,133-151,155-156,165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "3aecdb24110f78cecf32a1d91c69a9aeb2b443f4",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
