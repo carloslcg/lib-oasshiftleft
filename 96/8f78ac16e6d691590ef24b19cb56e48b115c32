@@ -1,0 +1,21 @@
+openapi-standards-core/src/test/java/org/acme/openapi/standards/advanced/HateoasRulesTest.java
+  s_f5d7b13b418f68::t_8d4f1ed1996c8a 6-10,60-76
+openapi-standards-core/src/test/java/org/acme/openapi/standards/structural/InditexNamingAndExamplesRulesTest.java
+  s_f5d7b13b418f68::t_2125cb7b1f6aea 12,14,16,20,207-246
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "968f78ac16e6d691590ef24b19cb56e48b115c32",
+  "prompts": {},
+  "sessions": {
+    "s_f5d7b13b418f68": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dae0b496effevl92N14bW5skAs",
+        "model": "gemini-4-argon"
+      },
+      "human_author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
