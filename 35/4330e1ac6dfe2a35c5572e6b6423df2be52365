@@ -1,0 +1,16 @@
+README.md
+  h_15058bfea153ec 4,6,10-11,13,15,19,21,23-31,33,36-37,44,47,49-52,56,58,60,62,64-69,71,73,75,81-90,93,110-112,114,116-120,122,124,126,128-132,138-141,143-145,147-150,156
+docs/ADOPTION-GUIDE.md
+  h_15058bfea153ec 1-306
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "354330e1ac6dfe2a35c5572e6b6423df2be52365",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
