@@ -1,0 +1,18 @@
+AGENTS.md
+  h_15058bfea153ec 37
+openapi-standards-examples/src/test/java/examples/EcommerceApiExampleTest.java
+  h_15058bfea153ec 3,75-80,112,136,144,147-151,154-158,161-164,167-171,174-176,179,181,184-185,198-201,203,207,212,214,217,222
+openapi-standards-examples/src/test/java/examples/JUnit5ExtensionExampleTest.java
+  h_15058bfea153ec 3-4,47,55,73,83,93,113,124,141,148,163,172,190,204,215,237,248,259,273
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4b318ccdf7e68d4a0544a452143148d433d96115",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
