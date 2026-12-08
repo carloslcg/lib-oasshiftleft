@@ -66,15 +66,16 @@ class ErrorFormatStandardsTest {
 
     @Test
     void validationErrorsIncludeFieldDetails_withoutFieldInfo_shouldProvideWarning() {
-        // This is a SHOULD rule with simplified implementation
-        // The current implementation only checks if content exists
-        var builder =
+        var violations =
                 OpenApiStandards.fromResource("/fixtures/error-format-violations.yaml")
                         .checkErrorFormat()
-                        .validationErrorsIncludeFieldDetails();
+                        .validationErrorsIncludeFieldDetails()
+                        .getViolations();
 
-        // Validate that rule executes without errors
-        assertThat(builder).isNotNull();
+        assertThat(violations)
+                .hasSize(2)
+                .extracting("ruleName")
+                .containsOnly("validationErrorsIncludeFieldDetails");
     }
 
     @Test

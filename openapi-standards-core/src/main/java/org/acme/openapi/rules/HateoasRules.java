@@ -1,8 +1,6 @@
 package org.acme.openapi.rules;
 
 import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.media.ArraySchema;
-import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import java.util.ArrayList;
@@ -11,6 +9,8 @@ import org.acme.openapi.violations.Violation;
 
 /** HATEOAS (Hypermedia) validation rules. */
 public final class HateoasRules {
+
+    private HateoasRules() {}
 
     /** Resources with relationships SHOULD include link relations for discoverability. */
     public static class IncludesLinkRelationsRule implements ValidationRule {
@@ -125,19 +125,17 @@ public final class HateoasRules {
             openApi.getComponents()
                     .getSchemas()
                     .forEach((schemaName, schema) -> {
-                        if (schema instanceof ObjectSchema objectSchema) {
-                            var properties = objectSchema.getProperties();
-                            if (properties == null) return;
+                        if (schema == null || schema.getProperties() == null) {
+                            return;
+                        }
+                        var properties = schema.getProperties();
+                        var linksSchema = (Schema<?>) properties.get("links");
+                        if (linksSchema == null) {
+                            linksSchema = (Schema<?>) properties.get("_links");
+                        }
 
-                            // Check for links or _links property
-                            var linksSchema = properties.get("links");
-                            if (linksSchema == null) {
-                                linksSchema = properties.get("_links");
-                            }
-
-                            if (linksSchema != null) {
-                                checkLinkFormat(schemaName, linksSchema, openApi, violations);
-                            }
+                        if (linksSchema != null) {
+                            checkLinkFormat(schemaName, linksSchema, openApi, violations);
                         }
                     });
 
@@ -150,34 +148,34 @@ public final class HateoasRules {
                 OpenAPI openApi,
                 List<Violation> violations) {
             var resolvedLinksSchema = resolveSchema(openApi, linksSchema);
+            if (resolvedLinksSchema == null) {
+                return;
+            }
 
             // Links should be object or array of objects
-            if (resolvedLinksSchema instanceof ObjectSchema linksObject) {
-                var linkProperties = linksObject.getProperties();
-                if (linkProperties != null) {
-                    linkProperties.forEach((rel, linkSchema) -> {
-                        var resolvedLink = resolveSchema(openApi, linkSchema);
-                        if (resolvedLink instanceof ObjectSchema linkObject) {
-                            checkLinkObjectProperties(schemaName, rel, linkObject, violations);
-                        }
-                    });
-                }
-            } else if (resolvedLinksSchema instanceof ArraySchema arraySchema) {
-                var itemSchema = arraySchema.getItems();
-                if (itemSchema != null) {
-                    var resolvedItem = resolveSchema(openApi, itemSchema);
-                    if (resolvedItem instanceof ObjectSchema linkObject) {
-                        checkLinkObjectProperties(schemaName, "item", linkObject, violations);
-                    }
-                }
+            if (resolvedLinksSchema.getProperties() != null) {
+                resolvedLinksSchema
+                        .getProperties()
+                        .forEach((rel, linkSchema) ->
+                                checkLinkObjectProperties(
+                                        schemaName,
+                                        rel,
+                                        resolveSchema(openApi, linkSchema),
+                                        violations));
+            } else if (resolvedLinksSchema.getItems() != null) {
+                checkLinkObjectProperties(
+                        schemaName,
+                        "item",
+                        resolveSchema(openApi, resolvedLinksSchema.getItems()),
+                        violations);
             }
         }
 
         private void checkLinkObjectProperties(
-                String schemaName,
-                String rel,
-                ObjectSchema linkObject,
-                List<Violation> violations) {
+                String schemaName, String rel, Schema<?> linkObject, List<Violation> violations) {
+            if (linkObject == null) {
+                return;
+            }
             var properties = linkObject.getProperties();
 
             if (properties == null
@@ -250,26 +248,20 @@ public final class HateoasRules {
         private void checkForPaginationLinks(
                 String path, Schema<?> schema, OpenAPI openApi, List<Violation> violations) {
             var resolvedSchema = resolveSchema(openApi, schema);
+            if (resolvedSchema == null || resolvedSchema.getProperties() == null) {
+                return;
+            }
 
-            if (resolvedSchema instanceof ObjectSchema objectSchema) {
-                var properties = objectSchema.getProperties();
-                if (properties != null) {
-                    var linksSchema = properties.get("links");
-                    if (linksSchema == null) {
-                        linksSchema = properties.get("_links");
-                    }
-
-                    if (linksSchema == null) {
-                        violations.add(
-                                new Violation(
-                                        name(),
-                                        description(),
-                                        String.format("paths.%s.get.responses.200", path),
-                                        "Collection response missing pagination links",
-                                        "Links object with pagination relations (next, prev, first, last)",
-                                        "Add pagination links to collection responses for better discoverability"));
-                    }
-                }
+            var properties = resolvedSchema.getProperties();
+            if (!properties.containsKey("links") && !properties.containsKey("_links")) {
+                violations.add(
+                        new Violation(
+                                name(),
+                                description(),
+                                String.format("paths.%s.get.responses.200", path),
+                                "Collection response missing pagination links",
+                                "Links object with pagination relations (next, prev, first, last)",
+                                "Add pagination links to collection responses for better discoverability"));
             }
         }
     }

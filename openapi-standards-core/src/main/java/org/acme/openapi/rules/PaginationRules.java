@@ -254,11 +254,12 @@ public final class PaginationRules {
             }
 
             var schema = getResponseSchema(operation);
-            if (schema == null || schema.getProperties() == null) {
+            if (schema == null) {
                 return;
             }
 
-            if (!schema.getProperties().containsKey("nextCursor")) {
+            var props = schema.getProperties();
+            if (props == null || !props.containsKey("nextCursor")) {
                 violations.add(
                         new Violation(
                                 name(),
@@ -319,12 +320,14 @@ public final class PaginationRules {
             }
 
             var schema = getResponseSchema(operation);
-            if (schema == null || schema.getProperties() == null) {
+            if (schema == null) {
                 return;
             }
 
             var props = schema.getProperties();
-            var hasTotal = props.containsKey("total") || props.containsKey("totalCount");
+            var hasTotal =
+                    props != null
+                            && (props.containsKey("total") || props.containsKey("totalCount"));
 
             if (!hasTotal) {
                 violations.add(

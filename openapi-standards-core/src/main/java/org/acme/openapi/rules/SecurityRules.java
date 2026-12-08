@@ -3,6 +3,7 @@ package org.acme.openapi.rules;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.security.OAuthFlow;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
@@ -70,13 +71,10 @@ public final class SecurityRules {
 
             for (var entry : spec.getPaths().entrySet()) {
                 var path = entry.getKey();
-                var pathItem = entry.getValue();
-
-                violations.addAll(checkOperation(path, "GET", pathItem.getGet(), spec));
-                violations.addAll(checkOperation(path, "POST", pathItem.getPost(), spec));
-                violations.addAll(checkOperation(path, "PUT", pathItem.getPut(), spec));
-                violations.addAll(checkOperation(path, "DELETE", pathItem.getDelete(), spec));
-                violations.addAll(checkOperation(path, "PATCH", pathItem.getPatch(), spec));
+                for (var opEntry : PathItems.operations(entry.getValue()).entrySet()) {
+                    violations.addAll(
+                            checkOperation(path, opEntry.getKey(), opEntry.getValue(), spec));
+                }
             }
 
             return violations;
@@ -85,11 +83,6 @@ public final class SecurityRules {
         private List<Violation> checkOperation(
                 String path, String method, Operation operation, OpenAPI spec) {
             var violations = new ArrayList<Violation>();
-
-            if (operation == null) {
-                return violations;
-            }
-
             var hasAuth = hasAuthentication(operation, spec);
 
             if (!hasAuth) {
@@ -248,25 +241,38 @@ public final class SecurityRules {
 
         private List<Violation> checkPathItemParameters(String path, PathItem pathItem) {
             var violations = new ArrayList<Violation>();
+            if (pathItem == null) {
+                return violations;
+            }
+            checkParameters("paths." + path + ".parameters", pathItem.getParameters(), violations);
+            PathItems.operations(pathItem)
+                    .forEach((method, operation) ->
+                            checkParameters(
+                                    "paths." + path + "." + method + ".parameters",
+                                    operation.getParameters(),
+                                    violations));
+            return violations;
+        }
 
-            if (pathItem.getParameters() != null) {
-                for (var param : pathItem.getParameters()) {
-                    if (param.getIn() != null
-                            && (param.getIn().equals("query") || param.getIn().equals("path"))
-                            && containsSensitiveKeyword(param.getName())) {
-                        violations.add(
-                                new Violation(
-                                        name(),
-                                        description(),
-                                        "paths." + path + ".parameters." + param.getName(),
-                                        "Parameter contains sensitive keyword: " + param.getName(),
-                                        "Use headers for sensitive data",
-                                        "Move parameter to request header"));
-                    }
+        private void checkParameters(
+                String baseLocation, List<Parameter> parameters, List<Violation> violations) {
+            if (parameters == null) {
+                return;
+            }
+            for (var param : parameters) {
+                if (param.getIn() != null
+                        && (param.getIn().equals("query") || param.getIn().equals("path"))
+                        && containsSensitiveKeyword(param.getName())) {
+                    violations.add(
+                            new Violation(
+                                    name(),
+                                    description(),
+                                    baseLocation + "." + param.getName(),
+                                    "Parameter contains sensitive keyword: " + param.getName(),
+                                    "Use headers for sensitive data",
+                                    "Move parameter to request header"));
                 }
             }
-
-            return violations;
         }
 
         private boolean containsSensitiveKeyword(String value) {

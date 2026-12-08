@@ -11,7 +11,7 @@
 - **Design-First**: The OpenAPI specification is the contract, validated against the [OpenAPI Standards Manifesto](../OPENAPI-STANDARDS-MANIFESTO.md).
 - **Test-Driven Governance**: API design standards are enforced automatically in JUnit test suites.
 - **Modern Java 25**: Immutable `record` types (`Violation`), modern switch expressions, and `var` where types are obvious.
-- **Bare Minimum Maven**: Zero dependency versions or duplicated plugin blocks in child POMs; Spotless (Google Java Format, AOSP) and JaCoCo (80% instruction / 60% branch) are enforced globally from the root POM.
+- **Bare Minimum Maven**: Zero dependency versions or duplicated plugin blocks in child POMs; Spotless (Google Java Format, AOSP) and JaCoCo (90% instruction / 70% branch) are enforced globally from the root POM.
 
 ---
 
@@ -42,7 +42,7 @@ api-sdks/
 ## 🛠️ Quality Gates & Verification
 
 ```bash
-# Full build, tests, Spotless check, and JaCoCo coverage check (80% instruction / 60% branch)
+# Full build, tests, Spotless check, and JaCoCo coverage check (90% instruction / 70% branch)
 ./mvnw verify
 
 # Apply Google Java Format (AOSP style)

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
+import io.swagger.v3.oas.models.OpenAPI;
 import java.util.List;
 import org.acme.openapi.standards.OpenApiStandards;
 import org.acme.openapi.violations.OpenApiValidationException;
@@ -192,14 +193,45 @@ class ExceptionHandlingTest {
 
         assertThat(isValid).isTrue();
 
+        var emptySpec = new OpenAPI();
         var withCustom =
-                OpenApiStandards.fromResource("/fixtures/valid-api.yaml")
+                OpenApiStandards.from(emptySpec)
                         .checkResourceNaming()
                         .collectionsMustUsePluralNouns()
+                        .checkStatusCodes()
+                        .onlyStandardHttpStatusCodes()
+                        .checkSorting()
+                        .usesSortParameter()
+                        .checkContentNegotiation()
+                        .allEndpointsSupportJson()
+                        .checkCors()
+                        .noWildcardOriginWithCredentials()
+                        .checkWebhook()
+                        .webhookSecurityValidation()
+                        .checkCallback()
+                        .callbackSchemaValidation()
+                        .checkFiltering()
+                        .allFilterParametersDocumented()
+                        .checkHateoas()
+                        .linksFollowRFC8288()
+                        .checkIdempotency()
+                        .idempotentOperationsDocumented()
+                        .checkBulkOperations()
+                        .bulkRequestsHaveLimits()
                         .checkCustom("alwaysPass", spec -> List.of())
+                        .checkCustom(spec -> List.of())
                         .isValid();
 
         assertThat(withCustom).isTrue();
+
+        var rule =
+                OpenApiStandards.from(emptySpec)
+                        .checkResourceNaming()
+                        .collectionsMustUsePluralNouns();
+        assertThat(rule.detectBreakingChanges()).isNotNull();
+        assertThat(rule.isValid(emptySpec)).isTrue();
+        assertThat(rule.getViolations(emptySpec)).isEmpty();
+        assertThatNoException().isThrownBy(() -> rule.validate(emptySpec));
     }
 
     @Test

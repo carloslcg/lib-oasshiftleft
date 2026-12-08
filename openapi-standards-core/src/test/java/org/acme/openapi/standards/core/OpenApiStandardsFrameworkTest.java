@@ -12,6 +12,7 @@ import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
 import java.util.List;
 import java.util.Set;
+import org.acme.openapi.parser.OpenApiParseException;
 import org.acme.openapi.parser.OpenApiParser;
 import org.acme.openapi.rules.RequirementLevel;
 import org.acme.openapi.standards.OpenApiStandards;
@@ -280,5 +281,34 @@ class OpenApiStandardsFrameworkTest implements WithAssertions {
                 .contains("\"violationCount\":")
                 .contains("\"ruleName\": \"collectionsMustUsePluralNouns\"")
                 .contains("\"location\": \"paths./user\"");
+
+        assertThat(ViolationFormatter.format(violations)).contains("collectionsMustUsePluralNouns");
+        assertThat(ViolationFormatter.format(List.of())).contains("No violations found");
+        assertThat(ViolationFormatter.formatJson(List.of())).contains("\"violationCount\": 0");
+    }
+
+    @Test
+    void shouldSupportFileLoadingAndReportParseErrors() {
+        var builder =
+                OpenApiStandards.from("src/test/resources/fixtures/valid-api.yaml")
+                        .checkCustom(spec -> List.of());
+        assertThat(builder.isValid()).isTrue();
+
+        assertThatThrownBy(() -> OpenApiStandards.fromResource("/fixtures/non-existent.yaml"))
+                .isInstanceOf(OpenApiParseException.class)
+                .hasMessageContaining("Resource not found");
+
+        assertThatThrownBy(() -> OpenApiStandards.from("non-existent-file.yaml"))
+                .isInstanceOf(OpenApiParseException.class);
+
+        var mustEx =
+                catchThrowableOfType(
+                        OpenApiValidationException.class,
+                        () ->
+                                OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
+                                        .checkResourceNaming()
+                                        .collectionsMustUsePluralNouns()
+                                        .validateMustOnly());
+        assertThat(mustEx.getViolationCount()).isGreaterThan(0);
     }
 }

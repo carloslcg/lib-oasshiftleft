@@ -6,6 +6,7 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.Paths;
+import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.ObjectSchema;
@@ -14,6 +15,7 @@ import io.swagger.v3.oas.models.parameters.QueryParameter;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
 import java.util.List;
+import org.acme.openapi.standards.OpenApiStandards;
 import org.junit.jupiter.api.Test;
 
 class PaginationRulesTest {
@@ -58,6 +60,84 @@ class PaginationRulesTest {
         var violations = rule.validate(openApi);
         assertThat(violations).hasSize(1);
         assertThat(violations.get(0).ruleDescription()).contains("include total count");
+    }
+
+    @Test
+    void shouldPassValidPaginationFixture() {
+        var violations =
+                OpenApiStandards.fromResource("/fixtures/pagination-valid.yaml")
+                        .checkPagination()
+                        .collectionsSupportPagination()
+                        .checkPagination()
+                        .limitHasMaximumValue()
+                        .checkPagination()
+                        .cursorPaginationIncludesNextCursor()
+                        .checkPagination()
+                        .offsetPaginationIncludesTotal()
+                        .getViolations();
+
+        assertThat(violations).isEmpty();
+    }
+
+    @Test
+    void shouldDetectViolationsInPaginationViolationsFixture() {
+        var violations =
+                OpenApiStandards.fromResource("/fixtures/pagination-violations.yaml")
+                        .checkPagination()
+                        .collectionsSupportPagination()
+                        .checkPagination()
+                        .limitHasMaximumValue(100)
+                        .checkPagination()
+                        .offsetPaginationIncludesTotal()
+                        .getViolations();
+
+        assertThat(violations)
+                .extracting("ruleName")
+                .contains(
+                        "collectionsSupportPagination",
+                        "limitHasMaximumValue",
+                        "offsetPaginationIncludesTotal");
+    }
+
+    @Test
+    void shouldDetectLimitWithoutSchemaAndMissingLimitOrOffset() {
+        var openApi = createPaginatedSpec("limit", List.of("items"));
+        openApi.getPaths()
+                .get("/items")
+                .getGet()
+                .getResponses()
+                .get("200")
+                .getContent()
+                .get("application/json")
+                .setSchema(new ArraySchema());
+        var violations =
+                OpenApiStandards.from(openApi)
+                        .checkPagination()
+                        .collectionsSupportPagination()
+                        .checkPagination()
+                        .limitHasMaximumValue(100)
+                        .getViolations();
+
+        assertThat(violations)
+                .extracting("ruleName")
+                .contains("collectionsSupportPagination", "limitHasMaximumValue");
+
+        var offsetOnlySpec = createPaginatedSpec("offset", List.of("items"));
+        offsetOnlySpec
+                .getPaths()
+                .get("/items")
+                .getGet()
+                .getResponses()
+                .get("200")
+                .getContent()
+                .get("application/json")
+                .setSchema(new ArraySchema());
+        assertThat(
+                        OpenApiStandards.from(offsetOnlySpec)
+                                .checkPagination()
+                                .collectionsSupportPagination()
+                                .getViolations())
+                .hasSize(1);
     }
 
     private OpenAPI createPaginatedSpec(String paramName, List<String> responseProperties) {

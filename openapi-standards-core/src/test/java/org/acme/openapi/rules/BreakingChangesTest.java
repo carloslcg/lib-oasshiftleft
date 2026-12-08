@@ -1,6 +1,8 @@
 package org.acme.openapi.rules;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -9,6 +11,8 @@ import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.Paths;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
+import org.acme.openapi.standards.OpenApiStandards;
+import org.acme.openapi.violations.OpenApiValidationException;
 import org.junit.jupiter.api.Test;
 
 class BreakingChangesTest {
@@ -62,6 +66,25 @@ class BreakingChangesTest {
         assertThat(violations.get(0).location())
                 .isEqualTo("components.schemas.Item.properties.name");
         assertThat(violations.get(0).actualValue()).contains("Field removed");
+    }
+
+    @Test
+    void shouldSupportFluentBreakingChangeDetectionAndBulkRemovals() {
+        var oldSpec = createBaseSpec();
+        var identicalSpec = createBaseSpec();
+        var emptyNewSpec = new OpenAPI();
+
+        var validBuilder = OpenApiStandards.from(identicalSpec).detectBreakingChanges();
+        assertThat(validBuilder.isValid(oldSpec)).isTrue();
+        assertThatNoException().isThrownBy(() -> validBuilder.validate(oldSpec));
+
+        var breakingBuilder = OpenApiStandards.from(emptyNewSpec).detectBreakingChanges();
+        assertThat(breakingBuilder.isValid(oldSpec)).isFalse();
+        assertThat(breakingBuilder.getViolations(oldSpec))
+                .extracting("location")
+                .contains("paths", "components.schemas");
+        assertThatThrownBy(() -> breakingBuilder.validate(oldSpec))
+                .isInstanceOf(OpenApiValidationException.class);
     }
 
     private OpenAPI createBaseSpec() {

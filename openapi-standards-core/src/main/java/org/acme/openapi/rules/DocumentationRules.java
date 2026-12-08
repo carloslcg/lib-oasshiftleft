@@ -4,6 +4,7 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.parameters.Parameter;
 import java.util.ArrayList;
 import java.util.List;
 import org.acme.openapi.violations.Violation;
@@ -112,16 +113,9 @@ public final class DocumentationRules {
 
             for (var entry : spec.getPaths().entrySet()) {
                 var path = entry.getKey();
-                var pathItem = entry.getValue();
-                if (pathItem == null) {
-                    continue;
+                for (var opEntry : PathItems.operations(entry.getValue()).entrySet()) {
+                    violations.addAll(checkOperation(path, opEntry.getKey(), opEntry.getValue()));
                 }
-
-                violations.addAll(checkOperation(path, "get", pathItem.getGet()));
-                violations.addAll(checkOperation(path, "post", pathItem.getPost()));
-                violations.addAll(checkOperation(path, "put", pathItem.getPut()));
-                violations.addAll(checkOperation(path, "delete", pathItem.getDelete()));
-                violations.addAll(checkOperation(path, "patch", pathItem.getPatch()));
             }
 
             return violations;
@@ -129,11 +123,6 @@ public final class DocumentationRules {
 
         private List<Violation> checkOperation(String path, String method, Operation operation) {
             var violations = new ArrayList<Violation>();
-
-            if (operation == null) {
-                return violations;
-            }
-
             var location = "paths." + path + "." + method;
 
             if (isEmpty(operation.getSummary()) && isEmpty(operation.getDescription())) {
@@ -178,16 +167,9 @@ public final class DocumentationRules {
 
             for (var entry : spec.getPaths().entrySet()) {
                 var path = entry.getKey();
-                var pathItem = entry.getValue();
-                if (pathItem == null) {
-                    continue;
+                for (var opEntry : PathItems.operations(entry.getValue()).entrySet()) {
+                    violations.addAll(checkOperation(path, opEntry.getKey(), opEntry.getValue()));
                 }
-
-                violations.addAll(checkOperation(path, "get", pathItem.getGet()));
-                violations.addAll(checkOperation(path, "post", pathItem.getPost()));
-                violations.addAll(checkOperation(path, "put", pathItem.getPut()));
-                violations.addAll(checkOperation(path, "delete", pathItem.getDelete()));
-                violations.addAll(checkOperation(path, "patch", pathItem.getPatch()));
             }
 
             return violations;
@@ -195,11 +177,6 @@ public final class DocumentationRules {
 
         private List<Violation> checkOperation(String path, String method, Operation operation) {
             var violations = new ArrayList<Violation>();
-
-            if (operation == null) {
-                return violations;
-            }
-
             var location = "paths." + path + "." + method;
 
             if (isEmpty(operation.getOperationId())) {
@@ -249,16 +226,9 @@ public final class DocumentationRules {
 
             for (var entry : spec.getPaths().entrySet()) {
                 var path = entry.getKey();
-                var pathItem = entry.getValue();
-                if (pathItem == null) {
-                    continue;
+                for (var opEntry : PathItems.operations(entry.getValue()).entrySet()) {
+                    violations.addAll(checkOperation(path, opEntry.getKey(), opEntry.getValue()));
                 }
-
-                violations.addAll(checkOperation(path, "get", pathItem.getGet()));
-                violations.addAll(checkOperation(path, "post", pathItem.getPost()));
-                violations.addAll(checkOperation(path, "put", pathItem.getPut()));
-                violations.addAll(checkOperation(path, "delete", pathItem.getDelete()));
-                violations.addAll(checkOperation(path, "patch", pathItem.getPatch()));
             }
 
             return violations;
@@ -266,11 +236,6 @@ public final class DocumentationRules {
 
         private List<Violation> checkOperation(String path, String method, Operation operation) {
             var violations = new ArrayList<Violation>();
-
-            if (operation == null) {
-                return violations;
-            }
-
             var location = "paths." + path + "." + method;
 
             // Check request body examples
@@ -420,11 +385,7 @@ public final class DocumentationRules {
                             continue;
                         }
                         for (var param : operation.getParameters()) {
-                            if (param.getExample() == null
-                                    && (param.getExamples() == null
-                                            || param.getExamples().isEmpty())
-                                    && (param.getSchema() == null
-                                            || param.getSchema().getExample() == null)) {
+                            if (!hasParameterExample(param)) {
                                 violations.add(
                                         new Violation(
                                                 name(),
@@ -449,11 +410,7 @@ public final class DocumentationRules {
             if (spec.getComponents() != null && spec.getComponents().getParameters() != null) {
                 for (var entry : spec.getComponents().getParameters().entrySet()) {
                     var paramName = entry.getKey();
-                    var param = entry.getValue();
-                    if (param.getExample() == null
-                            && (param.getExamples() == null || param.getExamples().isEmpty())
-                            && (param.getSchema() == null
-                                    || param.getSchema().getExample() == null)) {
+                    if (!hasParameterExample(entry.getValue())) {
                         violations.add(
                                 new Violation(
                                         name(),
@@ -467,6 +424,14 @@ public final class DocumentationRules {
             }
 
             return violations;
+        }
+
+        private boolean hasParameterExample(Parameter param) {
+            return param != null
+                    && (param.getExample() != null
+                            || (param.getExamples() != null && !param.getExamples().isEmpty())
+                            || (param.getSchema() != null
+                                    && param.getSchema().getExample() != null));
         }
 
         @Override

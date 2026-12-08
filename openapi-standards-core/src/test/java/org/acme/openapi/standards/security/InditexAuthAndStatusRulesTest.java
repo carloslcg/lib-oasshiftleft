@@ -138,10 +138,19 @@ class InditexAuthAndStatusRulesTest {
                         .flows(new OAuthFlows().authorizationCode(new OAuthFlow().scopes(scopes)));
         var req =
                 new SecurityRequirement().addList("oauth2", List.of("read:users", "admin:delete"));
+        var opReq = new SecurityRequirement().addList("oauth2", List.of("write:users"));
         var spec =
                 new OpenAPI()
                         .components(new Components().addSecuritySchemes("oauth2", oauthScheme))
-                        .addSecurityItem(req);
+                        .addSecurityItem(req)
+                        .paths(
+                                new Paths()
+                                        .addPathItem(
+                                                "/v1/users",
+                                                new PathItem()
+                                                        .post(
+                                                                new Operation()
+                                                                        .addSecurityItem(opReq))));
 
         var exception =
                 catchThrowableOfType(
@@ -154,9 +163,9 @@ class InditexAuthAndStatusRulesTest {
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
-                .hasSize(1)
+                .hasSize(2)
                 .extracting("actualValue")
-                .containsExactly("admin:delete");
+                .containsExactlyInAnyOrder("admin:delete", "write:users");
     }
 
     @Test

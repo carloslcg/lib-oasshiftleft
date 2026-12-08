@@ -122,7 +122,7 @@ public class OpenApiStandardsExtension implements BeforeAllCallback, BeforeEachC
                         || standards.advanced();
 
         if (!hasExplicitCategories) {
-            if (standards.convention() != null && standards.convention() != ApiConvention.NONE) {
+            if (standards.convention() != ApiConvention.NONE) {
                 builder.withConvention(standards.convention());
                 if (standards.except().length > 0) {
                     builder.except(standards.except());
@@ -134,30 +134,19 @@ public class OpenApiStandardsExtension implements BeforeAllCallback, BeforeEachC
             return;
         }
 
-        if (standards.all()) {
-            applyStructuralRules(builder, standards);
-            applyOperationalRules(builder, standards);
-            applySecurityRules(builder, standards);
-            applyDocumentationRules(builder, standards);
-            if (standards.advanced()) {
-                applyAdvancedRules(builder, standards);
-            }
-            return;
-        }
-
-        if (standards.structural()) {
+        if (standards.structural() || standards.all()) {
             applyStructuralRules(builder, standards);
         }
 
-        if (standards.operational()) {
+        if (standards.operational() || standards.all()) {
             applyOperationalRules(builder, standards);
         }
 
-        if (standards.security()) {
+        if (standards.security() || standards.all()) {
             applySecurityRules(builder, standards);
         }
 
-        if (standards.documentation()) {
+        if (standards.documentation() || standards.all()) {
             applyDocumentationRules(builder, standards);
         }
 
@@ -250,19 +239,15 @@ public class OpenApiStandardsExtension implements BeforeAllCallback, BeforeEachC
                         return Optional.empty();
                     }
 
-                    var testClass = context.getTestClass().orElse(null);
+                    var testClass = context.getRequiredTestClass();
                     var resolvedSpec =
                             methodSpec != null
                                     ? methodSpec
-                                    : (testClass != null
-                                            ? testClass.getAnnotation(OpenApiSpec.class)
-                                            : null);
+                                    : testClass.getAnnotation(OpenApiSpec.class);
                     var resolvedStandards =
                             methodStandards != null
                                     ? methodStandards
-                                    : (testClass != null
-                                            ? testClass.getAnnotation(ValidateStandards.class)
-                                            : null);
+                                    : testClass.getAnnotation(ValidateStandards.class);
 
                     if (resolvedSpec != null && resolvedStandards != null) {
                         return Optional.of(new ValidationConfig(resolvedSpec, resolvedStandards));

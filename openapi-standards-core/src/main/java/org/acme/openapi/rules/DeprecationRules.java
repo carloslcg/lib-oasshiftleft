@@ -30,26 +30,19 @@ public final class DeprecationRules {
             }
 
             spec.getPaths()
-                    .forEach((path, pathItem) -> {
-                        checkOperation(path, "get", pathItem.getGet(), violations);
-                        checkOperation(path, "post", pathItem.getPost(), violations);
-                        checkOperation(path, "put", pathItem.getPut(), violations);
-                        checkOperation(path, "patch", pathItem.getPatch(), violations);
-                        checkOperation(path, "delete", pathItem.getDelete(), violations);
-                    });
+                    .forEach((path, pathItem) ->
+                            PathItems.operations(pathItem)
+                                    .forEach((method, operation) ->
+                                            checkOperation(path, method, operation, violations)));
 
             return violations;
         }
 
         private void checkOperation(
                 String path, String method, Operation operation, List<Violation> violations) {
-            if (operation == null) {
-                return;
-            }
-
             if (Boolean.TRUE.equals(operation.getDeprecated())) {
                 var successResponse = getSuccessResponse(operation);
-                if (successResponse == null || !hasSunsetHeader(successResponse)) {
+                if (successResponse == null || !hasHeader(successResponse, "sunset")) {
                     violations.add(
                             new Violation(
                                     "deprecatedOperationsMustHaveSunsetHeader",
@@ -62,27 +55,6 @@ public final class DeprecationRules {
                                             + " will be removed"));
                 }
             }
-        }
-
-        private ApiResponse getSuccessResponse(Operation operation) {
-            if (operation.getResponses() == null) {
-                return null;
-            }
-            for (var code : List.of("200", "201", "204")) {
-                var response = operation.getResponses().get(code);
-                if (response != null) {
-                    return response;
-                }
-            }
-            return null;
-        }
-
-        private boolean hasSunsetHeader(ApiResponse response) {
-            if (response.getHeaders() == null) {
-                return false;
-            }
-            return response.getHeaders().keySet().stream()
-                    .anyMatch(h -> h.equalsIgnoreCase("sunset"));
         }
 
         @Override
@@ -108,26 +80,19 @@ public final class DeprecationRules {
             }
 
             spec.getPaths()
-                    .forEach((path, pathItem) -> {
-                        checkOperation(path, "get", pathItem.getGet(), violations);
-                        checkOperation(path, "post", pathItem.getPost(), violations);
-                        checkOperation(path, "put", pathItem.getPut(), violations);
-                        checkOperation(path, "patch", pathItem.getPatch(), violations);
-                        checkOperation(path, "delete", pathItem.getDelete(), violations);
-                    });
+                    .forEach((path, pathItem) ->
+                            PathItems.operations(pathItem)
+                                    .forEach((method, operation) ->
+                                            checkOperation(path, method, operation, violations)));
 
             return violations;
         }
 
         private void checkOperation(
                 String path, String method, Operation operation, List<Violation> violations) {
-            if (operation == null) {
-                return;
-            }
-
             if (Boolean.TRUE.equals(operation.getDeprecated())) {
                 var successResponse = getSuccessResponse(operation);
-                if (successResponse == null || !hasDeprecationHeader(successResponse)) {
+                if (successResponse == null || !hasHeader(successResponse, "deprecation")) {
                     violations.add(
                             new Violation(
                                     "deprecationHeaderIncluded",
@@ -140,27 +105,6 @@ public final class DeprecationRules {
                                             + " deprecation"));
                 }
             }
-        }
-
-        private ApiResponse getSuccessResponse(Operation operation) {
-            if (operation.getResponses() == null) {
-                return null;
-            }
-            for (var code : List.of("200", "201", "204")) {
-                var response = operation.getResponses().get(code);
-                if (response != null) {
-                    return response;
-                }
-            }
-            return null;
-        }
-
-        private boolean hasDeprecationHeader(ApiResponse response) {
-            if (response.getHeaders() == null) {
-                return false;
-            }
-            return response.getHeaders().keySet().stream()
-                    .anyMatch(h -> h.equalsIgnoreCase("deprecation"));
         }
 
         @Override
@@ -187,23 +131,16 @@ public final class DeprecationRules {
             }
 
             spec.getPaths()
-                    .forEach((path, pathItem) -> {
-                        checkOperation(path, "get", pathItem.getGet(), violations);
-                        checkOperation(path, "post", pathItem.getPost(), violations);
-                        checkOperation(path, "put", pathItem.getPut(), violations);
-                        checkOperation(path, "patch", pathItem.getPatch(), violations);
-                        checkOperation(path, "delete", pathItem.getDelete(), violations);
-                    });
+                    .forEach((path, pathItem) ->
+                            PathItems.operations(pathItem)
+                                    .forEach((method, operation) ->
+                                            checkOperation(path, method, operation, violations)));
 
             return violations;
         }
 
         private void checkOperation(
                 String path, String method, Operation operation, List<Violation> violations) {
-            if (operation == null) {
-                return;
-            }
-
             if (Boolean.TRUE.equals(operation.getDeprecated())) {
                 var hasMigrationGuide = hasMigrationGuidance(operation);
 
@@ -242,37 +179,33 @@ public final class DeprecationRules {
 
             // Check for Link header in success response
             var successResponse = getSuccessResponse(operation);
-            if (successResponse != null && hasLinkHeader(successResponse)) {
-                return true;
-            }
-
-            return false;
-        }
-
-        private ApiResponse getSuccessResponse(Operation operation) {
-            if (operation.getResponses() == null) {
-                return null;
-            }
-            for (var code : List.of("200", "201", "204")) {
-                var response = operation.getResponses().get(code);
-                if (response != null) {
-                    return response;
-                }
-            }
-            return null;
-        }
-
-        private boolean hasLinkHeader(ApiResponse response) {
-            if (response.getHeaders() == null) {
-                return false;
-            }
-            return response.getHeaders().keySet().stream()
-                    .anyMatch(h -> h.equalsIgnoreCase("link"));
+            return successResponse != null && hasHeader(successResponse, "link");
         }
 
         @Override
         public String name() {
             return "deprecatedOperationsShouldProvideAlternative";
         }
+    }
+
+    private static ApiResponse getSuccessResponse(Operation operation) {
+        if (operation.getResponses() == null) {
+            return null;
+        }
+        for (var code : List.of("200", "201", "204")) {
+            var response = operation.getResponses().get(code);
+            if (response != null) {
+                return response;
+            }
+        }
+        return null;
+    }
+
+    private static boolean hasHeader(ApiResponse response, String headerName) {
+        if (response.getHeaders() == null) {
+            return false;
+        }
+        return response.getHeaders().keySet().stream()
+                .anyMatch(h -> h.equalsIgnoreCase(headerName));
     }
 }

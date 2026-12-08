@@ -12,6 +12,8 @@ import org.acme.openapi.violations.Violation;
 /** Bulk/batch operation validation rules. */
 public final class BulkOperationsRules {
 
+    private BulkOperationsRules() {}
+
     /** APIs SHOULD provide bulk operation endpoints for efficiency. */
     public static class BulkOperationsSupportedRule implements ValidationRule {
 

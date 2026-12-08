@@ -78,5 +78,25 @@ class InditexConventionAndScoringTest {
         assertThat(failingScore.errors()).isGreaterThan(0);
         assertThat(failingScore.score()).isLessThan(90.0);
         assertThat(failingScore.grade()).isNotEqualTo(ValidationScore.Grade.A_PLUS);
+
+        for (var grade : ValidationScore.Grade.values()) {
+            assertThat(grade.label()).isNotBlank();
+            assertThat(grade.description()).isNotBlank();
+        }
+    }
+
+    @Test
+    void withConvention_shouldSupportManifestoAndNoneConventions() {
+        var manifestoViolations =
+                OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
+                        .withConvention(ApiConvention.MANIFESTO)
+                        .getViolations();
+        assertThat(manifestoViolations).isNotEmpty();
+
+        var noneViolations =
+                OpenApiStandards.fromResource("/fixtures/invalid-api.yaml")
+                        .withConvention(ApiConvention.NONE)
+                        .getViolations();
+        assertThat(noneViolations).isEmpty();
     }
 }

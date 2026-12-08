@@ -105,6 +105,9 @@ public final class ValidationContext {
         }
 
         var regex = pathPattern.replace("*", ".*");
+        if (!pathPattern.isEmpty() && !regex.endsWith(".*")) {
+            regex += "(\\..+)?";
+        }
         return Pattern.compile(regex);
     }
 }

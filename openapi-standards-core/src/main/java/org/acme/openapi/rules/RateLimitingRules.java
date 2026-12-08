@@ -30,20 +30,17 @@ public final class RateLimitingRules {
             }
 
             spec.getPaths()
-                    .forEach((path, pathItem) -> {
-                        checkOperation(path, "get", pathItem.getGet(), violations);
-                        checkOperation(path, "post", pathItem.getPost(), violations);
-                        checkOperation(path, "put", pathItem.getPut(), violations);
-                        checkOperation(path, "patch", pathItem.getPatch(), violations);
-                        checkOperation(path, "delete", pathItem.getDelete(), violations);
-                    });
+                    .forEach((path, pathItem) ->
+                            PathItems.operations(pathItem)
+                                    .forEach((method, operation) ->
+                                            checkOperation(path, method, operation, violations)));
 
             return violations;
         }
 
         private void checkOperation(
                 String path, String method, Operation operation, List<Violation> violations) {
-            if (operation == null || operation.getResponses() == null) {
+            if (operation.getResponses() == null) {
                 return;
             }
 
@@ -138,20 +135,17 @@ public final class RateLimitingRules {
             }
 
             spec.getPaths()
-                    .forEach((path, pathItem) -> {
-                        checkOperation(path, "get", pathItem.getGet(), violations);
-                        checkOperation(path, "post", pathItem.getPost(), violations);
-                        checkOperation(path, "put", pathItem.getPut(), violations);
-                        checkOperation(path, "patch", pathItem.getPatch(), violations);
-                        checkOperation(path, "delete", pathItem.getDelete(), violations);
-                    });
+                    .forEach((path, pathItem) ->
+                            PathItems.operations(pathItem)
+                                    .forEach((method, operation) ->
+                                            checkOperation(path, method, operation, violations)));
 
             return violations;
         }
 
         private void checkOperation(
                 String path, String method, Operation operation, List<Violation> violations) {
-            if (operation == null || operation.getResponses() == null) {
+            if (operation.getResponses() == null) {
                 return;
             }
 

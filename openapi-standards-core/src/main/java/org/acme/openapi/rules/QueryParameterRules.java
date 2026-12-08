@@ -40,21 +40,15 @@ public final class QueryParameterRules {
             var otherParams = new HashSet<String>();
 
             spec.getPaths()
-                    .forEach((path, pathItem) -> {
-                        categorizeParameters(
-                                pathItem.getGet(), camelCaseParams, snakeCaseParams, otherParams);
-                        categorizeParameters(
-                                pathItem.getPost(), camelCaseParams, snakeCaseParams, otherParams);
-                        categorizeParameters(
-                                pathItem.getPut(), camelCaseParams, snakeCaseParams, otherParams);
-                        categorizeParameters(
-                                pathItem.getPatch(), camelCaseParams, snakeCaseParams, otherParams);
-                        categorizeParameters(
-                                pathItem.getDelete(),
-                                camelCaseParams,
-                                snakeCaseParams,
-                                otherParams);
-                    });
+                    .forEach((path, pathItem) ->
+                            PathItems.operations(pathItem)
+                                    .values()
+                                    .forEach(op ->
+                                            categorizeParameters(
+                                                    op,
+                                                    camelCaseParams,
+                                                    snakeCaseParams,
+                                                    otherParams)));
 
             // Check for mixed conventions
             var hasCamelCase = !camelCaseParams.isEmpty();
@@ -97,7 +91,7 @@ public final class QueryParameterRules {
                 Set<String> camelCase,
                 Set<String> snakeCase,
                 Set<String> other) {
-            if (operation == null || operation.getParameters() == null) {
+            if (operation.getParameters() == null) {
                 return;
             }
 
@@ -138,20 +132,17 @@ public final class QueryParameterRules {
             }
 
             spec.getPaths()
-                    .forEach((path, pathItem) -> {
-                        checkOperation(path, "get", pathItem.getGet(), violations);
-                        checkOperation(path, "post", pathItem.getPost(), violations);
-                        checkOperation(path, "put", pathItem.getPut(), violations);
-                        checkOperation(path, "patch", pathItem.getPatch(), violations);
-                        checkOperation(path, "delete", pathItem.getDelete(), violations);
-                    });
+                    .forEach((path, pathItem) ->
+                            PathItems.operations(pathItem)
+                                    .forEach((method, operation) ->
+                                            checkOperation(path, method, operation, violations)));
 
             return violations;
         }
 
         private void checkOperation(
                 String path, String method, Operation operation, List<Violation> violations) {
-            if (operation == null || operation.getParameters() == null) {
+            if (operation.getParameters() == null) {
                 return;
             }
 
@@ -217,20 +208,17 @@ public final class QueryParameterRules {
             }
 
             spec.getPaths()
-                    .forEach((path, pathItem) -> {
-                        checkOperation(path, "get", pathItem.getGet(), violations);
-                        checkOperation(path, "post", pathItem.getPost(), violations);
-                        checkOperation(path, "put", pathItem.getPut(), violations);
-                        checkOperation(path, "patch", pathItem.getPatch(), violations);
-                        checkOperation(path, "delete", pathItem.getDelete(), violations);
-                    });
+                    .forEach((path, pathItem) ->
+                            PathItems.operations(pathItem)
+                                    .forEach((method, operation) ->
+                                            checkOperation(path, method, operation, violations)));
 
             return violations;
         }
 
         private void checkOperation(
                 String path, String method, Operation operation, List<Violation> violations) {
-            if (operation == null || operation.getParameters() == null) {
+            if (operation.getParameters() == null) {
                 return;
             }
 
@@ -321,20 +309,17 @@ public final class QueryParameterRules {
             }
 
             spec.getPaths()
-                    .forEach((path, pathItem) -> {
-                        checkOperation(path, "get", pathItem.getGet(), violations);
-                        checkOperation(path, "post", pathItem.getPost(), violations);
-                        checkOperation(path, "put", pathItem.getPut(), violations);
-                        checkOperation(path, "patch", pathItem.getPatch(), violations);
-                        checkOperation(path, "delete", pathItem.getDelete(), violations);
-                    });
+                    .forEach((path, pathItem) ->
+                            PathItems.operations(pathItem)
+                                    .forEach((method, operation) ->
+                                            checkOperation(path, method, operation, violations)));
 
             return violations;
         }
 
         private void checkOperation(
                 String path, String method, Operation operation, List<Violation> violations) {
-            if (operation == null || operation.getParameters() == null) {
+            if (operation.getParameters() == null) {
                 return;
             }
 

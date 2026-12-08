@@ -206,6 +206,20 @@ class OpenApiStandardsExtensionTest implements WithAssertions {
         void testTwo() {
             // No re-validation needed
         }
+
+        @Test
+        @ValidateStandards(structural = true)
+        @DisplayName("should inherit class @OpenApiSpec when method overrides @ValidateStandards")
+        void shouldInheritClassSpec() {
+            // Inherits class-level @OpenApiSpec
+        }
+
+        @Test
+        @OpenApiSpec("/fixtures/valid-api.yaml")
+        @DisplayName("should inherit class @ValidateStandards when method overrides @OpenApiSpec")
+        void shouldInheritClassStandards() {
+            // Inherits class-level @ValidateStandards
+        }
     }
 
     // Method-Level Override Tests
@@ -245,8 +259,13 @@ class OpenApiStandardsExtensionTest implements WithAssertions {
             // Classpath resource loading (starts with /)
         }
 
-        // Note: File path and URL tests would require actual files/URLs
-        // Skipping for unit test suite (would need integration tests)
+        @Test
+        @OpenApiSpec("src/test/resources/fixtures/valid-api.yaml")
+        @ValidateStandards(structural = true)
+        @DisplayName("should load spec from relative file path")
+        void shouldLoadFromFilePath() {
+            // File path loading (does not start with / or http)
+        }
     }
 
     // Integration Tests

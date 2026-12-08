@@ -116,7 +116,12 @@ class InditexOwaspSchemaRulesTest {
                 new ObjectSchema()
                         .addProperty("tags", tagsArray)
                         .addProperty("boundedTags", boundedArray);
-        var spec = new OpenAPI().components(new Components().addSchemas("Item", itemSchema));
+        var spec =
+                new OpenAPI()
+                        .components(
+                                new Components()
+                                        .addSchemas("Item", itemSchema)
+                                        .addSchemas("TagList", new ArraySchema()));
 
         var exception =
                 catchThrowableOfType(
@@ -129,14 +134,18 @@ class InditexOwaspSchemaRulesTest {
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
-                .hasSize(1)
+                .hasSize(2)
                 .extracting("location")
-                .containsExactly("components.schemas.Item.properties.tags");
+                .containsExactlyInAnyOrder(
+                        "components.schemas.Item.properties.tags", "components.schemas.TagList");
     }
 
     @Test
     void noEmptySchemas_shouldRejectEmptySchemasAndHeadersWithoutSchemas() {
         var emptySchema = new Schema<>();
+        var emptyObject = new ObjectSchema();
+        var emptyArray = new ArraySchema();
+        var composedSchema = new Schema<>().allOf(List.of(new StringSchema()));
         var responseWithHeaderWithoutSchema =
                 new ApiResponse().description("OK").addHeaderObject("X-Request-Id", new Header());
         var op =
@@ -146,7 +155,12 @@ class InditexOwaspSchemaRulesTest {
                                         .addApiResponse("200", responseWithHeaderWithoutSchema));
         var spec =
                 new OpenAPI()
-                        .components(new Components().addSchemas("EmptyPayload", emptySchema))
+                        .components(
+                                new Components()
+                                        .addSchemas("EmptyPayload", emptySchema)
+                                        .addSchemas("EmptyObject", emptyObject)
+                                        .addSchemas("EmptyArray", emptyArray)
+                                        .addSchemas("Composed", composedSchema))
                         .paths(new Paths().addPathItem("/v1/items", new PathItem().get(op)));
 
         var exception =
@@ -160,7 +174,7 @@ class InditexOwaspSchemaRulesTest {
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
-                .hasSize(2)
+                .hasSize(4)
                 .extracting("ruleName")
                 .containsOnly("noEmptySchemas");
     }

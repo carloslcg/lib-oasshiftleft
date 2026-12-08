@@ -1186,19 +1186,7 @@ public final class StandardsBuilder {
      * @param validator Function that validates spec and returns violations
      */
     public StandardsBuilder checkCustom(Function<OpenAPI, List<Violation>> validator) {
-        context.addRule(
-                new ValidationRule() {
-                    @Override
-                    public List<Violation> validate(OpenAPI spec) {
-                        return validator.apply(spec);
-                    }
-
-                    @Override
-                    public String name() {
-                        return "customRule";
-                    }
-                });
-        return this;
+        return checkCustom("customRule", validator);
     }
 
     /**

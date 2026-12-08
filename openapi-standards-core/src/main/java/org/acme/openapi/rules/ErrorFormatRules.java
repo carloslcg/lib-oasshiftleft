@@ -125,7 +125,7 @@ public final class ErrorFormatRules {
         public List<Violation> validate(OpenAPI spec) {
             var violations = new ArrayList<Violation>();
 
-            if (spec.getPaths() == null || spec.getComponents() == null) {
+            if (spec.getPaths() == null) {
                 return violations;
             }
 
@@ -157,7 +157,19 @@ public final class ErrorFormatRules {
 
         private boolean hasFieldLevelErrorDetails(ApiResponse response) {
             var jsonMedia = extractJsonErrorMediaType(response);
-            return jsonMedia != null && jsonMedia.getSchema() != null;
+            if (jsonMedia == null || jsonMedia.getSchema() == null) {
+                return false;
+            }
+            var schema = jsonMedia.getSchema();
+            if (schema.get$ref() != null) {
+                return true;
+            }
+            var props = schema.getProperties();
+            return props != null
+                    && (props.containsKey("errors")
+                            || props.containsKey("details")
+                            || props.containsKey("violations")
+                            || props.containsKey("fields"));
         }
 
         private Violation createViolation(String path, String method, String statusCode) {

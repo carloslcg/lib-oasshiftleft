@@ -95,24 +95,15 @@ public final class VersioningRules {
 
         private void checkOperationRemoval(
                 String path, PathItem oldPath, PathItem newPath, List<Violation> violations) {
-            if (oldPath.getGet() != null && newPath.getGet() == null)
-                violations.add(
-                        createRemovalViolation("paths." + path + ".get", "GET operation removed"));
-            if (oldPath.getPost() != null && newPath.getPost() == null)
-                violations.add(
-                        createRemovalViolation(
-                                "paths." + path + ".post", "POST operation removed"));
-            if (oldPath.getPut() != null && newPath.getPut() == null)
-                violations.add(
-                        createRemovalViolation("paths." + path + ".put", "PUT operation removed"));
-            if (oldPath.getDelete() != null && newPath.getDelete() == null)
-                violations.add(
-                        createRemovalViolation(
-                                "paths." + path + ".delete", "DELETE operation removed"));
-            if (oldPath.getPatch() != null && newPath.getPatch() == null)
-                violations.add(
-                        createRemovalViolation(
-                                "paths." + path + ".patch", "PATCH operation removed"));
+            var newOps = PathItems.operations(newPath);
+            for (var method : PathItems.operations(oldPath).keySet()) {
+                if (!newOps.containsKey(method)) {
+                    violations.add(
+                            createRemovalViolation(
+                                    "paths." + path + "." + method,
+                                    method.toUpperCase() + " operation removed"));
+                }
+            }
         }
 
         private void checkSchemaCompatibility(
@@ -169,7 +160,7 @@ public final class VersioningRules {
         private Violation createRemovalViolation(String location, String message) {
             return new Violation(
                     name(),
-                    "Breaking changes MUST be avoided within the same major version",
+                    description(),
                     location,
                     message,
                     "Keep existing element or bump major version",

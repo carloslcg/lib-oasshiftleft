@@ -205,7 +205,7 @@ public final class FilteringRules {
             }
 
             // Boolean-like filter parameters
-            return lowerName.matches("is[A-Z].*|has[A-Z].*|show[A-Z].*");
+            return paramName.matches("is[A-Z].*|has[A-Z].*|show[A-Z].*");
         }
 
         @Override

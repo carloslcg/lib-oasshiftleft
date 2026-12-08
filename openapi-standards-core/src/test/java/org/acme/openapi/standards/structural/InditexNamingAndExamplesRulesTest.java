@@ -177,7 +177,11 @@ class InditexNamingAndExamplesRulesTest {
         var op = new Operation().addParametersItem(paramWithoutExample);
         var spec =
                 new OpenAPI()
-                        .components(new Components().addSchemas("User", userSchema))
+                        .components(
+                                new Components()
+                                        .addSchemas("User", userSchema)
+                                        .addParameters(
+                                                "tenantId", new QueryParameter().name("tenantId")))
                         .paths(new Paths().addPathItem("/v1/users", new PathItem().get(op)));
 
         var exception =
@@ -193,8 +197,8 @@ class InditexNamingAndExamplesRulesTest {
 
         assertThat(exception).isNotNull();
         assertThat(exception.getViolations())
+                .hasSize(3)
                 .extracting("ruleName")
-                .containsExactlyInAnyOrder(
-                        "allParametersIncludeExamples", "allSchemaPropertiesIncludeExamples");
+                .containsOnly("allParametersIncludeExamples", "allSchemaPropertiesIncludeExamples");
     }
 }

@@ -224,5 +224,29 @@ class RateLimitingRulesTest {
                                 .checkRateLimiting()
                                 .includesRateLimitHeaders()
                                 .validate());
+
+        var opWithUnrelatedHeader =
+                new Operation()
+                        .responses(
+                                new ApiResponses()
+                                        .addApiResponse(
+                                                "200",
+                                                new ApiResponse()
+                                                        .description("OK")
+                                                        .addHeaderObject(
+                                                                "X-Request-Id", new Header())));
+        var specWithUnrelatedHeader =
+                new OpenAPI()
+                        .paths(
+                                new Paths()
+                                        .addPathItem(
+                                                "/v1/items",
+                                                new PathItem().get(opWithUnrelatedHeader)));
+        assertThat(
+                        OpenApiStandards.from(specWithUnrelatedHeader)
+                                .checkRateLimiting()
+                                .includesRateLimitHeaders()
+                                .getViolations())
+                .hasSize(1);
     }
 }

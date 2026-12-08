@@ -40,8 +40,8 @@
         <maven-failsafe-plugin.version>3.6.1</maven-failsafe-plugin.version>
         <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
-        <jacoco.threshold.instruction>0.80</jacoco.threshold.instruction>
-        <jacoco.threshold.branch>0.60</jacoco.threshold.branch>
+        <jacoco.threshold.instruction>0.90</jacoco.threshold.instruction>
+        <jacoco.threshold.branch>0.70</jacoco.threshold.branch>
     </properties>
 
     <dependencyManagement>

@@ -106,8 +106,7 @@ public final class OpenApiParser {
      * @throws OpenApiParseException if parsing fails
      */
     public static OpenAPI parseUrl(String url, boolean resolveReferences) {
-        var result = new OpenAPIV3Parser().readLocation(url, null, optionsFor(resolveReferences));
-        return validateAndReturn(result, url);
+        return parse(url, resolveReferences);
     }
 
     private static OpenAPI validateAndReturn(SwaggerParseResult result, String source) {

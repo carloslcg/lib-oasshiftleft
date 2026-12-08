@@ -9,6 +9,8 @@ import org.acme.openapi.violations.Violation;
 /** Idempotency validation rules. */
 public final class IdempotencyRules {
 
+    private IdempotencyRules() {}
+
     /**
      * Mutation operations (POST, PUT, PATCH, DELETE) SHOULD support idempotency keys to prevent
      * duplicate operations.

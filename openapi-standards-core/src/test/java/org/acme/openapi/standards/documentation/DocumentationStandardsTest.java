@@ -3,6 +3,8 @@ package org.acme.openapi.standards.documentation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
 import org.acme.openapi.standards.OpenApiStandards;
 import org.acme.openapi.violations.OpenApiValidationException;
 import org.junit.jupiter.api.Test;
@@ -37,6 +39,19 @@ class DocumentationStandardsTest {
                 .isNotEmpty()
                 .extracting("ruleName")
                 .contains("infoObjectComplete");
+
+        assertThat(
+                        OpenApiStandards.from(new OpenAPI())
+                                .checkDocumentation()
+                                .infoObjectComplete()
+                                .getViolations())
+                .hasSize(1);
+        assertThat(
+                        OpenApiStandards.from(new OpenAPI().info(new Info()))
+                                .checkDocumentation()
+                                .infoObjectComplete()
+                                .getViolations())
+                .hasSize(4);
     }
 
     @Test
