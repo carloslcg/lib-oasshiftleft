@@ -1,0 +1,21 @@
+oas-shift-left-examples/src/test/resources/openapi.yml
+  s_f5d7b13b418f68::t_a8c12e64a3cf6b 1-176
+oas-shift-left-junit/src/test/resources/openapi.yml
+  s_f5d7b13b418f68::t_8b0ae76c891db5 1-176
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "725317744082f1520910ecb25ab9e461b9a8ab8c",
+  "prompts": {},
+  "sessions": {
+    "s_f5d7b13b418f68": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dae0b496effevl92N14bW5skAs",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
