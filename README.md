@@ -1,18 +1,14 @@
-# `OAS<<` — Shift-Left OpenAPI Governance & Scoring for Java
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/oas-wordmark-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/oas-wordmark-light.svg">
+  <img alt="OAS<< — Shift-Left OpenAPI Governance &amp; Scoring for Java" src="docs/assets/oas-wordmark-light.svg" width="208" height="56">
+</picture>
 
-[![Java Version](https://img.shields.io/badge/Java-25-blue.svg)](https://openjdk.java.net/)
-[![JUnit](https://img.shields.io/badge/JUnit-6.1.3-25A162.svg)](pom.xml)
-[![Convention](https://img.shields.io/badge/Convention-Inditex%20%7C%20Manifesto-0A66C2.svg)](docs/RULES.md)
-[![Rules](https://img.shields.io/badge/Rules-81%20Built--In%20%2851%20Inditex%20Default%29-success.svg)](docs/RULES.md)
-[![Coverage](https://img.shields.io/badge/Coverage-%3E95%25%20Instruction%20%7C%20%3E80%25%20Branch-brightgreen.svg)](pom.xml)
-[![License: Unlicense](https://img.shields.io/badge/License-Unlicense-blue.svg)](UNLICENSE)
+**Shift-Left OpenAPI Governance & Scoring for Java**
 
-> **Stop waiting for CI to tell you your OpenAPI spec failed design review.**
-> Catch REST naming, OWASP input-bound, OAuth2 security, and breaking-removal issues **in-process inside JUnit**—before `git push`.
+Stop waiting for CI to tell you your OpenAPI spec failed design review. Catch REST naming, OWASP input-bound, OAuth2 security, and breaking-removal issues **in-process inside JUnit**—before `git push`. Built as a developer safety net, not compliance police: zero Maven plugins, zero Node.js, zero CI YAML, and full team control over strictness (`score()`, `minGrade`, `mustOnly`, code-reviewed waivers, and custom rules).
 
-**Built as a developer safety net, not compliance police.** Zero Maven plugins. Zero Node.js. Zero CI YAML. You control the strictness (`score()`, `minGrade`, `mustOnly`, code-reviewed waivers, and custom rules).
-
-> **Stack & Prerequisites**: Pure **Java 25** · **JUnit Jupiter `6.1.3`+** · **Maven `3.9+`** · Currently **`1.0-SNAPSHOT`** (build locally with `./mvnw install -DskipTests` or point to your internal Maven registry once published).
+[Java 25](https://openjdk.java.net/) · [JUnit 6.1.3+](pom.xml) · Maven 3.9+ · [81 Built-In Rules (51 Inditex Default)](docs/RULES.md) · [>95% Coverage](pom.xml) · `1.0-SNAPSHOT` · [Unlicense](UNLICENSE)
 
 ---
 
@@ -110,6 +106,12 @@ Description: String properties and parameters SHOULD define maxLength
 ## Why `OAS<<`? (Local Companion to CI API Scoring)
 
 `OAS<<` complements your central CI **[Inditex API Scoring](https://inditextech.github.io/api-scoring-doc/)** pipeline—bringing an in-process, Inditex-aligned early-warning scorecard into `./mvnw test`:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/shift-left-loop-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/shift-left-loop-light.svg">
+  <img alt="Comparison between central CI-only OpenAPI validation loop and OAS<< local JUnit inner loop" src="docs/assets/shift-left-loop-light.svg" width="920">
+</picture>
 
 | Dimension | Central CI / Spectral Linter | **`OAS<<` (`oas-shift-left`)** |
 |---|---|---|
