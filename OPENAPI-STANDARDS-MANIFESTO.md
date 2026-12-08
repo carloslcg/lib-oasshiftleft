@@ -114,9 +114,9 @@ paths:
 - **`STR-007` (MUST NOT)**: Do not introduce breaking changes (removing paths, operations, or required fields) without a major version bump.
 
 **Validation**:
-- `checkVersioning()`
-- `checkVersioning().infoVersionUsesSemVer()`
-- `detectBreakingChanges()` (with `validate(oldSpec)`)
+- `pathsMustIncludeVersion()` (alias: `checkVersioning()`)
+- `infoVersionUsesSemVer()`
+- `detectBreakingChangesAgainst(...)` or `detectBreakingChanges()` (with `validate(oldSpec)`)
 
 ---
 
@@ -366,25 +366,32 @@ class ApiStandardsTest {
         // Fail only on MUST violations (ignore SHOULD warnings)
         builder.validateMustOnly();
 
-        // Inspect SHOULD warnings or export JSON for CI/CD
+        // Inspect SHOULD warnings or export structured JSON (with score & grade) for CI/CD
         List<Violation> warnings = builder.getViolations(RequirementLevel.SHOULD);
-        String jsonReport = ViolationFormatter.formatJson(warnings);
+        String jsonReport = ViolationFormatter.formatJson(score);
     }
 }
 ```
 
 #### 17.2 Declarative JUnit Extension (`oas-shift-left-junit`)
 
-`@ValidateOas` is meta-annotated with `@Test`, auto-discovers `openapi.yml` (falling back to `openapi.yaml`) when `value` is omitted, and uses `ApiConvention.INDITEX` by default:
+`@ValidateOas` is meta-annotated with `@Test`, auto-discovers `openapi.yml` (falling back to `openapi.yaml`) when `value` is omitted, uses `ApiConvention.INDITEX` by default, and supports `mustOnly`, `minGrade`, and `ValidationScore` / `OpenAPI` parameter injection:
 
 ```java
 import inditex.oasleft.junit.ValidateOas;
+import inditex.oasleft.standards.ValidationScore;
+import inditex.oasleft.standards.ValidationScore.Grade;
 
 class DeclarativeApiStandardsTest {
 
     @ValidateOas
     void apiConformsToInditexConventionByDefault() {
         // Auto-discovers openapi.yml / openapi.yaml and validates against ApiConvention.INDITEX
+    }
+
+    @ValidateOas(mustOnly = true, minGrade = Grade.A)
+    void releaseGateMeetsGradeA(ValidationScore score) {
+        // Fails on MUST errors or grade below A; injects computed ValidationScore
     }
 }
 ```

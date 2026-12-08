@@ -51,6 +51,8 @@ Fixing an OpenAPI contract flaw **during `./mvnw test` takes 10 seconds**. Fixin
 
 ```java
 import inditex.oasleft.junit.ValidateOas;
+import inditex.oasleft.standards.ValidationScore;
+import inditex.oasleft.standards.ValidationScore.Grade;
 
 class ApiContractTest {
 
@@ -58,10 +60,15 @@ class ApiContractTest {
     void contractMeetsInditexStandardsBeforeCommit() {
         // Zero arguments. Zero @Test boilerplate. Fails fast in IDE & ./mvnw test.
     }
+
+    @ValidateOas(mustOnly = true, minGrade = Grade.A)
+    void releaseGateMeetsGradeA(ValidationScore score) {
+        // Enforces zero MUST errors, Grade >= A, and injects ValidationScore / OpenAPI
+    }
 }
 ```
 
-Need a custom path? Pass it directly: `@ValidateOas("/petstore-api.yaml")`.
+Need a custom path? Pass it directly: `@ValidateOas("/petstore-api.yaml")`, `@ValidateOas("classpath:/api.yaml")`, or `@ValidateOas("file:specs/api.yaml")`.
 
 ### 2. Local API Scoring & Severity Gates (`A+` to `D`)
 
@@ -85,9 +92,9 @@ class ApiScorecardTest {
         // 1. Fail build on any MUST violation
         validator.validateMustOnly();
 
-        // 2. Assert Inditex 0–100 score and letter grade locally
+        // 2. Assert Inditex 0–100 score and letter grade locally (D < C < B < A < A_PLUS)
         var score = validator.score();
-        assertThat(score.grade()).isEqualTo(Grade.A_PLUS);
+        assertThat(score.grade()).isGreaterThanOrEqualTo(Grade.A);
         assertThat(score.score()).isGreaterThanOrEqualTo(95.0);
     }
 }
@@ -95,30 +102,29 @@ class ApiScorecardTest {
 
 ### 3. Fine-Grained Fluent DSL, Auditable Waivers & Breaking-Change Detection
 
-Need surgical control for a legacy endpoint or want to block accidental breaking changes between versions?
+Need surgical control for a legacy endpoint or want to block accidental breaking changes between versions? Chain rules directly without repetitive `.checkX()` boilerplate:
 
 ```java
 import inditex.oasleft.standards.OasShiftLeft;
 
 OasShiftLeft.fromResource("/openapi-v2.yaml")
-    .checkResourceNaming()
-        .collectionsMustUsePluralNouns()
-    .checkResourceNaming()
-        .pathSegmentsMustUseKebabCase()
-    .checkSecurity()
-        .allEndpointsRequireAuthByDefault()
+    .collectionsMustUsePluralNouns()
+    .pathSegmentsMustUseKebabCase()
+    .pathsMustIncludeVersion()
+    .allEndpointsRequireAuthByDefault()
         .except("/v1/health", "/v1/metrics")
         .withJustification("Public observability endpoints")
     .detectBreakingChangesAgainstResource("/openapi-v1.yaml")
     .validate();
 ```
 
-When a rule fails, `OAS<<` prints a pinpointed, copy-paste-friendly diagnostic report right in your terminal:
+When a rule fails, `OAS<<` throws `OasValidationException` (an `AssertionError` exposing `getScore()` and `getViolations()`) with a deterministic, severity-sorted diagnostic report right in your terminal:
 
 ```text
-❌ OAS<< Validation Violations
+❌ OAS<< Validation Violations — classpath:/openapi-v2.yaml
+Score: 95.00 / 100 (Grade A+) | 0 MUST errors, 1 SHOULD warnings
 
-Rule: stringsHaveMaxLength()
+Rule: [SHOULD] stringsHaveMaxLength
 Description: String properties and parameters SHOULD define maxLength
 
 └─ Location: components.schemas.Customer.properties.email

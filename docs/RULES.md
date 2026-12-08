@@ -2,7 +2,7 @@
 
 This is the authoritative catalog of all **81 validation rules** implemented in `oas-shift-left-core` (`StandardsBuilder`), aligned with the [OpenAPI Standards Manifesto](../OPENAPI-STANDARDS-MANIFESTO.md) and the **Inditex API Convention (`ApiConvention.INDITEX`)**.
 
-All single-spec rules return `ExceptionalRule`, allowing path-based exceptions via `.except("/path/*").withJustification("...")`. Custom organization rules can also be registered via `.checkCustom(name, openApi -> ...)`.
+All single-spec rule methods return `StandardsBuilder` directly for flat chaining (optional `.checkX()` category markers remain supported for readability). Call `.except("/path/*").withJustification("...")` immediately after a rule for a rule-scoped waiver, or `.exceptAll("/path/*").withJustification("...")` for an order-independent global waiver. Custom organization rules can also be registered via `.checkCustom(name, openApi -> ...)`.
 
 **Verification Mode**:
 - **Static**: 100% deterministically verifiable from the OpenAPI structure alone.
@@ -19,9 +19,9 @@ All single-spec rules return `ExceptionalRule`, allowing path-based exceptions v
 | `STR-002` | `checkResourceNaming()` | `pathSegmentsMustUseKebabCase()` | MUST | Static | Multi-word path segments use `kebab-case` (not `camelCase` or `snake_case`). |
 | `STR-003` | `checkResourceNaming()` | `pathParametersUseCamelCase()` | SHOULD | Static | Path parameters use `camelCase` (e.g., `{userId}`, not `{user_id}`). |
 | `STR-004` | `checkResourceNesting()` | `maximumDepth(int maxDepth)` | SHOULD NOT | Static | Limit resource nesting depth (recommended max: `3`). |
-| `STR-005` | `checkVersioning()` | `checkVersioning()` | MUST | Static | API paths include a version segment (e.g., `/v1/...`). |
+| `STR-005` | `checkVersioning()` | `pathsMustIncludeVersion()` *(alias: `checkVersioning()`)* | MUST | Static | API paths include a version segment (e.g., `/v1/...`). |
 | `STR-006` | `checkVersioning()` | `infoVersionUsesSemVer()` | MUST | Static | `info.version` follows Semantic Versioning (`X.Y.Z`). |
-| `STR-007` | *(compatibility)* | `detectBreakingChanges()` | MUST NOT | Static | Detects breaking changes between two spec versions via `validate(oldSpec)`. |
+| `STR-007` | *(compatibility)* | `detectBreakingChangesAgainst(...)` / `detectBreakingChanges()` | MUST NOT | Static | Detects breaking changes between two spec versions via `detectBreakingChangesAgainst(...)` or `validate(oldSpec)`. |
 
 ### Schema Modeling & OWASP Input Bounds
 | Rule ID | Grouping Method | Rule Method | Severity | Mode | Summary |

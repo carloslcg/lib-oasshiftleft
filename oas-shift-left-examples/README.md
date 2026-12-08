@@ -32,22 +32,18 @@ Runnable examples demonstrating OpenAPI 3.x standards validation using both the 
 
 ```java
 OasShiftLeft.fromResource("/ecommerce-api-complete.yaml")
-    .checkResourceNaming()
-        .collectionsMustUsePluralNouns()
-        .pathSegmentsMustUseKebabCase()
-    .checkVersioning()
-    .checkSecurity()
-        .allEndpointsRequireAuthByDefault()
-    .checkPagination()
-        .collectionsSupportPagination()
-    .checkWebhook()
-        .webhookSecurityValidation()
+    .collectionsMustUsePluralNouns()
+    .pathSegmentsMustUseKebabCase()
+    .pathsMustIncludeVersion()
+    .allEndpointsRequireAuthByDefault()
+    .collectionsSupportPagination()
+    .webhookSecurityValidation()
     .validate();
 ```
 
 ## Related Documentation
 
 - [Project Overview](../README.md)
-- [Complete Rule Reference (59 Rules)](../docs/RULES.md)
+- [Complete Rule Reference (81 Rules)](../docs/RULES.md)
 - [OpenAPI Standards Core](../oas-shift-left-core/README.md)
 - [JUnit Extension](../oas-shift-left-junit/README.md)

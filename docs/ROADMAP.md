@@ -14,6 +14,7 @@ Consolidated view of completed foundations and active priorities for the OpenAPI
 | **Bare Minimum Maven POMs** | All 3 modules + root `pom.xml` | Centralized all dependency/plugin versions and executions in root `pom.xml`; zero child POM boilerplate. |
 | **JaCoCo Coverage Gates** | Root `pom.xml` | Global `prepare-agent`, `report`, and `check` enforcing **95% instruction** and **80% branch** coverage on `./mvnw verify`. |
 | **`var` Adoption (Main)** | Core & JUnit | Adopted local variable type inference across main production sources where types are obvious from context. |
+| **DX Architecture Upgrades (Phases 1–3)** | Core, JUnit, Examples & Docs | Eliminated silent green tests, fixed TCCL/relative `$ref` parsing & `Grade` ordering, added `@ValidateOas` `mustOnly`/`minGrade` gates and `ParameterResolver` (`ValidationScore`, `OpenAPI`), deterministic severity-sorted `ViolationFormatter`, flat `StandardsBuilder` chaining (removing `ExceptionalRule`), `pathsMustIncludeVersion()`, and `OasValidationException.getScore()`. |
 
 ---
 

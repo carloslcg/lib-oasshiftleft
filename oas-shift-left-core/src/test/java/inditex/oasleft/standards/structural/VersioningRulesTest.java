@@ -74,4 +74,25 @@ class VersioningRulesTest {
         assertThat(exception.getViolations())
                 .allMatch(v -> v.location() != null && !v.location().contains("/v"));
     }
+
+    @Test
+    void pathsMustIncludeVersionAlias_shouldBehaveIdenticallyToCheckVersioning() {
+        var exception =
+                catchThrowableOfType(
+                        OasValidationException.class,
+                        () ->
+                                OasShiftLeft.fromResource("/fixtures/versioning-violations.yaml")
+                                        .pathsMustIncludeVersion()
+                                        .validate());
+
+        assertThat(exception).isInstanceOf(AssertionError.class);
+        assertThat(exception.getViolations())
+                .isNotEmpty()
+                .extracting("ruleName")
+                .contains("pathsMustIncludeVersion");
+
+        OasShiftLeft.fromResource("/fixtures/http-method-violations.yaml")
+                .pathsMustIncludeVersion()
+                .validate();
+    }
 }

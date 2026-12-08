@@ -47,9 +47,9 @@ This plan tracks prioritized developer-experience upgrades identified from our P
 
 ## Phase 3 — API Polish (P2)
 
-- [ ] **3.1 Enrich `OasValidationException`**
+- [x] **3.1 Enrich `OasValidationException`**
   - Expose `ValidationScore getScore()` on `OasValidationException` and document that it extends `AssertionError`.
-- [ ] **3.2 Harmonize Rule Naming Aliases**
+- [x] **3.2 Harmonize Rule Naming Aliases**
   - Add `StandardsBuilder.pathsMustIncludeVersion()` as a clear, consistent alias alongside `checkVersioning()`.
-- [ ] **3.3 Update Documentation & Examples**
+- [x] **3.3 Update Documentation & Examples**
   - Sync `README.md`, `oas-shift-left-junit/README.md`, `oas-shift-left-examples`, `OPENAPI-STANDARDS-MANIFESTO.md`, `docs/RULES.md`, and `docs/ROADMAP.md`.

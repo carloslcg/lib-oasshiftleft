@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test;
  * specific paths or operations.
  *
  * @see inditex.oasleft.standards.StandardsBuilder
- * @see inditex.oasleft.engine.ExceptionalRule
  */
 class ExceptionHandlingTest {
 

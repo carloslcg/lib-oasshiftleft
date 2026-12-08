@@ -94,7 +94,7 @@ class EcommerceApiExampleTest {
 
         var violations = builder.getViolations();
         var score = builder.score();
-        var jsonReport = ViolationFormatter.formatJson(violations);
+        var jsonReport = ViolationFormatter.formatJson(score);
 
         assertThat(violations)
                 .isNotEmpty()
@@ -107,7 +107,10 @@ class EcommerceApiExampleTest {
                         "allFilterParametersDocumented");
         assertThat(score.errors()).isGreaterThan(0);
         assertThat(score.score()).isLessThan(90.0);
-        assertThat(jsonReport).contains("\"violationCount\":");
+        assertThat(jsonReport)
+                .contains("\"score\":")
+                .contains("\"grade\":")
+                .contains("\"violationCount\":");
 
         LOGGER.log(
                 Level.INFO,

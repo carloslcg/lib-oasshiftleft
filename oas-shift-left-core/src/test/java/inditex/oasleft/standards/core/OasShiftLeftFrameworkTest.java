@@ -405,12 +405,14 @@ class OasShiftLeftFrameworkTest implements WithAssertions {
                                         .withJustification("Auth waived for test")
                                         .validate());
 
-        assertThat(ex).isNotNull();
+        assertThat(ex).isInstanceOf(AssertionError.class);
         assertThat(ex.getScore()).isNotNull();
         assertThat(ex.getScore().errors()).isGreaterThan(0);
         assertThat(ex.getMessage())
                 .contains("classpath:/fixtures/invalid-api.yaml")
                 .contains("Score:")
                 .contains("[MUST]");
+
+        assertThat(new OasValidationException(ex.getViolations()).getScore()).isNull();
     }
 }

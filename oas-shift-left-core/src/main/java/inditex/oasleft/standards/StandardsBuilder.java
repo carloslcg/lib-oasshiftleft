@@ -61,8 +61,14 @@ public final class StandardsBuilder {
         return this;
     }
 
-    public StandardsBuilder checkVersioning() {
+    /** Rule: Paths must include an API version prefix (e.g., {@code /v1/...}). */
+    public StandardsBuilder pathsMustIncludeVersion() {
         return register(new VersioningRules.PathsMustIncludeVersionRule());
+    }
+
+    /** Alias for {@link #pathsMustIncludeVersion()}. */
+    public StandardsBuilder checkVersioning() {
+        return pathsMustIncludeVersion();
     }
 
     /** Rule: Detect breaking changes between two versions of an OpenAPI specification. */

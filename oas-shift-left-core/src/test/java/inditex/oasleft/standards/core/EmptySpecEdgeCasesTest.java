@@ -97,11 +97,10 @@ class EmptySpecEdgeCasesTest {
 
     @Test
     void emptySpec_isValidShouldReturnTrue() {
-        // Empty spec should be considered valid
-        // Convert from StandardsBuilder (not ExceptionalRule) to use isValid()
-        var builder = OasShiftLeft.fromResource("/fixtures/empty-spec.yaml");
-        builder.checkResourceNaming().collectionsMustUsePluralNouns();
-        builder.checkVersioning();
+        var builder =
+                OasShiftLeft.fromResource("/fixtures/empty-spec.yaml")
+                        .collectionsMustUsePluralNouns()
+                        .pathsMustIncludeVersion();
 
         assertThat(builder.isValid()).isTrue();
     }

@@ -1,8 +1,12 @@
 package examples;
 
 import static java.lang.System.Logger.Level;
+import static org.assertj.core.api.Assertions.assertThat;
 
+import inditex.oasleft.junit.OasShiftLeftExtension;
 import inditex.oasleft.junit.ValidateOas;
+import inditex.oasleft.standards.ValidationScore;
+import io.swagger.v3.oas.models.OpenAPI;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -11,9 +15,9 @@ import org.junit.jupiter.api.Test;
  * Examples demonstrating single-annotation {@link ValidateOas} usage for OpenAPI Shift-Left ({@code
  * OAS<<}) validation.
  *
- * <p>{@link ValidateOas} is meta-annotated with {@link Test} and {@link
- * inditex.oasleft.junit.OasShiftLeftExtension}, so test methods only need a single
- * {@code @ValidateOas} annotation—no separate {@code @OasSpec} or {@code @Test} required.
+ * <p>{@link ValidateOas} is meta-annotated with {@link Test} and {@link OasShiftLeftExtension}, so
+ * test methods only need a single {@code @ValidateOas} annotation—no separate {@code @Test}
+ * required.
  */
 @DisplayName("OAS<< JUnit Extension Usage Examples")
 class JUnitExtensionExampleTest {
@@ -169,6 +173,28 @@ class JUnitExtensionExampleTest {
         @DisplayName("Step 3: Keep standards enforced")
         void step3_maintainStandards() {
             LOGGER.log(Level.INFO, "✅ Standards maintained!");
+        }
+    }
+
+    @Nested
+    @DisplayName("Example 8: Grade Gates, MUST-Only Mode & Score Injection")
+    class GradeGateAndInjectionExample {
+
+        @ValidateOas(
+                value = "/petstore-api.yaml",
+                mustOnly = true,
+                minGrade = ValidationScore.Grade.A)
+        @DisplayName("Enforces zero MUST errors, Grade >= A, and injects ValidationScore & OpenAPI")
+        void shouldEnforceReleaseGateAndInjectScore(ValidationScore score, OpenAPI spec) {
+            assertThat(score.errors()).isZero();
+            assertThat(score.grade()).isGreaterThanOrEqualTo(ValidationScore.Grade.A);
+            assertThat(spec.getInfo().getTitle()).isNotBlank();
+            LOGGER.log(
+                    Level.INFO,
+                    "✅ {0} scored {1}/100 (Grade {2})",
+                    spec.getInfo().getTitle(),
+                    score.score(),
+                    score.grade().label());
         }
     }
 }

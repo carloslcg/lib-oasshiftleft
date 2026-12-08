@@ -19,163 +19,81 @@ class PetstoreApiStandardsTest implements WithAssertions {
 
     @Test
     void shouldConformToStructuralStandards() {
-        // Phase 1 & 2: Structural standards validation
         OasShiftLeft.fromResource("/petstore-api.yaml")
-                // Resource naming conventions
-                .checkResourceNaming()
                 .collectionsMustUsePluralNouns()
-                .checkResourceNaming()
                 .pathSegmentsMustUseKebabCase()
-
-                // API versioning
-                .checkVersioning()
-
-                // Schema modeling
-                .checkSchema()
+                .pathsMustIncludeVersion()
                 .noInlineSchemas()
-                .checkSchema()
                 .allSchemasNamed()
-
-                // Resource nesting depth
-                .checkResourceNesting()
                 .maximumDepth(3)
                 .validate();
     }
 
     @Test
     void shouldConformToHttpMethodSemantics() {
-        // Phase 2: HTTP method semantics validation
         OasShiftLeft.fromResource("/petstore-api.yaml")
-                // GET operation rules
-                .checkHttpMethods()
                 .getCannotHaveRequestBody()
-                .checkHttpMethods()
                 .getMustBeSafeAndIdempotent()
-
-                // POST operation rules
-                .checkHttpMethods()
                 .postCreationReturns201WithLocation()
-
-                // DELETE operation rules
-                .checkHttpMethods()
                 .deleteMustBeIdempotent()
-
-                // PUT vs PATCH semantics
-                .checkHttpMethods()
                 .putMustReplaceEntireResource()
-                .checkHttpMethods()
                 .patchMustBePartialUpdate()
                 .validate();
     }
 
     @Test
     void shouldConformToStatusCodeStandards() {
-        // Phase 2: Status code usage validation
         OasShiftLeft.fromResource("/petstore-api.yaml")
-                // Rate limiting
-                .checkStatusCodes()
                 .rateLimitMustIncludeRetryAfter()
-
-                // Service availability
-                .checkStatusCodes()
                 .serviceUnavailableMustIncludeRetryAfter()
-
-                // Error format consistency
-                .checkErrorFormat()
                 .allErrorResponsesUseStandardSchema()
-                .checkErrorFormat()
                 .validationErrorsIncludeFieldDetails()
                 .validate();
     }
 
     @Test
     void shouldConformToSecurityStandards() {
-        // Phase 1 & 2: Security standards validation
         OasShiftLeft.fromResource("/petstore-api.yaml")
-                // Authentication requirements
-                .checkSecurity()
                 .allEndpointsRequireAuthByDefault()
-
-                // HTTPS enforcement
-                .checkSecurity()
                 .productionServersMustUseHttps()
-
-                // Secure authentication methods
-                .checkSecurity()
                 .noBasicAuthOverHttp()
-
-                // Sensitive data protection
-                .checkSecurity()
                 .noSensitiveDataInUrls()
                 .validate();
     }
 
     @Test
     void shouldConformToDocumentationStandards() {
-        // Phase 1 & 2: Documentation quality validation
         OasShiftLeft.fromResource("/petstore-api.yaml")
-                // API metadata completeness
-                .checkDocumentation()
                 .infoObjectComplete()
-
-                // Operation documentation
-                .checkDocumentation()
                 .allOperationsHaveDescriptions()
-                .checkDocumentation()
                 .allOperationsHaveOperationId()
-                .checkDocumentation()
                 .allOperationsIncludeExamples()
-
-                // Schema documentation
-                .checkDocumentation()
                 .allSchemaPropertiesHaveDescriptions()
                 .validate();
     }
 
     @Test
     void demonstrateComprehensiveValidation() {
-        // All standards in a single test
         OasShiftLeft.fromResource("/petstore-api.yaml")
-                // Structural
-                .checkResourceNaming()
                 .collectionsMustUsePluralNouns()
-                .checkResourceNaming()
                 .pathSegmentsMustUseKebabCase()
-                .checkVersioning()
-                .checkSchema()
+                .pathsMustIncludeVersion()
                 .allSchemasNamed()
-
-                // Operational
-                .checkHttpMethods()
                 .getMustBeSafeAndIdempotent()
-                .checkHttpMethods()
                 .postCreationReturns201WithLocation()
-                .checkStatusCodes()
                 .rateLimitMustIncludeRetryAfter()
-                .checkErrorFormat()
                 .allErrorResponsesUseStandardSchema()
-
-                // Security
-                .checkSecurity()
                 .allEndpointsRequireAuthByDefault()
-                .checkSecurity()
                 .productionServersMustUseHttps()
-                .checkSecurity()
                 .noSensitiveDataInUrls()
-
-                // Documentation
-                .checkDocumentation()
                 .allOperationsHaveOperationId()
-                .checkDocumentation()
                 .allSchemaPropertiesHaveDescriptions()
                 .validate();
     }
 
     @Test
     void demonstrateExceptionHandling() {
-        // Allow exceptions for specific paths (useful for legacy APIs)
         OasShiftLeft.fromResource("/petstore-api.yaml")
-                .checkSecurity()
                 .allEndpointsRequireAuthByDefault()
                 .except("/health", "/metrics")
                 .withJustification("Public monitoring endpoints")
@@ -214,6 +132,7 @@ class PetstoreApiStandardsTest implements WithAssertions {
 
         var score = builder.score();
         assertThat(score.score()).isEqualTo(100.0);
+        assertThat(score.grade()).isGreaterThanOrEqualTo(ValidationScore.Grade.A);
         assertThat(score.grade()).isEqualTo(ValidationScore.Grade.A_PLUS);
         assertThat(builder.getViolations(RequirementLevel.MUST)).isEmpty();
         builder.validateMustOnly();
