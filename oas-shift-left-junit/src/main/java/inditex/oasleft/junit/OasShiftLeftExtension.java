@@ -1,38 +1,53 @@
 package inditex.oasleft.junit;
 
+import inditex.oasleft.rules.RequirementLevel;
 import inditex.oasleft.standards.ApiConvention;
-import inditex.oasleft.standards.ExceptionalRule;
 import inditex.oasleft.standards.OasShiftLeft;
 import inditex.oasleft.standards.StandardsBuilder;
+import inditex.oasleft.standards.ValidationScore;
+import inditex.oasleft.violations.OasValidationException;
+import inditex.oasleft.violations.ViolationFormatter;
+import io.swagger.v3.oas.models.OpenAPI;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.ParameterContext;
+import org.junit.jupiter.api.extension.ParameterResolver;
 import org.junit.platform.commons.support.AnnotationSupport;
 import org.junit.platform.commons.support.HierarchyTraversalMode;
 import org.junit.platform.commons.support.ReflectionSupport;
 
 /**
  * JUnit extension for automatic OpenAPI Shift-Left ({@code OAS<<}) validation driven by {@link
- * ValidateOas}.
+ * ValidateOas}. Supports {@link ValidationScore} and {@link OpenAPI} parameter injection.
  *
  * @see ValidateOas
  */
-public class OasShiftLeftExtension implements BeforeAllCallback, BeforeEachCallback {
+public class OasShiftLeftExtension
+        implements BeforeAllCallback, BeforeEachCallback, ParameterResolver {
+
+    private static final ExtensionContext.Namespace NAMESPACE =
+            ExtensionContext.Namespace.create(OasShiftLeftExtension.class);
+    private static final String RESULT_KEY = "validationResult";
 
     @Override
     public void beforeAll(ExtensionContext context) {
         context.getTestClass()
                 .filter(this::hasClassLevelValidationTarget)
                 .map(testClass -> testClass.getAnnotation(ValidateOas.class))
-                .ifPresent(annotation -> performValidation(ResolvedConfig.from(annotation, null)));
+                .ifPresent(annotation -> {
+                    var result = performValidation(ResolvedConfig.from(annotation, null));
+                    context.getStore(NAMESPACE).put(RESULT_KEY, result);
+                });
     }
 
     @Override
@@ -42,8 +57,31 @@ public class OasShiftLeftExtension implements BeforeAllCallback, BeforeEachCallb
                 .ifPresent(methodAnnotation -> {
                     var classAnnotation =
                             context.getRequiredTestClass().getAnnotation(ValidateOas.class);
-                    performValidation(ResolvedConfig.from(methodAnnotation, classAnnotation));
+                    var result =
+                            performValidation(
+                                    ResolvedConfig.from(methodAnnotation, classAnnotation));
+                    context.getStore(NAMESPACE).put(RESULT_KEY, result);
                 });
+    }
+
+    @Override
+    public boolean supportsParameter(
+            ParameterContext parameterContext, ExtensionContext extensionContext) {
+        var type = parameterContext.getParameter().getType();
+        return (type == ValidationScore.class || type == OpenAPI.class)
+                && findStoredResult(extensionContext) != null;
+    }
+
+    @Override
+    public Object resolveParameter(
+            ParameterContext parameterContext, ExtensionContext extensionContext) {
+        var result = findStoredResult(extensionContext);
+        var type = parameterContext.getParameter().getType();
+        return type == ValidationScore.class ? result.score() : result.spec();
+    }
+
+    private ValidationResult findStoredResult(ExtensionContext context) {
+        return context.getStore(NAMESPACE).get(RESULT_KEY, ValidationResult.class);
     }
 
     private boolean hasClassLevelValidationTarget(Class<?> testClass) {
@@ -66,10 +104,58 @@ public class OasShiftLeftExtension implements BeforeAllCallback, BeforeEachCallb
                 || AnnotationSupport.isAnnotated(method, TestFactory.class);
     }
 
-    void performValidation(ResolvedConfig config) {
+    ValidationResult performValidation(ResolvedConfig config) {
         var builder = loadSpec(config.location(), config.resolveReferences());
         configureValidationRules(builder, config);
-        builder.validate();
+
+        var score = builder.score();
+        if (score.totalRules() == 0) {
+            builder.validate();
+        }
+
+        var standards = config.standards();
+        var usesGradeGate = standards.minGrade() != ValidationScore.Grade.D;
+
+        if (!standards.mustOnly() && !usesGradeGate) {
+            if (!score.violations().isEmpty()) {
+                throw new OasValidationException(
+                        score.violations(),
+                        buildJustifications(config),
+                        score,
+                        builder.getSpecSource());
+            }
+            return new ValidationResult(score, builder.getSpec());
+        }
+
+        if (standards.mustOnly() && score.errors() > 0) {
+            var mustViolations =
+                    score.violations().stream()
+                            .filter(v -> v.level() == RequirementLevel.MUST)
+                            .toList();
+            throw new OasValidationException(
+                    mustViolations, buildJustifications(config), score, builder.getSpecSource());
+        }
+
+        if (usesGradeGate && !score.grade().isAtLeast(standards.minGrade())) {
+            var message =
+                    String.format(
+                            "Expected minimum grade %s, but scored %.2f / 100 (Grade %s)%n%n%s",
+                            standards.minGrade().label(),
+                            score.score(),
+                            score.grade().label(),
+                            ViolationFormatter.format(
+                                    score.violations(),
+                                    buildJustifications(config),
+                                    score,
+                                    builder.getSpecSource()));
+            throw new OasValidationException(message, score.violations(), score);
+        }
+
+        return new ValidationResult(score, builder.getSpec());
+    }
+
+    private Map<String, String> buildJustifications(ResolvedConfig config) {
+        return config.justification().isEmpty() ? Map.of() : Map.of("*", config.justification());
     }
 
     StandardsBuilder loadSpec(String location, boolean resolveReferences) {
@@ -107,96 +193,88 @@ public class OasShiftLeftExtension implements BeforeAllCallback, BeforeEachCallb
         if (!hasExplicitCategories) {
             if (standards.convention() != ApiConvention.NONE) {
                 builder.withConvention(standards.convention());
-                if (config.except().length > 0) {
-                    builder.except(config.except());
-                    if (!config.justification().isEmpty()) {
-                        builder.withJustification(config.justification());
-                    }
-                }
             }
-            return;
+        } else if (standards.all()) {
+            builder.withConvention(ApiConvention.INDITEX);
+            if (standards.advanced()) {
+                applyAdvancedRules(builder);
+            }
+        } else {
+            if (standards.structural()) {
+                applyStructuralRules(builder);
+            }
+            if (standards.operational()) {
+                applyOperationalRules(builder);
+            }
+            if (standards.security()) {
+                applySecurityRules(builder);
+            }
+            if (standards.documentation()) {
+                applyDocumentationRules(builder);
+            }
+            if (standards.advanced()) {
+                applyAdvancedRules(builder);
+            }
         }
 
-        if (standards.structural() || standards.all()) {
-            applyStructuralRules(builder, config);
-        }
-
-        if (standards.operational() || standards.all()) {
-            applyOperationalRules(builder, config);
-        }
-
-        if (standards.security() || standards.all()) {
-            applySecurityRules(builder, config);
-        }
-
-        if (standards.documentation() || standards.all()) {
-            applyDocumentationRules(builder, config);
-        }
-
-        if (standards.advanced()) {
-            applyAdvancedRules(builder, config);
-        }
-    }
-
-    private void applyStructuralRules(StandardsBuilder builder, ResolvedConfig config) {
-        withExceptions(builder.checkResourceNaming().collectionsMustUsePluralNouns(), config);
-        withExceptions(builder.checkResourceNaming().pathSegmentsMustUseKebabCase(), config);
-        withExceptions(builder.checkResourceNesting().maximumDepth(3), config);
-        withExceptions(builder.checkVersioning(), config);
-        withExceptions(builder.checkSchema().noInlineSchemas(), config);
-        withExceptions(builder.checkSchema().allSchemasNamed(), config);
-        withExceptions(builder.checkQueryParameter().queryParametersHaveSchema(), config);
-    }
-
-    private void applyOperationalRules(StandardsBuilder builder, ResolvedConfig config) {
-        withExceptions(builder.checkHttpMethods().getMustBeSafeAndIdempotent(), config);
-        withExceptions(builder.checkHttpMethods().getCannotHaveRequestBody(), config);
-        withExceptions(builder.checkHttpMethods().postCreationReturns201WithLocation(), config);
-        withExceptions(builder.checkHttpMethods().deleteMustBeIdempotent(), config);
-        withExceptions(builder.checkHttpMethods().putMustReplaceEntireResource(), config);
-        withExceptions(builder.checkHttpMethods().patchMustBePartialUpdate(), config);
-        withExceptions(builder.checkStatusCodes().successResponsesMustUse2xx(), config);
-        withExceptions(builder.checkStatusCodes().rateLimitMustIncludeRetryAfter(), config);
-        withExceptions(
-                builder.checkStatusCodes().serviceUnavailableMustIncludeRetryAfter(), config);
-        withExceptions(builder.checkErrorFormat().validationErrorsIncludeFieldDetails(), config);
-        withExceptions(builder.checkPagination().collectionsSupportPagination(), config);
-        withExceptions(builder.checkContentNegotiation().allEndpointsSupportJson(), config);
-    }
-
-    private void applySecurityRules(StandardsBuilder builder, ResolvedConfig config) {
-        withExceptions(builder.checkSecurity().productionServersMustUseHttps(), config);
-        withExceptions(builder.checkSecurity().noBasicAuthOverHttp(), config);
-        withExceptions(builder.checkSecurity().noSensitiveDataInUrls(), config);
-        withExceptions(builder.checkSecurity().allEndpointsRequireAuthByDefault(), config);
-        withExceptions(builder.checkCors().noWildcardOriginWithCredentials(), config);
-    }
-
-    private void applyDocumentationRules(StandardsBuilder builder, ResolvedConfig config) {
-        withExceptions(builder.checkDocumentation().infoObjectComplete(), config);
-        withExceptions(builder.checkDocumentation().allOperationsHaveDescriptions(), config);
-        withExceptions(builder.checkDocumentation().allOperationsHaveOperationId(), config);
-        withExceptions(builder.checkDocumentation().allSchemaPropertiesHaveDescriptions(), config);
-    }
-
-    private void applyAdvancedRules(StandardsBuilder builder, ResolvedConfig config) {
-        withExceptions(builder.checkWebhook().webhookSecurityValidation(), config);
-        withExceptions(builder.checkCallback().callbackSchemaValidation(), config);
-        withExceptions(builder.checkHateoas().includesLinkRelations(), config);
-        withExceptions(builder.checkHateoas().linksFollowRFC8288(), config);
-        withExceptions(
-                builder.checkIdempotency().mutationOperationsIncludeIdempotencyKey(), config);
-        withExceptions(builder.checkBulkOperations().bulkRequestsHaveLimits(), config);
-    }
-
-    private void withExceptions(ExceptionalRule rule, ResolvedConfig config) {
         if (config.except().length > 0) {
-            rule.except(config.except());
+            builder.exceptAll(config.except());
             if (!config.justification().isEmpty()) {
-                rule.withJustification(config.justification());
+                builder.withJustification(config.justification());
             }
         }
     }
+
+    private void applyStructuralRules(StandardsBuilder builder) {
+        builder.collectionsMustUsePluralNouns()
+                .pathSegmentsMustUseKebabCase()
+                .maximumDepth(3)
+                .checkVersioning()
+                .noInlineSchemas()
+                .allSchemasNamed()
+                .queryParametersHaveSchema();
+    }
+
+    private void applyOperationalRules(StandardsBuilder builder) {
+        builder.getMustBeSafeAndIdempotent()
+                .getCannotHaveRequestBody()
+                .postCreationReturns201WithLocation()
+                .deleteMustBeIdempotent()
+                .putMustReplaceEntireResource()
+                .patchMustBePartialUpdate()
+                .successResponsesMustUse2xx()
+                .rateLimitMustIncludeRetryAfter()
+                .serviceUnavailableMustIncludeRetryAfter()
+                .validationErrorsIncludeFieldDetails()
+                .collectionsSupportPagination()
+                .allEndpointsSupportJson();
+    }
+
+    private void applySecurityRules(StandardsBuilder builder) {
+        builder.productionServersMustUseHttps()
+                .noBasicAuthOverHttp()
+                .noSensitiveDataInUrls()
+                .allEndpointsRequireAuthByDefault()
+                .noWildcardOriginWithCredentials();
+    }
+
+    private void applyDocumentationRules(StandardsBuilder builder) {
+        builder.infoObjectComplete()
+                .allOperationsHaveDescriptions()
+                .allOperationsHaveOperationId()
+                .allSchemaPropertiesHaveDescriptions();
+    }
+
+    private void applyAdvancedRules(StandardsBuilder builder) {
+        builder.webhookSecurityValidation()
+                .callbackSchemaValidation()
+                .includesLinkRelations()
+                .linksFollowRFC8288()
+                .mutationOperationsIncludeIdempotencyKey()
+                .bulkRequestsHaveLimits();
+    }
+
+    record ValidationResult(ValidationScore score, OpenAPI spec) {}
 
     record ResolvedConfig(
             String location,

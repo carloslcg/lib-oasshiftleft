@@ -15,16 +15,34 @@ import java.util.function.Function;
 public final class StandardsBuilder {
 
     private final ValidationContext context;
+    private final String specSource;
     private final List<CompatibilityRule> compatibilityRules = new ArrayList<>();
+    private ValidationRule lastRule;
     private OpenAPI baselineSpec;
 
     public StandardsBuilder(OpenAPI spec) {
+        this(spec, null);
+    }
+
+    public StandardsBuilder(OpenAPI spec, String specSource) {
         this.context = new ValidationContext(spec);
+        this.specSource = specSource;
     }
 
     /** Returns the parsed OpenAPI specification bound to this builder. */
     public OpenAPI getSpec() {
         return context.getSpec();
+    }
+
+    /** Returns the display source of the specification (path, resource, or URL), if known. */
+    public String getSpecSource() {
+        return specSource;
+    }
+
+    private StandardsBuilder register(ValidationRule rule) {
+        context.addRule(rule);
+        this.lastRule = rule;
+        return this;
     }
 
     public StandardsBuilder checkResourceNaming() {
@@ -43,14 +61,13 @@ public final class StandardsBuilder {
         return this;
     }
 
-    public ExceptionalRule checkVersioning() {
-        var rule = new VersioningRules.PathsMustIncludeVersionRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder checkVersioning() {
+        return register(new VersioningRules.PathsMustIncludeVersionRule());
     }
 
     /** Rule: Detect breaking changes between two versions of an OpenAPI specification. */
     public StandardsBuilder detectBreakingChanges() {
+        this.lastRule = null;
         compatibilityRules.add(new VersioningRules.BreakingChangeRule());
         return this;
     }
@@ -147,34 +164,26 @@ public final class StandardsBuilder {
      * MUST: Collection resources use plural nouns. Validates paths like /users, /invoices (not
      * /user, /invoice).
      */
-    public ExceptionalRule collectionsMustUsePluralNouns() {
-        var rule = new ResourceNamingRules.CollectionPluralNounsRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder collectionsMustUsePluralNouns() {
+        return register(new ResourceNamingRules.CollectionPluralNounsRule());
     }
 
     /**
      * MUST: Path segments use kebab-case for multi-word names. Validates paths like /user-profiles
      * (not /userProfiles or /user_profiles).
      */
-    public ExceptionalRule pathSegmentsMustUseKebabCase() {
-        var rule = new ResourceNamingRules.KebabCasePathRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder pathSegmentsMustUseKebabCase() {
+        return register(new ResourceNamingRules.KebabCasePathRule());
     }
 
     /** SHOULD: Path parameters use camelCase naming (e.g., {userId}, not {user_id}). */
-    public ExceptionalRule pathParametersUseCamelCase() {
-        var rule = new ResourceNamingRules.PathParametersUseCamelCaseRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder pathParametersUseCamelCase() {
+        return register(new ResourceNamingRules.PathParametersUseCamelCaseRule());
     }
 
     /** MUST: API info.version follows Semantic Versioning (X.Y.Z). */
-    public ExceptionalRule infoVersionUsesSemVer() {
-        var rule = new VersioningRules.InfoVersionUsesSemVerRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder infoVersionUsesSemVer() {
+        return register(new VersioningRules.InfoVersionUsesSemVerRule());
     }
 
     /**
@@ -189,24 +198,18 @@ public final class StandardsBuilder {
      *
      * @param maxDepth Maximum allowed nesting depth (recommended: 3)
      */
-    public ExceptionalRule maximumDepth(int maxDepth) {
-        var rule = new ResourceNestingRules.MaximumDepthRule(maxDepth);
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder maximumDepth(int maxDepth) {
+        return register(new ResourceNestingRules.MaximumDepthRule(maxDepth));
     }
 
     /** MUST: Production servers use HTTPS. */
-    public ExceptionalRule productionServersMustUseHttps() {
-        var rule = new SecurityRules.HttpsRequiredRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder productionServersMustUseHttps() {
+        return register(new SecurityRules.HttpsRequiredRule());
     }
 
     /** MUST: All endpoints require authentication by default. */
-    public ExceptionalRule allEndpointsRequireAuthByDefault() {
-        var rule = new SecurityRules.AuthenticationRequiredRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder allEndpointsRequireAuthByDefault() {
+        return register(new SecurityRules.AuthenticationRequiredRule());
     }
 
     /**
@@ -220,10 +223,8 @@ public final class StandardsBuilder {
      * ✅ Bearer token auth with any server
      * </pre>
      */
-    public ExceptionalRule noBasicAuthOverHttp() {
-        var rule = new SecurityRules.NoBasicAuthOverHttpRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder noBasicAuthOverHttp() {
+        return register(new SecurityRules.NoBasicAuthOverHttpRule());
     }
 
     /**
@@ -238,59 +239,43 @@ public final class StandardsBuilder {
      * ✅ GET /users (with Authorization header)
      * </pre>
      */
-    public ExceptionalRule noSensitiveDataInUrls() {
-        var rule = new SecurityRules.NoSensitiveDataInUrlsRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder noSensitiveDataInUrls() {
+        return register(new SecurityRules.NoSensitiveDataInUrlsRule());
     }
 
     /** MUST NOT: Use OAuth2 implicit or resource owner password flows. */
-    public ExceptionalRule noInsecureOAuth2Flows() {
-        var rule = new SecurityRules.NoInsecureOAuth2FlowsRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder noInsecureOAuth2Flows() {
+        return register(new SecurityRules.NoInsecureOAuth2FlowsRule());
     }
 
     /** MUST NOT: Use legacy Negotiate or OAuth 1.0 authentication schemes. */
-    public ExceptionalRule noLegacyAuthSchemes() {
-        var rule = new SecurityRules.NoLegacyAuthSchemesRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder noLegacyAuthSchemes() {
+        return register(new SecurityRules.NoLegacyAuthSchemesRule());
     }
 
     /** MUST: Use IANA-registered HTTP authentication schemes. */
-    public ExceptionalRule onlyIanaAuthSchemes() {
-        var rule = new SecurityRules.OnlyIanaAuthSchemesRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder onlyIanaAuthSchemes() {
+        return register(new SecurityRules.OnlyIanaAuthSchemesRule());
     }
 
     /** MUST NOT: Include empty security requirement objects in global security. */
-    public ExceptionalRule noEmptyGlobalSecurity() {
-        var rule = new SecurityRules.NoEmptyGlobalSecurityRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder noEmptyGlobalSecurity() {
+        return register(new SecurityRules.NoEmptyGlobalSecurityRule());
     }
 
     /** MUST: Declare all referenced OAuth2 scopes in components.securitySchemes. */
-    public ExceptionalRule oauth2ScopesAreDeclared() {
-        var rule = new SecurityRules.OAuth2ScopesAreDeclaredRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder oauth2ScopesAreDeclared() {
+        return register(new SecurityRules.OAuth2ScopesAreDeclaredRule());
     }
 
     /** MUST: Info object is complete with required metadata. */
-    public ExceptionalRule infoObjectComplete() {
-        var rule = new DocumentationRules.InfoObjectCompleteRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder infoObjectComplete() {
+        return register(new DocumentationRules.InfoObjectCompleteRule());
     }
 
     /** MUST: All operations have descriptions. */
-    public ExceptionalRule allOperationsHaveDescriptions() {
-        var rule = new DocumentationRules.OperationDescriptionsRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder allOperationsHaveDescriptions() {
+        return register(new DocumentationRules.OperationDescriptionsRule());
     }
 
     /**
@@ -303,10 +288,8 @@ public final class StandardsBuilder {
      * ✅ GET /users/{userId} with operationId: getUserById
      * </pre>
      */
-    public ExceptionalRule allOperationsHaveOperationId() {
-        var rule = new DocumentationRules.AllOperationsHaveOperationIdRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder allOperationsHaveOperationId() {
+        return register(new DocumentationRules.AllOperationsHaveOperationIdRule());
     }
 
     /**
@@ -320,10 +303,8 @@ public final class StandardsBuilder {
      * ✅ POST /users with request and response examples
      * </pre>
      */
-    public ExceptionalRule allOperationsIncludeExamples() {
-        var rule = new DocumentationRules.AllOperationsIncludeExamplesRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder allOperationsIncludeExamples() {
+        return register(new DocumentationRules.AllOperationsIncludeExamplesRule());
     }
 
     /**
@@ -336,24 +317,18 @@ public final class StandardsBuilder {
      * ✅ User schema with 'email' property described as "User's email address"
      * </pre>
      */
-    public ExceptionalRule allSchemaPropertiesHaveDescriptions() {
-        var rule = new DocumentationRules.AllSchemaPropertiesHaveDescriptionsRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder allSchemaPropertiesHaveDescriptions() {
+        return register(new DocumentationRules.AllSchemaPropertiesHaveDescriptionsRule());
     }
 
     /** SHOULD: All parameters in paths and components include examples. */
-    public ExceptionalRule allParametersIncludeExamples() {
-        var rule = new DocumentationRules.AllParametersIncludeExamplesRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder allParametersIncludeExamples() {
+        return register(new DocumentationRules.AllParametersIncludeExamplesRule());
     }
 
     /** SHOULD: All primitive schema properties include examples. */
-    public ExceptionalRule allSchemaPropertiesIncludeExamples() {
-        var rule = new DocumentationRules.AllSchemaPropertiesIncludeExamplesRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder allSchemaPropertiesIncludeExamples() {
+        return register(new DocumentationRules.AllSchemaPropertiesIncludeExamplesRule());
     }
 
     /**
@@ -367,10 +342,8 @@ public final class StandardsBuilder {
      * ✅ Request body with $ref: '#/components/schemas/User'
      * </pre>
      */
-    public ExceptionalRule noInlineSchemas() {
-        var rule = new SchemaRules.NoInlineSchemasRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder noInlineSchemas() {
+        return register(new SchemaRules.NoInlineSchemasRule());
     }
 
     /**
@@ -384,80 +357,58 @@ public final class StandardsBuilder {
      * ✅ Meaningful names like "User", "Product", "OrderRequest"
      * </pre>
      */
-    public ExceptionalRule allSchemasNamed() {
-        var rule = new SchemaRules.AllSchemasNamedRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder allSchemasNamed() {
+        return register(new SchemaRules.AllSchemasNamedRule());
     }
 
     /** SHOULD: Schema property names use camelCase. */
-    public ExceptionalRule schemaPropertiesUseCamelCase() {
-        var rule = new SchemaRules.SchemaPropertiesUseCamelCaseRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder schemaPropertiesUseCamelCase() {
+        return register(new SchemaRules.SchemaPropertiesUseCamelCaseRule());
     }
 
     /** SHOULD: Schema names avoid ending with DTO/Dto suffixes. */
-    public ExceptionalRule schemasAvoidDtoSuffix() {
-        var rule = new SchemaRules.SchemasAvoidDtoSuffixRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder schemasAvoidDtoSuffix() {
+        return register(new SchemaRules.SchemasAvoidDtoSuffixRule());
     }
 
     /** SHOULD: String properties and parameters define maxLength. */
-    public ExceptionalRule stringsHaveMaxLength() {
-        var rule = new SchemaRules.StringsHaveMaxLengthRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder stringsHaveMaxLength() {
+        return register(new SchemaRules.StringsHaveMaxLengthRule());
     }
 
     /** SHOULD: Numeric properties define minimum and maximum bounds. */
-    public ExceptionalRule numbersHaveMinMax() {
-        var rule = new SchemaRules.NumbersHaveMinMaxRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder numbersHaveMinMax() {
+        return register(new SchemaRules.NumbersHaveMinMaxRule());
     }
 
     /** SHOULD: Array schemas define maxItems. */
-    public ExceptionalRule arraysHaveMaxItems() {
-        var rule = new SchemaRules.ArraysHaveMaxItemsRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder arraysHaveMaxItems() {
+        return register(new SchemaRules.ArraysHaveMaxItemsRule());
     }
 
     /** MUST: Schemas and response headers do not use empty schema definitions. */
-    public ExceptionalRule noEmptySchemas() {
-        var rule = new SchemaRules.NoEmptySchemasRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder noEmptySchemas() {
+        return register(new SchemaRules.NoEmptySchemasRule());
     }
 
     /** MUST: All parameters define a typed schema or content. */
-    public ExceptionalRule allParametersHaveSchema() {
-        var rule = new SchemaRules.AllParametersHaveSchemaRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder allParametersHaveSchema() {
+        return register(new SchemaRules.AllParametersHaveSchemaRule());
     }
 
     /** MUST: All responses (except 204 and 304) define a response schema. */
-    public ExceptionalRule responsesHaveSchema() {
-        var rule = new SchemaRules.ResponsesHaveSchemaRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder responsesHaveSchema() {
+        return register(new SchemaRules.ResponsesHaveSchemaRule());
     }
 
     /** SHOULD: Object schemas explicitly set additionalProperties: false. */
-    public ExceptionalRule objectsDefineAdditionalProperties() {
-        var rule = new SchemaRules.ObjectsDefineAdditionalPropertiesRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder objectsDefineAdditionalProperties() {
+        return register(new SchemaRules.ObjectsDefineAdditionalPropertiesRule());
     }
 
     /** SHOULD: Query parameters strictly use camelCase naming. */
-    public ExceptionalRule queryParametersUseCamelCase() {
-        var rule = new QueryParameterRules.QueryParametersUseCamelCaseRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder queryParametersUseCamelCase() {
+        return register(new QueryParameterRules.QueryParametersUseCamelCaseRule());
     }
 
     /**
@@ -477,10 +428,8 @@ public final class StandardsBuilder {
      *
      * <p><strong>SHOULD</strong> rule - supports exceptions via .except()
      */
-    public ExceptionalRule queryParametersFollowNamingConvention() {
-        var rule = new QueryParameterRules.QueryParametersFollowNamingConventionRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder queryParametersFollowNamingConvention() {
+        return register(new QueryParameterRules.QueryParametersFollowNamingConventionRule());
     }
 
     /**
@@ -500,10 +449,8 @@ public final class StandardsBuilder {
      *
      * <p><strong>MUST</strong> rule - critical for client generation
      */
-    public ExceptionalRule queryParametersHaveSchema() {
-        var rule = new QueryParameterRules.QueryParametersHaveSchemaRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder queryParametersHaveSchema() {
+        return register(new QueryParameterRules.QueryParametersHaveSchemaRule());
     }
 
     /**
@@ -529,10 +476,8 @@ public final class StandardsBuilder {
      *
      * <p><strong>SHOULD</strong> rule - supports exceptions via .except()
      */
-    public ExceptionalRule filteringParametersAreTyped() {
-        var rule = new QueryParameterRules.FilteringParametersAreTypedRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder filteringParametersAreTyped() {
+        return register(new QueryParameterRules.FilteringParametersAreTypedRule());
     }
 
     /**
@@ -556,10 +501,8 @@ public final class StandardsBuilder {
      *
      * <p><strong>SHOULD</strong> rule - supports exceptions via .except()
      */
-    public ExceptionalRule reservedParameterNamesFollowConvention() {
-        var rule = new QueryParameterRules.ReservedParameterNamesFollowConventionRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder reservedParameterNamesFollowConvention() {
+        return register(new QueryParameterRules.ReservedParameterNamesFollowConventionRule());
     }
 
     /**
@@ -572,10 +515,8 @@ public final class StandardsBuilder {
      * ✅ GET /users without requestBody
      * </pre>
      */
-    public ExceptionalRule getCannotHaveRequestBody() {
-        var rule = new HttpMethodRules.GetCannotHaveRequestBodyRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder getCannotHaveRequestBody() {
+        return register(new HttpMethodRules.GetCannotHaveRequestBodyRule());
     }
 
     /**
@@ -589,10 +530,8 @@ public final class StandardsBuilder {
      * ✅ POST /users returns 201 with Location header
      * </pre>
      */
-    public ExceptionalRule postCreationReturns201WithLocation() {
-        var rule = new HttpMethodRules.PostCreationReturns201WithLocationRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder postCreationReturns201WithLocation() {
+        return register(new HttpMethodRules.PostCreationReturns201WithLocationRule());
     }
 
     /**
@@ -605,10 +544,8 @@ public final class StandardsBuilder {
      * ✅ DELETE /users/{id} defines both 204 and 404 responses
      * </pre>
      */
-    public ExceptionalRule deleteMustBeIdempotent() {
-        var rule = new HttpMethodRules.DeleteMustBeIdempotentRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder deleteMustBeIdempotent() {
+        return register(new HttpMethodRules.DeleteMustBeIdempotentRule());
     }
 
     /**
@@ -622,10 +559,8 @@ public final class StandardsBuilder {
      * ✅ GET /users/{id}
      * </pre>
      */
-    public ExceptionalRule getMustBeSafeAndIdempotent() {
-        var rule = new HttpMethodRules.GetMustBeSafeAndIdempotentRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder getMustBeSafeAndIdempotent() {
+        return register(new HttpMethodRules.GetMustBeSafeAndIdempotentRule());
     }
 
     /**
@@ -638,10 +573,8 @@ public final class StandardsBuilder {
      * ✅ PUT /users/{id} with description "Replace entire user resource"
      * </pre>
      */
-    public ExceptionalRule putMustReplaceEntireResource() {
-        var rule = new HttpMethodRules.PutMustReplaceEntireResourceRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder putMustReplaceEntireResource() {
+        return register(new HttpMethodRules.PutMustReplaceEntireResourceRule());
     }
 
     /**
@@ -654,17 +587,13 @@ public final class StandardsBuilder {
      * ✅ PATCH /users/{id} with description "Update user email"
      * </pre>
      */
-    public ExceptionalRule patchMustBePartialUpdate() {
-        var rule = new HttpMethodRules.PatchMustBePartialUpdateRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder patchMustBePartialUpdate() {
+        return register(new HttpMethodRules.PatchMustBePartialUpdateRule());
     }
 
     /** MUST: Operations define at least one 2xx success status code (Manifesto §3.1). */
-    public ExceptionalRule successResponsesMustUse2xx() {
-        var rule = new StatusCodeRules.SuccessResponsesMustUse2xxRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder successResponsesMustUse2xx() {
+        return register(new StatusCodeRules.SuccessResponsesMustUse2xxRule());
     }
 
     /**
@@ -677,10 +606,8 @@ public final class StandardsBuilder {
      * ✅ 429 response with Retry-After header
      * </pre>
      */
-    public ExceptionalRule rateLimitMustIncludeRetryAfter() {
-        var rule = new StatusCodeRules.RateLimitMustIncludeRetryAfterRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder rateLimitMustIncludeRetryAfter() {
+        return register(new StatusCodeRules.RateLimitMustIncludeRetryAfterRule());
     }
 
     /**
@@ -693,24 +620,18 @@ public final class StandardsBuilder {
      * ✅ 503 response with Retry-After header
      * </pre>
      */
-    public ExceptionalRule serviceUnavailableMustIncludeRetryAfter() {
-        var rule = new StatusCodeRules.ServiceUnavailableMustIncludeRetryAfterRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder serviceUnavailableMustIncludeRetryAfter() {
+        return register(new StatusCodeRules.ServiceUnavailableMustIncludeRetryAfterRule());
     }
 
     /** MUST: Use only standard IANA HTTP status codes. */
-    public ExceptionalRule onlyStandardHttpStatusCodes() {
-        var rule = new StatusCodeRules.OnlyStandardHttpStatusCodesRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder onlyStandardHttpStatusCodes() {
+        return register(new StatusCodeRules.OnlyStandardHttpStatusCodesRule());
     }
 
     /** MUST: HTTP response status codes match HTTP method semantics. */
-    public ExceptionalRule statusCodesMatchHttpMethod() {
-        var rule = new StatusCodeRules.StatusCodesMatchHttpMethodRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder statusCodesMatchHttpMethod() {
+        return register(new StatusCodeRules.StatusCodesMatchHttpMethodRule());
     }
 
     /**
@@ -723,10 +644,8 @@ public final class StandardsBuilder {
      * ✅ 404 response with $ref: '#/components/schemas/Error'
      * </pre>
      */
-    public ExceptionalRule allErrorResponsesUseStandardSchema() {
-        var rule = new ErrorFormatRules.AllErrorResponsesUseStandardSchemaRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder allErrorResponsesUseStandardSchema() {
+        return register(new ErrorFormatRules.AllErrorResponsesUseStandardSchemaRule());
     }
 
     /**
@@ -739,10 +658,8 @@ public final class StandardsBuilder {
      * ✅ 422 response with errors array containing field/message/code
      * </pre>
      */
-    public ExceptionalRule validationErrorsIncludeFieldDetails() {
-        var rule = new ErrorFormatRules.ValidationErrorsIncludeFieldDetailsRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder validationErrorsIncludeFieldDetails() {
+        return register(new ErrorFormatRules.ValidationErrorsIncludeFieldDetailsRule());
     }
 
     /**
@@ -754,10 +671,8 @@ public final class StandardsBuilder {
      * <p><b>Rationale:</b> Pagination prevents performance issues with large datasets and provides
      * better user experience.
      */
-    public ExceptionalRule collectionsSupportPagination() {
-        var rule = new PaginationRules.CollectionsSupportPaginationRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder collectionsSupportPagination() {
+        return register(new PaginationRules.CollectionsSupportPaginationRule());
     }
 
     /**
@@ -771,10 +686,8 @@ public final class StandardsBuilder {
      *
      * @param maxAllowed Maximum allowed page size (recommended: 100-1000)
      */
-    public ExceptionalRule limitHasMaximumValue(int maxAllowed) {
-        var rule = new PaginationRules.LimitHasMaximumValueRule(maxAllowed);
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder limitHasMaximumValue(int maxAllowed) {
+        return register(new PaginationRules.LimitHasMaximumValueRule(maxAllowed));
     }
 
     /**
@@ -782,22 +695,18 @@ public final class StandardsBuilder {
      *
      * <p>Uses industry-standard default of 100 items per page.
      */
-    public ExceptionalRule limitHasMaximumValue() {
+    public StandardsBuilder limitHasMaximumValue() {
         return limitHasMaximumValue(100);
     }
 
     /** SHOULD: Cursor-based pagination includes nextCursor in response. */
-    public ExceptionalRule cursorPaginationIncludesNextCursor() {
-        var rule = new PaginationRules.CursorPaginationIncludesNextCursorRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder cursorPaginationIncludesNextCursor() {
+        return register(new PaginationRules.CursorPaginationIncludesNextCursorRule());
     }
 
     /** SHOULD: Offset-based pagination includes total count in response. */
-    public ExceptionalRule offsetPaginationIncludesTotal() {
-        var rule = new PaginationRules.OffsetPaginationIncludesTotalRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder offsetPaginationIncludesTotal() {
+        return register(new PaginationRules.OffsetPaginationIncludesTotalRule());
     }
 
     /**
@@ -809,10 +718,8 @@ public final class StandardsBuilder {
      * <p><b>Rationale:</b> Explicit cache directives improve performance and prevent stale data
      * issues.
      */
-    public ExceptionalRule getOperationsSpecifyCacheability() {
-        var rule = new CachingRules.GetOperationsSpecifyCacheabilityRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder getOperationsSpecifyCacheability() {
+        return register(new CachingRules.GetOperationsSpecifyCacheabilityRule());
     }
 
     /**
@@ -824,10 +731,8 @@ public final class StandardsBuilder {
      * <p><b>Rationale:</b> Caching mutation responses can lead to inconsistent client state and
      * data corruption.
      */
-    public ExceptionalRule mutableOperationsPreventCaching() {
-        var rule = new CachingRules.MutableOperationsPreventCachingRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder mutableOperationsPreventCaching() {
+        return register(new CachingRules.MutableOperationsPreventCachingRule());
     }
 
     /**
@@ -839,10 +744,8 @@ public final class StandardsBuilder {
      * <p><b>Rationale:</b> Conditional requests reduce bandwidth usage and improve performance for
      * unchanged resources.
      */
-    public ExceptionalRule conditionalRequestSupport() {
-        var rule = new CachingRules.ConditionalRequestSupportRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder conditionalRequestSupport() {
+        return register(new CachingRules.ConditionalRequestSupportRule());
     }
 
     /**
@@ -854,10 +757,8 @@ public final class StandardsBuilder {
      * <p><b>Rationale:</b> Optimistic locking prevents lost updates when multiple clients modify
      * the same resource.
      */
-    public ExceptionalRule optimisticLockingSupport() {
-        var rule = new CachingRules.OptimisticLockingSupportRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder optimisticLockingSupport() {
+        return register(new CachingRules.OptimisticLockingSupportRule());
     }
 
     /**
@@ -865,10 +766,8 @@ public final class StandardsBuilder {
      *
      * <p>Example: GET /users?sort=-createdAt,email
      */
-    public ExceptionalRule usesSortParameter() {
-        var rule = new SortingRules.UsesSortParameterRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder usesSortParameter() {
+        return register(new SortingRules.UsesSortParameterRule());
     }
 
     /**
@@ -880,10 +779,8 @@ public final class StandardsBuilder {
      * <p><b>Rationale:</b> Consumers need clear timelines for when deprecated endpoints will be
      * removed to plan migrations effectively.
      */
-    public ExceptionalRule deprecatedOperationsMustHaveSunsetHeader() {
-        var rule = new DeprecationRules.DeprecatedOperationsMustHaveSunsetHeaderRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder deprecatedOperationsMustHaveSunsetHeader() {
+        return register(new DeprecationRules.DeprecatedOperationsMustHaveSunsetHeaderRule());
     }
 
     /**
@@ -895,10 +792,8 @@ public final class StandardsBuilder {
      * <p><b>Rationale:</b> Deprecation header provides explicit, immediate signal that an endpoint
      * is deprecated, complementing the Sunset header's future date.
      */
-    public ExceptionalRule deprecationHeaderIncluded() {
-        var rule = new DeprecationRules.DeprecationHeaderIncludedRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder deprecationHeaderIncluded() {
+        return register(new DeprecationRules.DeprecationHeaderIncludedRule());
     }
 
     /**
@@ -910,10 +805,8 @@ public final class StandardsBuilder {
      * <p><b>Rationale:</b> Clear migration guidance reduces friction for API consumers and
      * accelerates adoption of replacement endpoints.
      */
-    public ExceptionalRule deprecatedOperationsShouldProvideAlternative() {
-        var rule = new DeprecationRules.DeprecatedOperationsShouldProvideAlternativeRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder deprecatedOperationsShouldProvideAlternative() {
+        return register(new DeprecationRules.DeprecatedOperationsShouldProvideAlternativeRule());
     }
 
     /**
@@ -931,10 +824,8 @@ public final class StandardsBuilder {
      *   <li>✗ 201 response with text/plain only
      * </ul>
      */
-    public ExceptionalRule allEndpointsSupportJson() {
-        var rule = new ContentNegotiationRules.AllEndpointsSupportJsonRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder allEndpointsSupportJson() {
+        return register(new ContentNegotiationRules.AllEndpointsSupportJsonRule());
     }
 
     /**
@@ -956,10 +847,8 @@ public final class StandardsBuilder {
      *   <li>✗ 200 response without any rate limit headers
      * </ul>
      */
-    public ExceptionalRule includesRateLimitHeaders() {
-        var rule = new RateLimitingRules.IncludesRateLimitHeadersRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder includesRateLimitHeaders() {
+        return register(new RateLimitingRules.IncludesRateLimitHeadersRule());
     }
 
     /**
@@ -976,10 +865,8 @@ public final class StandardsBuilder {
      *   <li>✗ 429 response without Retry-After header
      * </ul>
      */
-    public ExceptionalRule uses429OnExceeded() {
-        var rule = new RateLimitingRules.Uses429OnExceededRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder uses429OnExceeded() {
+        return register(new RateLimitingRules.Uses429OnExceededRule());
     }
 
     /**
@@ -997,31 +884,23 @@ public final class StandardsBuilder {
      *   <li>✗ Access-Control-Allow-Origin: * with Access-Control-Allow-Credentials: true
      * </ul>
      */
-    public ExceptionalRule noWildcardOriginWithCredentials() {
-        var rule = new CorsRules.NoWildcardOriginWithCredentialsRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder noWildcardOriginWithCredentials() {
+        return register(new CorsRules.NoWildcardOriginWithCredentialsRule());
     }
 
     /** Validates that all webhook endpoints require authentication. */
-    public ExceptionalRule webhookSecurityValidation() {
-        var rule = new WebhookRules.WebhookSecurityValidationRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder webhookSecurityValidation() {
+        return register(new WebhookRules.WebhookSecurityValidationRule());
     }
 
     /** Validates that callback request/response bodies have schema definitions. */
-    public ExceptionalRule callbackSchemaValidation() {
-        var rule = new CallbackRules.CallbackSchemaValidationRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder callbackSchemaValidation() {
+        return register(new CallbackRules.CallbackSchemaValidationRule());
     }
 
     /** Validates that filter parameters in collection endpoints have descriptions. */
-    public ExceptionalRule allFilterParametersDocumented() {
-        var rule = new FilteringRules.AllFilterParametersDocumentedRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder allFilterParametersDocumented() {
+        return register(new FilteringRules.AllFilterParametersDocumentedRule());
     }
 
     /**
@@ -1035,10 +914,8 @@ public final class StandardsBuilder {
      *   <li>Common relations are documented (self, next, prev, first, last)
      * </ul>
      */
-    public ExceptionalRule includesLinkRelations() {
-        var rule = new HateoasRules.IncludesLinkRelationsRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder includesLinkRelations() {
+        return register(new HateoasRules.IncludesLinkRelationsRule());
     }
 
     /**
@@ -1053,10 +930,8 @@ public final class StandardsBuilder {
      *   <li>Link objects may include optional properties (type, title, hreflang)
      * </ul>
      */
-    public ExceptionalRule linksFollowRFC8288() {
-        var rule = new HateoasRules.LinksFollowRFC8288Rule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder linksFollowRFC8288() {
+        return register(new HateoasRules.LinksFollowRFC8288Rule());
     }
 
     /**
@@ -1072,10 +947,8 @@ public final class StandardsBuilder {
      *   <li>prev - Previous page (if not first)
      * </ul>
      */
-    public ExceptionalRule paginationIncludesLinkRelations() {
-        var rule = new HateoasRules.PaginationIncludesLinkRelationsRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder paginationIncludesLinkRelations() {
+        return register(new HateoasRules.PaginationIncludesLinkRelationsRule());
     }
 
     /**
@@ -1091,10 +964,8 @@ public final class StandardsBuilder {
      *
      * <p>Common header names: Idempotency-Key, X-Idempotency-Key
      */
-    public ExceptionalRule mutationOperationsIncludeIdempotencyKey() {
-        var rule = new IdempotencyRules.MutationOperationsIncludeIdempotencyKeyRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder mutationOperationsIncludeIdempotencyKey() {
+        return register(new IdempotencyRules.MutationOperationsIncludeIdempotencyKeyRule());
     }
 
     /**
@@ -1109,10 +980,8 @@ public final class StandardsBuilder {
      *   <li>Response codes for idempotent operations (e.g., 409 for conflicts)
      * </ul>
      */
-    public ExceptionalRule idempotentOperationsDocumented() {
-        var rule = new IdempotencyRules.IdempotentOperationsDocumentedRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder idempotentOperationsDocumented() {
+        return register(new IdempotencyRules.IdempotentOperationsDocumentedRule());
     }
 
     /**
@@ -1127,10 +996,8 @@ public final class StandardsBuilder {
      *   <li>Return same 201 response for duplicate requests
      * </ul>
      */
-    public ExceptionalRule postCreationSupportsIdempotency() {
-        var rule = new IdempotencyRules.PostCreationSupportsIdempotencyRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder postCreationSupportsIdempotency() {
+        return register(new IdempotencyRules.PostCreationSupportsIdempotencyRule());
     }
 
     /**
@@ -1144,10 +1011,8 @@ public final class StandardsBuilder {
      *   <li>Bulk delete: DELETE /resources with query parameters or body
      * </ul>
      */
-    public ExceptionalRule bulkOperationsSupported() {
-        var rule = new BulkOperationsRules.BulkOperationsSupportedRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder bulkOperationsSupported() {
+        return register(new BulkOperationsRules.BulkOperationsSupportedRule());
     }
 
     /**
@@ -1162,10 +1027,8 @@ public final class StandardsBuilder {
      *   <li>Document recommendations for large datasets
      * </ul>
      */
-    public ExceptionalRule bulkRequestsHaveLimits() {
-        var rule = new BulkOperationsRules.BulkRequestsHaveLimitsRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder bulkRequestsHaveLimits() {
+        return register(new BulkOperationsRules.BulkRequestsHaveLimitsRule());
     }
 
     /**
@@ -1180,10 +1043,8 @@ public final class StandardsBuilder {
      *   <li>Overall summary (total, succeeded, failed counts)
      * </ul>
      */
-    public ExceptionalRule bulkResponsesIncludeItemResults() {
-        var rule = new BulkOperationsRules.BulkResponsesIncludeItemResultsRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder bulkResponsesIncludeItemResults() {
+        return register(new BulkOperationsRules.BulkResponsesIncludeItemResultsRule());
     }
 
     /**
@@ -1198,10 +1059,8 @@ public final class StandardsBuilder {
      *   <li>Document transactional vs non-transactional behavior
      * </ul>
      */
-    public ExceptionalRule bulkOperationsSupportPartialSuccess() {
-        var rule = new BulkOperationsRules.BulkOperationsSupportPartialSuccessRule();
-        context.addRule(rule);
-        return new ExceptionalRule(this, context, rule);
+    public StandardsBuilder bulkOperationsSupportPartialSuccess() {
+        return register(new BulkOperationsRules.BulkOperationsSupportPartialSuccessRule());
     }
 
     /**
@@ -1221,7 +1080,7 @@ public final class StandardsBuilder {
      */
     public StandardsBuilder checkCustom(
             String ruleName, Function<OpenAPI, List<Violation>> validator) {
-        context.addRule(
+        return register(
                 new ValidationRule() {
                     @Override
                     public List<Violation> validate(OpenAPI spec) {
@@ -1233,7 +1092,6 @@ public final class StandardsBuilder {
                         return ruleName;
                     }
                 });
-        return this;
     }
 
     /**
@@ -1311,6 +1169,7 @@ public final class StandardsBuilder {
         allSchemaPropertiesHaveDescriptions();
         allParametersIncludeExamples();
         allSchemaPropertiesIncludeExamples();
+        this.lastRule = null;
         return this;
     }
 
@@ -1350,17 +1209,37 @@ public final class StandardsBuilder {
         allOperationsHaveDescriptions();
         allOperationsHaveOperationId();
         allSchemaPropertiesHaveDescriptions();
+        this.lastRule = null;
         return this;
     }
 
     /**
-     * Except specific path or location patterns across all rules (regardless of registration
-     * order).
+     * Except specific path or location patterns. When invoked immediately after registering a
+     * single rule, scopes the exception to that rule; when invoked after a convention profile or
+     * before any rule, applies globally across all rules.
      *
      * @param pathPatterns Path or location patterns to except (supports * wildcard)
      * @return this builder for chaining
      */
     public StandardsBuilder except(String... pathPatterns) {
+        for (var pattern : pathPatterns) {
+            if (lastRule != null) {
+                context.addException(lastRule, pattern);
+            } else {
+                context.addGlobalException(pattern);
+            }
+        }
+        return this;
+    }
+
+    /**
+     * Except specific path or location patterns globally across all rules (regardless of
+     * registration order).
+     *
+     * @param pathPatterns Path or location patterns to except (supports * wildcard)
+     * @return this builder for chaining
+     */
+    public StandardsBuilder exceptAll(String... pathPatterns) {
         for (var pattern : pathPatterns) {
             context.addGlobalException(pattern);
         }
@@ -1368,13 +1247,18 @@ public final class StandardsBuilder {
     }
 
     /**
-     * Document a justification across all rules that have exceptions.
+     * Document a justification for exceptions on the last registered rule, or globally when no
+     * single rule is active.
      *
      * @param justification Documented reason for the exceptions
      * @return this builder for chaining
      */
     public StandardsBuilder withJustification(String justification) {
-        context.setGlobalJustification(justification);
+        if (lastRule != null) {
+            context.setJustification(lastRule, justification);
+        } else {
+            context.setGlobalJustification(justification);
+        }
         return this;
     }
 
@@ -1409,10 +1293,14 @@ public final class StandardsBuilder {
                     "Breaking-change rules were registered, but no baseline spec was provided. "
                             + "Call validate(oldSpec) or detectBreakingChangesAgainst(...).");
         }
-        var violations = baselineSpec != null ? getViolations(baselineSpec) : getViolations();
-
-        if (!violations.isEmpty()) {
-            throw new OasValidationException(violations, context.getJustificationsByRuleName());
+        if (baselineSpec != null) {
+            validate(baselineSpec);
+            return;
+        }
+        var score = score();
+        if (!score.violations().isEmpty()) {
+            throw new OasValidationException(
+                    score.violations(), context.getJustificationsByRuleName(), score, specSource);
         }
     }
 
@@ -1427,7 +1315,8 @@ public final class StandardsBuilder {
         var violations = getViolations(oldSpec);
 
         if (!violations.isEmpty()) {
-            throw new OasValidationException(violations, context.getJustificationsByRuleName());
+            throw new OasValidationException(
+                    violations, context.getJustificationsByRuleName(), null, specSource);
         }
     }
 
@@ -1453,10 +1342,15 @@ public final class StandardsBuilder {
      */
     public void validateMustOnly() {
         ensureRulesRegistered();
-        var mustViolations = getViolations(RequirementLevel.MUST);
+        var score = score();
+        var mustViolations =
+                score.violations().stream()
+                        .filter(v -> v.level() == RequirementLevel.MUST)
+                        .toList();
 
         if (!mustViolations.isEmpty()) {
-            throw new OasValidationException(mustViolations, context.getJustificationsByRuleName());
+            throw new OasValidationException(
+                    mustViolations, context.getJustificationsByRuleName(), score, specSource);
         }
     }
 

@@ -3,9 +3,12 @@ package inditex.oasleft.rules;
 import inditex.oasleft.violations.Violation;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.MediaType;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Validation rules for error response format standards. */
 public final class ErrorFormatRules {
@@ -30,6 +33,8 @@ public final class ErrorFormatRules {
                 return violations;
             }
 
+            var errorComponentSchemas = collectStandardErrorSchemas(spec);
+
             for (var pathEntry : spec.getPaths().entrySet()) {
                 var path = pathEntry.getKey();
                 var pathItem = pathEntry.getValue();
@@ -47,7 +52,8 @@ public final class ErrorFormatRules {
                         var response = respEntry.getValue();
 
                         if (isErrorStatusCode(statusCode)
-                                && !referencesStandardErrorSchema(response)) {
+                                && !referencesStandardErrorSchema(
+                                        response, errorComponentSchemas)) {
                             violations.add(createViolation(path, method, statusCode));
                         }
                     }
@@ -55,6 +61,26 @@ public final class ErrorFormatRules {
             }
 
             return violations;
+        }
+
+        private Map<Schema<?>, Boolean> collectStandardErrorSchemas(OpenAPI spec) {
+            var map = new IdentityHashMap<Schema<?>, Boolean>();
+            if (spec.getComponents() != null && spec.getComponents().getSchemas() != null) {
+                for (var entry : spec.getComponents().getSchemas().entrySet()) {
+                    if (entry.getValue() != null && isStandardErrorName(entry.getKey())) {
+                        map.put(entry.getValue(), Boolean.TRUE);
+                    }
+                }
+            }
+            return map;
+        }
+
+        private boolean isStandardErrorName(String schemaName) {
+            if (schemaName == null) {
+                return false;
+            }
+            var lower = schemaName.toLowerCase();
+            return lower.contains("error") || lower.contains("problem");
         }
 
         private boolean isErrorStatusCode(String statusCode) {
@@ -70,7 +96,8 @@ public final class ErrorFormatRules {
             }
         }
 
-        private boolean referencesStandardErrorSchema(ApiResponse response) {
+        private boolean referencesStandardErrorSchema(
+                ApiResponse response, Map<Schema<?>, Boolean> errorComponentSchemas) {
             var jsonMedia = extractJsonErrorMediaType(response);
             if (jsonMedia == null || jsonMedia.getSchema() == null) {
                 return false;
@@ -80,11 +107,10 @@ public final class ErrorFormatRules {
             var ref = schema.get$ref();
             if (ref != null) {
                 var schemaName = ref.substring(ref.lastIndexOf('/') + 1);
-                return schemaName.toLowerCase().contains("error")
-                        || schemaName.toLowerCase().contains("problem");
+                return isStandardErrorName(schemaName);
             }
 
-            return false;
+            return errorComponentSchemas.containsKey(schema);
         }
 
         private Violation createViolation(String path, String method, String statusCode) {

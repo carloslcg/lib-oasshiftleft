@@ -17,13 +17,14 @@ public final class RuleExecutor {
      * Execute all registered validation rules in parallel.
      *
      * @param context Validation context with spec and rules
-     * @return List of violations (empty if all checks pass)
+     * @return List of violations tagged with each rule's {@link RequirementLevel}
      */
     public static List<Violation> execute(ValidationContext context) {
         return context.getRules().parallelStream()
                 .flatMap(rule ->
                         rule.validate(context.getSpec()).stream()
-                                .filter(v -> !context.isExcepted(rule, v.location())))
+                                .filter(v -> !context.isExcepted(rule, v.location()))
+                                .map(v -> v.withLevel(rule.level())))
                 .toList();
     }
 
@@ -47,6 +48,7 @@ public final class RuleExecutor {
                                         rule.validate(context.getSpec()).stream()
                                                 .filter(v ->
                                                         !context.isExcepted(rule, v.location()))
+                                                .map(v -> v.withLevel(rule.level()))
                                                 .toList()))
                         .toList();
         for (var entry : results) {
@@ -67,7 +69,8 @@ public final class RuleExecutor {
                 .filter(rule -> rule.level() == level)
                 .flatMap(rule ->
                         rule.validate(context.getSpec()).stream()
-                                .filter(v -> !context.isExcepted(rule, v.location())))
+                                .filter(v -> !context.isExcepted(rule, v.location()))
+                                .map(v -> v.withLevel(rule.level())))
                 .toList();
     }
 }

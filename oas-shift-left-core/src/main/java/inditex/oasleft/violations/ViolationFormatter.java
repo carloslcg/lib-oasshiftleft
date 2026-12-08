@@ -1,53 +1,79 @@
 package inditex.oasleft.violations;
 
+import inditex.oasleft.standards.ValidationScore;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Formats violations for display in test output. */
+/** Formats violations deterministically for terminal output and CI/CD JSON reports. */
 public final class ViolationFormatter {
+
+    private static final Comparator<Violation> VIOLATION_ORDER =
+            Comparator.comparing((Violation v) -> v.level().ordinal())
+                    .thenComparing(Violation::ruleName, Comparator.nullsLast(String::compareTo))
+                    .thenComparing(Violation::location, Comparator.nullsLast(String::compareTo));
 
     private ViolationFormatter() {}
 
-    /**
-     * Format violations grouped by rule.
-     *
-     * @param violations List of violations to format
-     * @return Formatted multi-line string
-     */
+    /** Format violations grouped deterministically by rule. */
     public static String format(List<Violation> violations) {
-        return format(violations, Map.of());
+        return format(violations, Map.of(), null, null);
+    }
+
+    /** Format violations grouped by rule, including any documented exception justifications. */
+    public static String format(List<Violation> violations, Map<String, String> justifications) {
+        return format(violations, justifications, null, null);
     }
 
     /**
-     * Format violations grouped by rule, including any documented exception justifications.
-     *
-     * @param violations List of violations to format
-     * @param justifications Map of rule name to documented justification
-     * @return Formatted multi-line string
+     * Format violations with optional {@link ValidationScore}, spec source, and documented
+     * justifications.
      */
-    public static String format(List<Violation> violations, Map<String, String> justifications) {
+    public static String format(
+            List<Violation> violations,
+            Map<String, String> justifications,
+            ValidationScore score,
+            String specSource) {
         if (violations.isEmpty()) {
             return "✅ No violations found";
         }
 
+        var sorted = violations.stream().sorted(VIOLATION_ORDER).toList();
         var output = new StringBuilder();
-        output.append("❌ OAS<< Validation Violations\n\n");
+        output.append("❌ OAS<< Validation Violations");
+        if (specSource != null && !specSource.isBlank()) {
+            output.append(" — ").append(specSource);
+        }
+        output.append("\n");
+        if (score != null) {
+            output.append(
+                    String.format(
+                            "Score: %.2f / 100 (Grade %s) | %d MUST errors, %d SHOULD warnings\n",
+                            score.score(),
+                            score.grade().label(),
+                            score.errors(),
+                            score.warnings()));
+        }
+        output.append("\n");
 
-        var byRule = violations.stream().collect(Collectors.groupingBy(Violation::ruleName));
+        var byRule =
+                sorted.stream()
+                        .collect(
+                                Collectors.groupingBy(
+                                        Violation::ruleName,
+                                        LinkedHashMap::new,
+                                        Collectors.toList()));
 
         for (var entry : byRule.entrySet()) {
-            var ruleName = entry.getKey();
-            var ruleViolations = entry.getValue();
-
-            output.append(formatRule(ruleName, ruleViolations));
+            output.append(formatRule(entry.getKey(), entry.getValue()));
             output.append("\n");
         }
 
         output.append(
                 String.format(
-                        "Found %d violations across %d rules.\n",
-                        violations.size(), byRule.size()));
+                        "Found %d violations across %d rules.\n", sorted.size(), byRule.size()));
 
         if (justifications != null && !justifications.isEmpty()) {
             output.append("\nDocumented Exceptions:\n");
@@ -65,18 +91,15 @@ public final class ViolationFormatter {
 
     private static String formatRule(String ruleName, List<Violation> violations) {
         var sb = new StringBuilder();
+        var first = violations.getFirst();
 
-        // Rule header
-        sb.append("Rule: ").append(ruleName).append("()\n");
+        sb.append("Rule: [")
+                .append(first.level().name())
+                .append("] ")
+                .append(ruleName)
+                .append("\n");
+        sb.append("Description: ").append(first.ruleDescription()).append("\n\n");
 
-        // Rule description (from first violation)
-        if (!violations.isEmpty()) {
-            sb.append("Description: ").append(violations.get(0).ruleDescription()).append("\n");
-        }
-
-        sb.append("\n");
-
-        // Individual violations
         for (var i = 0; i < violations.size(); i++) {
             var v = violations.get(i);
             var isLast = (i == violations.size() - 1);
@@ -111,22 +134,34 @@ public final class ViolationFormatter {
         return sb.toString();
     }
 
-    /**
-     * Format violations as a structured JSON object for CI/CD integrations.
-     *
-     * @param violations List of violations to format
-     * @return JSON string containing violationCount and violations array
-     */
+    /** Format violations as a structured JSON object for CI/CD integrations. */
     public static String formatJson(List<Violation> violations) {
+        return formatJson(violations, null);
+    }
+
+    /** Format a {@link ValidationScore} (including score, grade, and violations) as JSON. */
+    public static String formatJson(ValidationScore score) {
+        return formatJson(score.violations(), score);
+    }
+
+    private static String formatJson(List<Violation> violations, ValidationScore score) {
+        var sorted = violations.stream().sorted(VIOLATION_ORDER).toList();
         var sb = new StringBuilder();
         sb.append("{\n");
-        sb.append("  \"violationCount\": ").append(violations.size()).append(",\n");
+        if (score != null) {
+            sb.append("  \"score\": ").append(score.score()).append(",\n");
+            sb.append("  \"grade\": ").append(jsonString(score.grade().label())).append(",\n");
+            sb.append("  \"errors\": ").append(score.errors()).append(",\n");
+            sb.append("  \"warnings\": ").append(score.warnings()).append(",\n");
+        }
+        sb.append("  \"violationCount\": ").append(sorted.size()).append(",\n");
         sb.append("  \"violations\": [");
-        if (!violations.isEmpty()) {
+        if (!sorted.isEmpty()) {
             sb.append("\n");
-            for (int i = 0; i < violations.size(); i++) {
-                var v = violations.get(i);
+            for (var i = 0; i < sorted.size(); i++) {
+                var v = sorted.get(i);
                 sb.append("    {\n");
+                sb.append("      \"level\": ").append(jsonString(v.level().name())).append(",\n");
                 sb.append("      \"ruleName\": ").append(jsonString(v.ruleName())).append(",\n");
                 sb.append("      \"ruleDescription\": ")
                         .append(jsonString(v.ruleDescription()))
@@ -140,7 +175,7 @@ public final class ViolationFormatter {
                         .append(jsonString(v.expectedValue()))
                         .append(",\n");
                 sb.append("      \"suggestion\": ").append(jsonString(v.suggestion())).append("\n");
-                sb.append(i < violations.size() - 1 ? "    },\n" : "    }\n");
+                sb.append(i < sorted.size() - 1 ? "    },\n" : "    }\n");
             }
             sb.append("  ");
         }
@@ -152,12 +187,28 @@ public final class ViolationFormatter {
         if (value == null) {
             return "null";
         }
-        var escaped =
-                value.replace("\\", "\\\\")
-                        .replace("\"", "\\\"")
-                        .replace("\n", "\\n")
-                        .replace("\r", "\\r")
-                        .replace("\t", "\\t");
-        return "\"" + escaped + "\"";
+        var escaped = new StringBuilder(value.length() + 8);
+        escaped.append('"');
+        for (var i = 0; i < value.length(); i++) {
+            var ch = value.charAt(i);
+            switch (ch) {
+                case '\\' -> escaped.append("\\\\");
+                case '"' -> escaped.append("\\\"");
+                case '\b' -> escaped.append("\\b");
+                case '\f' -> escaped.append("\\f");
+                case '\n' -> escaped.append("\\n");
+                case '\r' -> escaped.append("\\r");
+                case '\t' -> escaped.append("\\t");
+                default -> {
+                    if (ch < 0x20) {
+                        escaped.append(String.format("\\u%04x", (int) ch));
+                    } else {
+                        escaped.append(ch);
+                    }
+                }
+            }
+        }
+        escaped.append('"');
+        return escaped.toString();
     }
 }

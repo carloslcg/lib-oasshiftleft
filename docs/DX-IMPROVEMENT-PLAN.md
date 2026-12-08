@@ -30,17 +30,17 @@ This plan tracks prioritized developer-experience upgrades identified from our P
 
 ## Phase 2 — High-Impact DX Upgrades (P1)
 
-- [ ] **2.1 Supercharge `@ValidateOas` with `mustOnly`, `minGrade`, and `ParameterResolver`**
+- [x] **2.1 Supercharge `@ValidateOas` with `mustOnly`, `minGrade`, and `ParameterResolver`**
   - Add `boolean mustOnly() default false` and `ValidationScore.Grade minGrade() default ValidationScore.Grade.D` to `@ValidateOas`.
   - Implement JUnit `ParameterResolver` in `OasShiftLeftExtension` to inject `ValidationScore` and `OpenAPI` into `@ValidateOas` test methods.
-- [ ] **2.2 Upgrade `ViolationFormatter` Terminal & JSON Output**
+- [x] **2.2 Upgrade `ViolationFormatter` Terminal & JSON Output**
   - Add `RequirementLevel` to `Violation` (preserving backward-compatible constructors) and populate severity during rule execution.
   - Sort violations deterministically (`MUST` before `SHOULD`, then by rule name and location) instead of `HashMap` over `parallelStream`.
   - Include resolved spec source and `ValidationScore` (`Score: X / 100 (Grade Y)`) in failure headers.
   - Complete JSON escaping (control characters `< 0x20`, `\b`, `\f`) and include `score` / `grade` in JSON output.
-- [ ] **2.3 Align `@ValidateOas(all = true)` with `ApiConvention.INDITEX`**
+- [x] **2.3 Align `@ValidateOas(all = true)` with `ApiConvention.INDITEX`**
   - Ensure `all = true` applies the full `ApiConvention.INDITEX` suite (never weaker than zero-argument `@ValidateOas`).
-- [ ] **2.4 Eliminate `.checkX()` Chaining Boilerplate**
+- [x] **2.4 Eliminate `.checkX()` Chaining Boilerplate**
   - Keep existing `.checkX()` methods working for backward compatibility while allowing direct rule chaining on `StandardsBuilder` without repeating no-op `.checkX()` calls.
 
 ---

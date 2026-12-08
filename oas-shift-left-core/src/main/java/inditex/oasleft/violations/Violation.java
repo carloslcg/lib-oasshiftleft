@@ -1,5 +1,7 @@
 package inditex.oasleft.violations;
 
+import inditex.oasleft.rules.RequirementLevel;
+
 /**
  * Represents a validation rule violation.
  *
@@ -10,6 +12,7 @@ package inditex.oasleft.violations;
  * @param actualValue Actual value that violated the rule
  * @param expectedValue Expected value per the standard
  * @param suggestion Actionable suggestion to fix violation
+ * @param level Severity requirement level ({@code MUST}, {@code SHOULD}, or {@code MAY})
  */
 public record Violation(
         String ruleName,
@@ -18,9 +21,34 @@ public record Violation(
         Integer lineNumber,
         String actualValue,
         String expectedValue,
-        String suggestion) {
+        String suggestion,
+        RequirementLevel level) {
 
-    /** Create violation without line number. */
+    public Violation {
+        level = level != null ? level : RequirementLevel.MUST;
+    }
+
+    /** Create violation with line number and default {@link RequirementLevel#MUST} severity. */
+    public Violation(
+            String ruleName,
+            String ruleDescription,
+            String location,
+            Integer lineNumber,
+            String actualValue,
+            String expectedValue,
+            String suggestion) {
+        this(
+                ruleName,
+                ruleDescription,
+                location,
+                lineNumber,
+                actualValue,
+                expectedValue,
+                suggestion,
+                RequirementLevel.MUST);
+    }
+
+    /** Create violation without line number and default {@link RequirementLevel#MUST} severity. */
     public Violation(
             String ruleName,
             String ruleDescription,
@@ -28,6 +56,27 @@ public record Violation(
             String actualValue,
             String expectedValue,
             String suggestion) {
-        this(ruleName, ruleDescription, location, null, actualValue, expectedValue, suggestion);
+        this(
+                ruleName,
+                ruleDescription,
+                location,
+                null,
+                actualValue,
+                expectedValue,
+                suggestion,
+                RequirementLevel.MUST);
+    }
+
+    /** Returns a copy of this violation tagged with the given {@link RequirementLevel}. */
+    public Violation withLevel(RequirementLevel requirementLevel) {
+        return new Violation(
+                ruleName,
+                ruleDescription,
+                location,
+                lineNumber,
+                actualValue,
+                expectedValue,
+                suggestion,
+                requirementLevel);
     }
 }

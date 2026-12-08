@@ -20,6 +20,7 @@ import io.swagger.v3.oas.models.parameters.QueryParameter;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.assertj.core.api.WithAssertions;
@@ -288,6 +289,37 @@ class OasShiftLeftFrameworkTest implements WithAssertions {
         assertThat(ViolationFormatter.format(violations)).contains("collectionsMustUsePluralNouns");
         assertThat(ViolationFormatter.format(List.of())).contains("No violations found");
         assertThat(ViolationFormatter.formatJson(List.of())).contains("\"violationCount\": 0");
+
+        var score =
+                OasShiftLeft.fromResource("/fixtures/invalid-api.yaml")
+                        .collectionsMustUsePluralNouns()
+                        .allOperationsIncludeExamples()
+                        .score();
+        var scoreJson = ViolationFormatter.formatJson(score);
+        assertThat(scoreJson)
+                .contains("\"score\":")
+                .contains("\"grade\":")
+                .contains("\"level\": \"MUST\"")
+                .contains("\"level\": \"SHOULD\"");
+
+        var formattedWithScore =
+                ViolationFormatter.format(
+                        score.violations(),
+                        Map.of(),
+                        score,
+                        "classpath:/fixtures/invalid-api.yaml");
+        assertThat(formattedWithScore)
+                .contains("classpath:/fixtures/invalid-api.yaml")
+                .contains("Score:")
+                .contains("[MUST]")
+                .contains("[SHOULD]");
+        assertThat(formattedWithScore.indexOf("[MUST]"))
+                .isLessThan(formattedWithScore.indexOf("[SHOULD]"));
+
+        var controlCharViolation =
+                new Violation("ctrl", "desc\b\f\u0001", "loc", "a\n\r\t\"\\", "e", "s");
+        assertThat(ViolationFormatter.formatJson(List.of(controlCharViolation)))
+                .contains("\\b\\f\\u0001");
     }
 
     @Test
@@ -357,5 +389,28 @@ class OasShiftLeftFrameworkTest implements WithAssertions {
         assertThat(score.grade()).isGreaterThanOrEqualTo(ValidationScore.Grade.A);
         assertThat(ValidationScore.Grade.A_PLUS.isAtLeast(ValidationScore.Grade.A)).isTrue();
         assertThat(ValidationScore.Grade.B.isAtLeast(ValidationScore.Grade.A)).isFalse();
+    }
+
+    @Test
+    void shouldSupportFlatRuleChainingWithoutCheckPrefixesAndExposeScoreOnException() {
+        var ex =
+                catchThrowableOfType(
+                        OasValidationException.class,
+                        () ->
+                                OasShiftLeft.fromResource("/fixtures/invalid-api.yaml")
+                                        .collectionsMustUsePluralNouns()
+                                        .pathSegmentsMustUseKebabCase()
+                                        .allEndpointsRequireAuthByDefault()
+                                        .except(".*")
+                                        .withJustification("Auth waived for test")
+                                        .validate());
+
+        assertThat(ex).isNotNull();
+        assertThat(ex.getScore()).isNotNull();
+        assertThat(ex.getScore().errors()).isGreaterThan(0);
+        assertThat(ex.getMessage())
+                .contains("classpath:/fixtures/invalid-api.yaml")
+                .contains("Score:")
+                .contains("[MUST]");
     }
 }

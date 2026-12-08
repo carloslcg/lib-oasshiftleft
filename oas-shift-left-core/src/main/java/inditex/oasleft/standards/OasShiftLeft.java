@@ -4,8 +4,8 @@ import inditex.oasleft.parser.OasParser;
 import io.swagger.v3.oas.models.OpenAPI;
 
 /**
- * Entry point for OpenAPI standards validation. Provides fluent API for validating OpenAPI
- * specifications.
+ * Entry point for OpenAPI Shift-Left ({@code OAS<<}) validation. Provides a fluent API for
+ * validating and scoring OpenAPI 3.x specifications locally.
  */
 public final class OasShiftLeft {
 
@@ -23,7 +23,7 @@ public final class OasShiftLeft {
 
     public static StandardsBuilder fromDefault(boolean resolveReferences) {
         var spec = OasParser.parseDefault(resolveReferences);
-        return new StandardsBuilder(spec);
+        return new StandardsBuilder(spec, "default (openapi.yml / openapi.yaml)");
     }
 
     /**
@@ -38,7 +38,7 @@ public final class OasShiftLeft {
 
     public static StandardsBuilder from(String specPath, boolean resolveReferences) {
         var spec = OasParser.parse(specPath, resolveReferences);
-        return new StandardsBuilder(spec);
+        return new StandardsBuilder(spec, specPath);
     }
 
     /**
@@ -53,7 +53,7 @@ public final class OasShiftLeft {
 
     public static StandardsBuilder fromResource(String resourcePath, boolean resolveReferences) {
         var spec = OasParser.parseResource(resourcePath, resolveReferences);
-        return new StandardsBuilder(spec);
+        return new StandardsBuilder(spec, "classpath:" + resourcePath);
     }
 
     /**
@@ -68,7 +68,7 @@ public final class OasShiftLeft {
 
     public static StandardsBuilder fromUrl(String url, boolean resolveReferences) {
         var spec = OasParser.parseUrl(url, resolveReferences);
-        return new StandardsBuilder(spec);
+        return new StandardsBuilder(spec, url);
     }
 
     /**
