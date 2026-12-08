@@ -9,7 +9,7 @@ Consolidated view of completed foundations and active priorities for the OpenAPI
 | Milestone | Scope | Summary |
 |-----------|-------|---------|
 | **Validation Core** | `oas-shift-left-core` | 81 validation rules across structural, OWASP schema bounds, operational, security/OAuth2, documentation, and advanced REST patterns, plus `ApiConvention.INDITEX` default profile and `ValidationScore` (`A+`–`D`). |
-| **JUnit Extension** | `oas-shift-left-junit` | Annotation-driven `@OasSpec` and `@ValidateStandards` extension with category selection and wildcard path exceptions. |
+| **JUnit Extension** | `oas-shift-left-junit` | Single-annotation `@ValidateOas` (meta-annotated with `@Test`) with `ApiConvention.INDITEX` default, category selection, and wildcard path exceptions. |
 | **Reference Examples** | `oas-shift-left-examples` | Compliant and anti-pattern E-Commerce & Petstore specs with runnable test suites. |
 | **Bare Minimum Maven POMs** | All 3 modules + root `pom.xml` | Centralized all dependency/plugin versions and executions in root `pom.xml`; zero child POM boilerplate. |
 | **JaCoCo Coverage Gates** | Root `pom.xml` | Global `prepare-agent`, `report`, and `check` enforcing **95% instruction** and **80% branch** coverage on `./mvnw verify`. |

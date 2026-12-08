@@ -20,7 +20,7 @@
 ```text
 api-sdks/
 ├── oas-shift-left-core/      # Fluent DSL (OasShiftLeft), ApiConvention, ValidationScore, 81 rules
-├── oas-shift-left-junit/    # @OasSpec, @ValidateStandards, OasShiftLeftExtension
+├── oas-shift-left-junit/    # @ValidateOas, OasShiftLeftExtension
 └── oas-shift-left-examples/  # Reference compliant & non-compliant specs and JUnit suites
 ```
 
@@ -34,8 +34,7 @@ api-sdks/
 - **Execution & Reporting (`inditex.oasleft.engine`, `inditex.oasleft.violations`)**: `RuleExecutor` evaluates registered rules against `ValidationContext`, filters justified path exceptions, and formats grouped reports via `ViolationFormatter` and `OasValidationException`.
 
 ### 2. JUnit Extension (`oas-shift-left-junit`)
-- `@OasSpec` registers `OasShiftLeftExtension` and resolves classpath resources, file paths, or URLs.
-- `@ValidateStandards` enables validation by category (`structural`, `operational`, `security`, `documentation`, or `all`) with `except` wildcard patterns and `justification` metadata.
+- `@ValidateOas` is meta-annotated with `@Test` and `@ExtendWith(OasShiftLeftExtension.class)`, resolving classpath resources, file paths, or URLs and validating against `ApiConvention.INDITEX` by default (or selective categories `structural`, `operational`, `security`, `documentation`, `advanced`, `all`) with `except` wildcard patterns and `justification` metadata.
 
 ---
 

@@ -45,20 +45,16 @@ Fixing an OpenAPI contract flaw **during `./mvnw test` takes 10 seconds**. Fixin
 
 ## 🚀 Quick Start (3 Ways to Shift Left)
 
-### 1. Zero-Config JUnit Annotations (`oas-shift-left-junit`)
+### 1. Single-Annotation JUnit Check (`oas-shift-left-junit`)
 
-Drop two annotations on a JUnit test class. `OAS<<` validates your specification against **`ApiConvention.INDITEX` by default** before your tests run:
+`@ValidateOas` is meta-annotated with `@Test`, so **one import and one annotation** is all you need—it validates your specification against **`ApiConvention.INDITEX` by default**:
 
 ```java
-import inditex.oasleft.junit.OasSpec;
-import inditex.oasleft.junit.ValidateStandards;
-import org.junit.jupiter.api.Test;
+import inditex.oasleft.junit.ValidateOas;
 
-@OasSpec("/petstore-api.yaml")
-@ValidateStandards // Enforces ApiConvention.INDITEX automatically
 class ApiContractTest {
 
-    @Test
+    @ValidateOas("/petstore-api.yaml")
     void contractMeetsInditexStandardsBeforeCommit() {
         // Fails fast in IDE and ./mvnw test with actionable remediation guidance
     }
@@ -135,7 +131,7 @@ Description: String properties and parameters SHOULD define maxLength
 | Module | Description | Documentation |
 |---|---|---|
 | `oas-shift-left-core` | Fluent validation DSL (`OasShiftLeft` / `StandardsBuilder`), `ApiConvention`, `ValidationScore`, and 81 rules. | [README](oas-shift-left-core/README.md) |
-| `oas-shift-left-junit` | Declarative JUnit extension (`@OasSpec`, `@ValidateStandards` with `ApiConvention.INDITEX` default). | [README](oas-shift-left-junit/README.md) |
+| `oas-shift-left-junit` | Declarative JUnit extension (`@ValidateOas` meta-annotated with `@Test`, using `ApiConvention.INDITEX` default). | [README](oas-shift-left-junit/README.md) |
 | `oas-shift-left-examples` | Reference compliant (`A+`) and violating (`D`) OpenAPI 3.0/3.1 specs with runnable JUnit suites. | [README](oas-shift-left-examples/README.md) |
 
 ---

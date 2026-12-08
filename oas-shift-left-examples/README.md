@@ -14,7 +14,7 @@ Runnable examples demonstrating OpenAPI 3.x standards validation using both the 
 
 - `EcommerceApiExampleTest` — Validates `ecommerce-api-complete.yaml` (passes) and inspects violations in `ecommerce-api-violations.yaml`.
 - `PetstoreApiStandardsTest` — Fluent API validation against `petstore-api.yaml`.
-- `JUnitExtensionExampleTest` — Declarative `@OasSpec` + `@ValidateStandards` usage.
+- `JUnitExtensionExampleTest` — Declarative `@ValidateOas` usage.
 
 ## Running the Examples
 

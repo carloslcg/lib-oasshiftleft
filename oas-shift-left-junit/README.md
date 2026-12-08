@@ -1,6 +1,6 @@
 # OAS<< JUnit Extension (`oas-shift-left-junit`)
 
-Declarative, annotation-driven JUnit extension (`OasShiftLeftExtension`) for validating OpenAPI specifications automatically in test suites.
+Declarative, single-annotation JUnit extension (`@ValidateOas` + `OasShiftLeftExtension`) for validating OpenAPI specifications automatically in test suites.
 
 ## Maven Dependency
 
@@ -12,60 +12,54 @@ Declarative, annotation-driven JUnit extension (`OasShiftLeftExtension`) for val
 </dependency>
 ```
 
-## Annotations
+## `@ValidateOas` Annotation
 
-- `@OasSpec(value, resolveReferences = true)` — Registers `OasShiftLeftExtension` and points to a classpath resource (`"/api.yaml"`), file path (`"src/main/resources/api.yaml"`), or URL (`"https://..."`). Usable at class or method level.
-- `@ValidateStandards(...)` — Selects which manifesto categories to enforce:
-  - `structural = true`
-  - `operational = true`
-  - `security = true`
-  - `documentation = true`
-  - `all = true` (enables all four categories)
-  - `except = {"/health", "/v1/public/*"}` (wildcard path exceptions)
-  - `justification = "..."` (documented rationale for exceptions)
+`@ValidateOas` is meta-annotated with `@Test` and `@ExtendWith(OasShiftLeftExtension.class)`, so test methods only need `@ValidateOas` (no separate `@Test` annotation required):
+
+- `value` — Classpath resource (`"/api.yaml"`), file path (`"src/main/resources/api.yaml"`), or URL (`"https://..."`). When omitted on a method, inherits `value` from the enclosing class's `@ValidateOas`.
+- `resolveReferences = true` — Whether to resolve `$ref` references.
+- `convention = ApiConvention.INDITEX` — Default convention profile applied when no explicit category flags are set.
+- Category flags: `structural`, `operational`, `security`, `documentation`, `advanced`, or `all = true`.
+- `except = {"/health", "/v1/public/*"}` — Wildcard path/location exceptions.
+- `justification = "..."` — Documented rationale for exceptions.
 
 ## Usage Examples
 
-### Validate All Categories
+### 1. Default Inditex Convention (One Annotation, No `@Test` Needed)
 
 ```java
-import inditex.oasleft.junit.OasSpec;
-import inditex.oasleft.junit.ValidateStandards;
-import org.junit.jupiter.api.Test;
+import inditex.oasleft.junit.ValidateOas;
 
-@OasSpec("/ecommerce-api-complete.yaml")
-@ValidateStandards(all = true)
-class EcommerceApiStandardsTest {
+class PetstoreApiContractTest {
 
-    @Test
-    void apiShouldConformToAllStandards() {
-        // Executed automatically by OasShiftLeftExtension
-    }
+    @ValidateOas("/petstore-api.yaml")
+    void apiConformsToInditexConvention() {}
 }
 ```
 
-### Selective Validation with Path Exceptions
+### 2. Shared Class-Level Spec + Selective Method Checks
 
 ```java
-@OasSpec("/api.yaml")
-@ValidateStandards(
-    security = true,
-    documentation = true,
-    except = {"/health", "/metrics"},
-    justification = "Public observability endpoints"
-)
-class SecurityAndDocsTest {
+import inditex.oasleft.junit.ValidateOas;
 
-    @Test
-    void securityAndDocumentationAreValid() {
-        // Executed automatically
-    }
+@ValidateOas("/petstore-api.yaml")
+class SelectiveApiContractTest {
+
+    @ValidateOas(structural = true)
+    void structuralStandards() {}
+
+    @ValidateOas(
+        security = true,
+        except = {"/health", "/metrics"},
+        justification = "Public observability endpoints"
+    )
+    void securityStandards() {}
 }
 ```
 
 ## Related Documentation
 
-- [OpenAPI Standards Core](../oas-shift-left-core/README.md)
+- [OAS<< Core](../oas-shift-left-core/README.md)
 - [Complete Rule Reference](../docs/RULES.md)
 - [Examples](../oas-shift-left-examples/README.md)
 - [Architecture & Design](../docs/ARCHITECTURE.md)

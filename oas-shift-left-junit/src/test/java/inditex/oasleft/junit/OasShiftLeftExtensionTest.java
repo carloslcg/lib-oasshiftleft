@@ -1,7 +1,5 @@
 package inditex.oasleft.junit;
 
-import static org.assertj.core.api.Assertions.*;
-
 import inditex.oasleft.standards.ApiConvention;
 import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.DisplayName;
@@ -9,313 +7,198 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /**
- * Comprehensive tests for JUnit OpenAPI Standards Extension.
+ * Comprehensive tests for {@link ValidateOas} and {@link OasShiftLeftExtension}.
  *
- * <p>This test suite validates that the {@link OasShiftLeftExtension} correctly:
- *
- * <ul>
- *   <li>Validates compliant OpenAPI specifications without errors
- *   <li>Detects violations in non-compliant specifications
- *   <li>Supports selective validation (structural, operational, security, documentation)
- *   <li>Handles exceptions for specific paths
- *   <li>Works with both class-level and method-level annotations
- * </ul>
+ * <p>Validates single-annotation usage (without needing {@code @Test} on {@code @ValidateOas}
+ * methods), class-level shared specifications, selective category validation, conventions, and path
+ * exceptions.
  */
-@DisplayName("JUnit OpenAPI Standards Extension Tests")
+@DisplayName("OAS<< JUnit Extension Tests")
 class OasShiftLeftExtensionTest implements WithAssertions {
 
-    // Valid API Tests - Should Pass
-
     @Nested
-    @DisplayName("Valid API Compliance Tests")
+    @DisplayName("Valid API Compliance Tests (Zero @Test Boilerplate)")
     class ValidApiTests {
 
-        @Test
-        @OasSpec("/fixtures/valid-api.yaml")
-        @ValidateStandards(structural = true)
+        @ValidateOas(value = "/fixtures/valid-api.yaml", structural = true)
         @DisplayName("should pass structural validation for compliant API")
-        void shouldPassStructuralValidation() {
-            // Validation happens automatically via extension
-            // If this test passes, the API conforms to structural standards
-        }
+        void shouldPassStructuralValidation() {}
 
-        @Test
-        @OasSpec("/fixtures/valid-api.yaml")
-        @ValidateStandards(operational = true)
+        @ValidateOas(value = "/fixtures/valid-api.yaml", operational = true)
         @DisplayName("should pass operational validation for compliant API")
-        void shouldPassOperationalValidation() {
-            // Validates HTTP methods, status codes, error formats, pagination
-        }
+        void shouldPassOperationalValidation() {}
 
-        @Test
-        @OasSpec("/fixtures/valid-api.yaml")
-        @ValidateStandards(security = true)
+        @ValidateOas(value = "/fixtures/valid-api.yaml", security = true)
         @DisplayName("should pass security validation for compliant API")
-        void shouldPassSecurityValidation() {
-            // Validates HTTPS, authentication, sensitive data protection
-        }
+        void shouldPassSecurityValidation() {}
 
-        @Test
-        @OasSpec("/fixtures/valid-api.yaml")
-        @ValidateStandards(documentation = true)
+        @ValidateOas(value = "/fixtures/valid-api.yaml", documentation = true)
         @DisplayName("should pass documentation validation for compliant API")
-        void shouldPassDocumentationValidation() {
-            // Validates info object, descriptions, operation IDs, examples
-        }
+        void shouldPassDocumentationValidation() {}
 
-        @Test
-        @OasSpec("/fixtures/valid-api.yaml")
-        @ValidateStandards(all = true)
+        @ValidateOas(value = "/fixtures/valid-api.yaml", all = true)
         @DisplayName("should pass all validations for compliant API")
-        void shouldPassAllValidations() {
-            // Validates all standard categories
-        }
+        void shouldPassAllValidations() {}
     }
-
-    // Selective Validation Tests
 
     @Nested
     @DisplayName("Selective Validation Tests")
     class SelectiveValidationTests {
 
-        @Test
-        @OasSpec("/fixtures/valid-api.yaml")
-        @ValidateStandards(structural = true, operational = false)
+        @ValidateOas(value = "/fixtures/valid-api.yaml", structural = true, operational = false)
         @DisplayName("should validate only structural when specified")
-        void shouldValidateOnlyStructural() {
-            // Only structural rules applied
-        }
+        void shouldValidateOnlyStructural() {}
 
-        @Test
-        @OasSpec("/fixtures/valid-api.yaml")
-        @ValidateStandards(security = true, documentation = true)
+        @ValidateOas(value = "/fixtures/valid-api.yaml", security = true, documentation = true)
         @DisplayName("should validate multiple categories when specified")
-        void shouldValidateMultipleCategories() {
-            // Both security and documentation rules applied
-        }
+        void shouldValidateMultipleCategories() {}
 
-        @Test
-        @OasSpec("/fixtures/valid-api.yaml")
-        @ValidateStandards(
+        @ValidateOas(
+                value = "/fixtures/valid-api.yaml",
                 structural = true,
                 operational = true,
                 security = true,
                 documentation = true)
         @DisplayName("should validate all categories when all specified individually")
-        void shouldValidateAllCategoriesIndividually() {
-            // All categories applied individually (equivalent to all=true)
-        }
+        void shouldValidateAllCategoriesIndividually() {}
     }
-
-    // Exception Handling Tests
 
     @Nested
     @DisplayName("Exception Handling Tests")
     class ExceptionHandlingTests {
 
-        @Test
-        @OasSpec("/fixtures/valid-api.yaml")
-        @ValidateStandards(
+        @ValidateOas(
+                value = "/fixtures/valid-api.yaml",
                 security = true,
                 except = {"/health", "/metrics"},
                 justification = "Public monitoring endpoints")
         @DisplayName("should apply exceptions for specified paths")
-        void shouldApplyExceptions() {
-            // Validation passes with exceptions for health/metrics endpoints
-        }
+        void shouldApplyExceptions() {}
 
-        @Test
-        @OasSpec("/fixtures/valid-api.yaml")
-        @ValidateStandards(
+        @ValidateOas(
+                value = "/fixtures/valid-api.yaml",
                 security = true,
                 except = {"/v1/users"})
         @DisplayName("should support exceptions without justification")
-        void shouldSupportExceptionsWithoutJustification() {
-            // Exceptions work even without justification
-        }
+        void shouldSupportExceptionsWithoutJustification() {}
 
-        @Test
-        @OasSpec("/fixtures/invalid-api.yaml")
-        @ValidateStandards(
+        @ValidateOas(
+                value = "/fixtures/invalid-api.yaml",
                 structural = true,
                 except = {"/*"},
                 justification = "Legacy API excepted from structural checks")
         @DisplayName("should apply exceptions to structural rules")
-        void shouldApplyExceptionsToStructuralRules() {
-            // Passes only when except={"/*"} is applied to structural rules
-        }
+        void shouldApplyExceptionsToStructuralRules() {}
     }
 
     @Nested
-    @OasSpec("/fixtures/valid-api.yaml")
-    @DisplayName("Composed Class Spec + Method Standards Tests")
+    @ValidateOas("/fixtures/valid-api.yaml")
+    @DisplayName("Composed Class + Method @ValidateOas Tests")
     class ComposedAnnotationTests {
 
-        @Test
-        @ValidateStandards(structural = true)
-        @DisplayName("should compose class-level @OasSpec with method-level @ValidateStandards")
-        void shouldComposeClassSpecWithMethodStandards() {
-            // Uses @OasSpec from class and @ValidateStandards from method
-        }
+        @ValidateOas(structural = true)
+        @DisplayName("should inherit class-level spec path when method omits value")
+        void shouldComposeClassSpecWithMethodStandards() {}
 
-        @Test
-        @OasSpec(value = "/fixtures/valid-api.yaml", resolveReferences = false)
-        @ValidateStandards(structural = true)
-        @DisplayName("should honor resolveReferences=false on @OasSpec")
-        void shouldHonorResolveReferencesFalse() {
-            // Validates spec without expanding $ref
-        }
+        @ValidateOas(
+                value = "/fixtures/valid-api.yaml",
+                resolveReferences = false,
+                structural = true)
+        @DisplayName("should honor resolveReferences=false on @ValidateOas")
+        void shouldHonorResolveReferencesFalse() {}
 
-        @Test
-        @OasSpec("/fixtures/invalid-api.yaml")
-        @ValidateStandards(
+        @ValidateOas(
+                value = "/fixtures/invalid-api.yaml",
                 advanced = true,
                 except = {"/*"})
         @DisplayName("should support advanced=true category with exceptions")
-        void shouldSupportAdvancedCategory() {
-            // Validates advanced REST rules with exceptions
-        }
+        void shouldSupportAdvancedCategory() {}
 
-        @Test
-        @OasSpec("/fixtures/invalid-api.yaml")
-        @ValidateStandards(
+        @ValidateOas(
+                value = "/fixtures/invalid-api.yaml",
                 except = {".*"},
                 justification = "Default Inditex convention applied when no category flags set")
         @DisplayName("should apply Inditex convention by default when no category flags are set")
-        void shouldApplyInditexConventionByDefault() {
-            // Uses ApiConvention.INDITEX by default and excepts all locations
-        }
+        void shouldApplyInditexConventionByDefault() {}
 
-        @Test
-        @OasSpec("/fixtures/invalid-api.yaml")
-        @ValidateStandards(except = {".*"})
+        @ValidateOas(
+                value = "/fixtures/invalid-api.yaml",
+                except = {".*"})
         @DisplayName("should apply Inditex convention with except and empty justification")
-        void shouldApplyInditexConventionWithEmptyJustification() {
-            // Uses ApiConvention.INDITEX with except and default empty justification
-        }
+        void shouldApplyInditexConventionWithEmptyJustification() {}
 
-        @Test
-        @OasSpec("/fixtures/invalid-api.yaml")
-        @ValidateStandards(
+        @ValidateOas(
+                value = "/fixtures/invalid-api.yaml",
                 structural = true,
                 except = {".*"})
         @DisplayName("should apply category rules with except and empty justification")
-        void shouldApplyCategoryRulesWithEmptyJustification() {
-            // Exercises withExceptions when justification is empty
-        }
+        void shouldApplyCategoryRulesWithEmptyJustification() {}
     }
 
-    // Class-Level Annotation Tests
-
     @Nested
-    @OasSpec("/fixtures/valid-api.yaml")
-    @ValidateStandards(all = true)
-    @DisplayName("Class-Level Annotation Tests")
+    @ValidateOas(value = "/fixtures/valid-api.yaml", all = true)
+    @DisplayName("Class-Level @ValidateOas Tests")
     class ClassLevelAnnotationTests {
 
         @Test
         @DisplayName("should validate once per class, not per method")
-        void testOne() {
-            // Validation happens once before all tests
-        }
+        void testOne() {}
 
         @Test
         @DisplayName("should reuse validation results across methods")
-        void testTwo() {
-            // No re-validation needed
-        }
+        void testTwo() {}
 
-        @Test
-        @ValidateStandards(structural = true)
-        @DisplayName("should inherit class @OasSpec when method overrides @ValidateStandards")
-        void shouldInheritClassSpec() {
-            // Inherits class-level @OasSpec
-        }
-
-        @Test
-        @OasSpec("/fixtures/valid-api.yaml")
-        @DisplayName("should inherit class @ValidateStandards when method overrides @OasSpec")
-        void shouldInheritClassStandards() {
-            // Inherits class-level @ValidateStandards
-        }
+        @ValidateOas(structural = true)
+        @DisplayName("should inherit class spec path when method overrides category")
+        void shouldInheritClassSpec() {}
     }
-
-    // Method-Level Override Tests
 
     @Nested
     @DisplayName("Method-Level Override Tests")
     class MethodLevelOverrideTests {
 
-        @Test
-        @OasSpec("/fixtures/valid-api.yaml")
-        @ValidateStandards(structural = true)
+        @ValidateOas(value = "/fixtures/valid-api.yaml", structural = true)
         @DisplayName("should validate with method-level annotations")
-        void shouldValidateWithMethodLevelAnnotations() {
-            // Method-level annotations take precedence
-        }
+        void shouldValidateWithMethodLevelAnnotations() {}
 
-        @Test
-        @OasSpec("/fixtures/invalid-api.yaml")
-        @ValidateStandards(convention = ApiConvention.NONE, structural = false, security = false)
+        @ValidateOas(
+                value = "/fixtures/invalid-api.yaml",
+                convention = ApiConvention.NONE,
+                structural = false,
+                security = false)
         @DisplayName("should allow invalid API when validation disabled")
-        void shouldAllowInvalidApiWhenDisabled() {
-            // No validation applied when convention=NONE and all flags are false
-        }
+        void shouldAllowInvalidApiWhenDisabled() {}
     }
-
-    // Spec Loading Tests
 
     @Nested
     @DisplayName("Spec Loading Tests")
     class SpecLoadingTests {
 
-        @Test
-        @OasSpec("/fixtures/valid-api.yaml")
-        @ValidateStandards(structural = true)
+        @ValidateOas(value = "/fixtures/valid-api.yaml", structural = true)
         @DisplayName("should load spec from classpath resource")
-        void shouldLoadFromClasspath() {
-            // Classpath resource loading (starts with /)
-        }
+        void shouldLoadFromClasspath() {}
 
-        @Test
-        @OasSpec("src/test/resources/fixtures/valid-api.yaml")
-        @ValidateStandards(structural = true)
+        @ValidateOas(value = "src/test/resources/fixtures/valid-api.yaml", structural = true)
         @DisplayName("should load spec from relative file path")
-        void shouldLoadFromFilePath() {
-            // File path loading (does not start with / or http)
-        }
+        void shouldLoadFromFilePath() {}
     }
-
-    // Integration Tests
 
     @Nested
     @DisplayName("Integration Tests")
     class IntegrationTests {
 
-        @Test
-        @OasSpec("/fixtures/valid-api.yaml")
-        @ValidateStandards(all = true)
+        @ValidateOas(value = "/fixtures/valid-api.yaml", all = true)
         @DisplayName("should integrate with JUnit test lifecycle")
-        void shouldIntegrateWithJUnit() {
-            // Extension integrates seamlessly with JUnit
-            // Validation happens automatically in beforeAll/beforeEach
-        }
+        void shouldIntegrateWithJUnit() {}
 
-        @Test
-        @OasSpec("/fixtures/valid-api.yaml")
-        @ValidateStandards(all = true)
+        @ValidateOas(value = "/fixtures/valid-api.yaml", all = true)
         @DisplayName("should work with AssertJ assertions")
         void shouldWorkWithAssertJ() {
-            // Extension compatible with assertion libraries
             assertThat(true).isTrue();
         }
 
-        @Test
-        @OasSpec("/fixtures/valid-api.yaml")
-        @ValidateStandards(all = true)
+        @ValidateOas(value = "/fixtures/valid-api.yaml", all = true)
         @DisplayName("should support nested test classes")
-        void shouldSupportNestedTests() {
-            // Works with @Nested test organization
-        }
+        void shouldSupportNestedTests() {}
     }
 }

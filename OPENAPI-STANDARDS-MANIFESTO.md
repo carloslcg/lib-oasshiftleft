@@ -43,7 +43,7 @@ This manifesto establishes OpenAPI 3.1 design standards that prioritize:
 
 ### Governance & Exception Policy
 
-- **Default Convention (`ApiConvention.INDITEX`)**: By default, `@ValidateStandards` applies the full Inditex REST + OWASP Security convention profile.
+- **Default Convention (`ApiConvention.INDITEX`)**: By default, `@ValidateOas` applies the full Inditex REST + OWASP Security convention profile.
 - **MUST / MUST NOT**: Non-negotiable rules for security, breaking changes, and critical interoperability.
 - **SHOULD / SHOULD NOT**: Strong defaults. Deviations require an explicit path exception (`.except("/v1/path")`) and a documented rationale (`.withJustification("...")`) reviewed in pull requests.
 - **Deprecation Policy**: Major API versions and deprecated endpoints MUST provide at least a **6-month deprecation window** communicated via `Deprecation` and `Sunset` (RFC 8594) headers before removal.
@@ -375,18 +375,15 @@ class ApiStandardsTest {
 
 #### 17.2 Declarative JUnit Extension (`oas-shift-left-junit`)
 
-`@ValidateStandards` uses `ApiConvention.INDITEX` by default when no explicit category flags are specified:
+`@ValidateOas` is meta-annotated with `@Test` and uses `ApiConvention.INDITEX` by default when no explicit category flags are specified:
 
 ```java
-import inditex.oasleft.junit.OasSpec;
-import inditex.oasleft.junit.ValidateStandards;
-import org.junit.jupiter.api.Test;
+import inditex.oasleft.junit.ValidateOas;
 
-@OasSpec(value = "/openapi.yaml", resolveReferences = true)
 class DeclarativeApiStandardsTest {
 
-    @Test
-    @ValidateStandards(
+    @ValidateOas(
+            value = "/openapi.yaml",
             except = {"/v1/health", "/v1/metrics"},
             justification = "Public observability endpoints")
     void apiConformsToInditexConventionByDefault() {
