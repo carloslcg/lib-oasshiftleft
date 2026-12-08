@@ -26,9 +26,9 @@ Fixing an OpenAPI contract flaw **during `./mvnw test` takes 10 seconds**. Fixin
 | Stage | Traditional CI / External Linter | **`OAS<<` (`oas-shift-left`)** |
 |---|---|---|
 | **When you find out** | ❌ After `git push` / PR creation | ✅ Locally in your IDE & `./mvnw test` |
-| **Feedback loop** | 🐢 Minutes (CI queue + remote scoring service) | ⚡ **< 50 ms** inside JUnit |
-| **Toolchain required** | 📦 Node.js, Spectral CLI, or remote scoring API | ☕ **Pure Java** (zero external daemons) |
-| **API Scoring (`A+` to `D`)** | 🔒 Locked in CI / certification server | 🏆 Computed locally via `.score()` |
+| **Feedback loop** | 🐢 Minutes (CI queue + remote scoring service) | ⚡ **In-process** inside JUnit |
+| **Toolchain required** | 📦 Node.js, Spectral CLI, or remote scoring API | ☕ **Pure Java** (zero Maven plugins, zero Node.js) |
+| **API Scoring (`A+` to `D`)** | 🔒 Locked in CI / certification server | 🏆 Local early-warning score via `.score()` |
 | **Exceptions & Waivers** | 📄 Scattered YAML ignore files | 🔍 Type-safe `.except(...).withJustification(...)` in code |
 
 ---
@@ -37,9 +37,9 @@ Fixing an OpenAPI contract flaw **during `./mvnw test` takes 10 seconds**. Fixin
 
 `OAS<<` brings the rules and grading model of the **[Inditex API Scoring Suite](https://inditextech.github.io/api-scoring-doc/)** and the **[OpenAPI Standards Manifesto](OPENAPI-STANDARDS-MANIFESTO.md)** directly into your Java test suite:
 
-- **81 Battle-Tested Rules** across **Structural**, **Operational**, **OWASP API Security**, **Documentation**, and **Advanced REST** (HATEOAS, Idempotency, Webhooks, Callbacks, Bulk Operations, and Cross-Version Breaking Changes).
-- **Default `ApiConvention.INDITEX` Profile**: Automatically enforces Inditex REST naming (`kebab-case` paths, `camelCase` parameters/properties, no `DTO` suffixes, SemVer), OWASP input bounding (`maxLength`, `minimum`/`maximum`, `maxItems`, `additionalProperties: false`, no empty schemas), OAuth2/IANA auth hardening, and parameter/property examples.
-- **Instant `0–100` Score & `A+`–`D` Grade (`ValidationScore`)**: Know your exact API certification grade locally before your code ever leaves your laptop.
+- **81 Battle-Tested Rules** across **Structural**, **Operational**, **OWASP API Security**, **Documentation**, and **Advanced REST** (HATEOAS, Idempotency, Webhooks, Callbacks, Bulk Operations, and Cross-Version Breaking Removals).
+- **Default `ApiConvention.INDITEX` Profile (51 core rules)**: Activates Inditex REST naming (`kebab-case` paths, `camelCase` parameters/properties, no `DTO` suffixes, SemVer), OWASP input bounding (`maxLength`, `minimum`/`maximum`, `maxItems`, `additionalProperties: false`, no empty schemas), OAuth2/IANA auth hardening, and parameter/property examples. Specialized rules (HATEOAS, Webhooks, Caching, Deprecation, Breaking Changes) are opt-in.
+- **In-Process `0–100` Early-Warning Score & `A+`–`D` Grade (`ValidationScore`)**: Catch contract, naming, and OWASP issues locally before your PR hits CI API Scoring.
 
 ---
 
@@ -85,7 +85,7 @@ import org.junit.jupiter.api.Test;
 class ApiScorecardTest {
 
     @Test
-    void apiMaintainsGradeAPlus() {
+    void apiMaintainsGradeA() {
         var validator = OasShiftLeft.fromResource("/petstore-api.yaml")
                 .withConvention(ApiConvention.INDITEX);
 
@@ -122,7 +122,7 @@ When a rule fails, `OAS<<` throws `OasValidationException` (an `AssertionError` 
 
 ```text
 ❌ OAS<< Validation Violations — classpath:/openapi-v2.yaml
-Score: 95.00 / 100 (Grade A+) | 0 MUST errors, 1 SHOULD warnings
+Score: 95.00 / 100 (Grade A) | 0 MUST errors, 1 SHOULD warnings
 
 Rule: [SHOULD] stringsHaveMaxLength
 Description: String properties and parameters SHOULD define maxLength

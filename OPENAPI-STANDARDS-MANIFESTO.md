@@ -111,7 +111,7 @@ paths:
 
 - **`STR-005` (MUST)**: Include the major API version in the URI path (`/v1/users`, `/v2/users`).
 - **`STR-006` (MUST)**: `info.version` MUST follow Semantic Versioning (`X.Y.Z`, e.g., `1.2.0`).
-- **`STR-007` (MUST NOT)**: Do not introduce breaking changes (removing paths, operations, or required fields) without a major version bump.
+- **`STR-007` (MUST NOT)**: Do not introduce breaking removals (removing existing paths, HTTP operations, `components/schemas` definitions, or schema properties) without a major version bump. *(Note: `BreakingChangeRule` statically checks those four removal categories; newly required parameters or narrowed types are not currently checked automatically.)*
 
 **Validation**:
 - `pathsMustIncludeVersion()` (alias: `checkVersioning()`)
@@ -329,7 +329,20 @@ Per [RFC 8288 (Web Linking)](https://www.rfc-editor.org/rfc/rfc8288):
 
 ### 17. Fluent API, Inditex Convention & JUnit Extension
 
-#### 17.1 Applying the Inditex Convention & Scoring (`oas-shift-left-core`)
+#### 17.1 Local Scoring Formula (`ValidationScore`)
+
+`StandardsBuilder.score()` computes an in-process, Inditex-aligned early-warning score (`0.00–100.00`) across all registered rules (`ValidationScore.java`):
+
+```text
+weightedBreaches = (mustErrors * 5.0) + shouldWarnings
+deduction        = (weightedBreaches / totalRules) * 10.0
+score            = round2(clamp(0.0, 100.0, 100.0 - deduction))
+```
+
+- **Grade thresholds** (`ValidationScore.Grade`, ordered `D < C < B < A < A_PLUS`): `100.0` = `A+`, `>= 90.0` = `A`, `>= 75.0` = `B`, `>= 50.0` = `C`, `< 50.0` = `D`.
+- See [`docs/RULES.md`](docs/RULES.md) for the exact rule membership of `ApiConvention.INDITEX` (**51 rules**) and `ApiConvention.MANIFESTO` (**30 rules**).
+
+#### 17.2 Applying the Inditex Convention & Scoring (`oas-shift-left-core`)
 
 ```java
 import java.util.List;
@@ -373,7 +386,7 @@ class ApiStandardsTest {
 }
 ```
 
-#### 17.2 Declarative JUnit Extension (`oas-shift-left-junit`)
+#### 17.3 Declarative JUnit Extension (`oas-shift-left-junit`)
 
 `@ValidateOas` is meta-annotated with `@Test`, auto-discovers `openapi.yml` (falling back to `openapi.yaml`) when `value` is omitted, uses `ApiConvention.INDITEX` by default, and supports `mustOnly`, `minGrade`, and `ValidationScore` / `OpenAPI` parameter injection:
 
