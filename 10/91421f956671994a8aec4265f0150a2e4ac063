@@ -1,0 +1,23 @@
+oas-shift-left-core/src/main/java/inditex/oasleft/engine/RuleExecutor.java
+  s_f5d7b13b418f68::t_35f62b001a234c 20,26-27,51,72-73
+oas-shift-left-core/src/main/java/inditex/oasleft/violations/OasValidationException.java
+  s_f5d7b13b418f68::t_293da95691e298 3,7-12,16,19,23-31,33-40,50-54
+oas-shift-left-core/src/test/java/inditex/oasleft/standards/core/OasShiftLeftFrameworkTest.java
+  s_f5d7b13b418f68::t_fc9280b9932a31 23,292-322,393-415
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1091421f956671994a8aec4265f0150a2e4ac063",
+  "prompts": {},
+  "sessions": {
+    "s_f5d7b13b418f68": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dae0b496effevl92N14bW5skAs",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
