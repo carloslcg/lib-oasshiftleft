@@ -1,6 +1,6 @@
 # OpenAPI Standards — Complete Rule Reference
 
-This is the authoritative catalog of all **81 validation rules** implemented in `openapi-standards-core` (`StandardsBuilder`), aligned with the [OpenAPI Standards Manifesto](../OPENAPI-STANDARDS-MANIFESTO.md) and the **Inditex API Convention (`ApiConvention.INDITEX`)**.
+This is the authoritative catalog of all **81 validation rules** implemented in `oas-shift-left-core` (`StandardsBuilder`), aligned with the [OpenAPI Standards Manifesto](../OPENAPI-STANDARDS-MANIFESTO.md) and the **Inditex API Convention (`ApiConvention.INDITEX`)**.
 
 All single-spec rules return `ExceptionalRule`, allowing path-based exceptions via `.except("/path/*").withJustification("...")`. Custom organization rules can also be registered via `.checkCustom(name, openApi -> ...)`.
 

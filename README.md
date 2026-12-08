@@ -1,4 +1,4 @@
-# OpenAPI Standards Validation Framework
+# OAS<< — OpenAPI Shift-Left Validation Framework
 
 [![Java Version](https://img.shields.io/badge/Java-25-blue.svg)](https://openjdk.java.net/)
 [![Version](https://img.shields.io/badge/Version-1.0--SNAPSHOT-blue.svg)](pom.xml)
@@ -12,9 +12,9 @@ A **TDD-driven Java 25 framework** for enforcing OpenAPI 3.x design standards ag
 
 | Module | Description | Documentation |
 |--------|-------------|---------------|
-| `openapi-standards-core` | Fluent validation DSL (`OpenApiStandards` / `StandardsBuilder`), `ApiConvention`, `ValidationScore`, and 81 rules. | [README](openapi-standards-core/README.md) |
-| `openapi-standards-junit` | Annotation-driven JUnit extension (`@OpenApiSpec`, `@ValidateStandards` with `ApiConvention.INDITEX` default). | [README](openapi-standards-junit/README.md) |
-| `openapi-standards-examples` | Compliant and non-compliant OpenAPI specs with runnable test suites. | [README](openapi-standards-examples/README.md) |
+| `oas-shift-left-core` | Fluent validation DSL (`OasShiftLeft` / `StandardsBuilder`), `ApiConvention`, `ValidationScore`, and 81 rules. | [README](oas-shift-left-core/README.md) |
+| `oas-shift-left-junit` | Annotation-driven JUnit extension (`@OasSpec`, `@ValidateStandards` with `ApiConvention.INDITEX` default). | [README](oas-shift-left-junit/README.md) |
+| `oas-shift-left-examples` | Compliant and non-compliant OpenAPI specs with runnable test suites. | [README](oas-shift-left-examples/README.md) |
 
 ---
 
@@ -29,12 +29,12 @@ All dependency and plugin versions are managed centrally in the root [`pom.xml`]
 
 ## 🚀 Quick Start
 
-### 1. Fluent Java API (`openapi-standards-core`)
+### 1. Fluent Java API (`oas-shift-left-core`)
 
 ```java
-import org.acme.openapi.standards.OpenApiStandards;
+import inditex.oasleft.standards.OasShiftLeft;
 
-OpenApiStandards.from("path/to/openapi.yaml")
+OasShiftLeft.from("path/to/openapi.yaml")
     .checkResourceNaming()
         .collectionsMustUsePluralNouns()
         .pathSegmentsMustUseKebabCase()
@@ -50,20 +50,20 @@ OpenApiStandards.from("path/to/openapi.yaml")
     .validate();
 ```
 
-### 2. Declarative JUnit Annotations (`openapi-standards-junit`)
+### 2. Declarative JUnit Annotations (`oas-shift-left-junit`)
 
 ```java
-import org.acme.openapi.junit.OpenApiSpec;
-import org.acme.openapi.junit.ValidateStandards;
+import inditex.oasleft.junit.OasSpec;
+import inditex.oasleft.junit.ValidateStandards;
 import org.junit.jupiter.api.Test;
 
-@OpenApiSpec("/petstore-api.yaml")
+@OasSpec("/petstore-api.yaml")
 @ValidateStandards(structural = true, operational = true, security = true)
 class ApiStandardsTest {
 
     @Test
     void apiConformsToManifesto() {
-        // Validation executes automatically via OpenApiStandardsExtension
+        // Validation executes automatically via OasShiftLeftExtension
     }
 }
 ```

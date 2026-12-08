@@ -1,0 +1,266 @@
+package inditex.oasleft.junit;
+
+import inditex.oasleft.standards.ApiConvention;
+import inditex.oasleft.standards.ExceptionalRule;
+import inditex.oasleft.standards.OasShiftLeft;
+import inditex.oasleft.standards.StandardsBuilder;
+import java.util.Optional;
+import org.junit.jupiter.api.extension.BeforeAllCallback;
+import org.junit.jupiter.api.extension.BeforeEachCallback;
+import org.junit.jupiter.api.extension.ExtensionContext;
+
+/**
+ * JUnit extension for automatic OpenAPI standards validation.
+ *
+ * <p>This extension automatically validates OpenAPI specifications against configured standards
+ * when tests are executed.
+ *
+ * <p>Usage:
+ *
+ * <pre>{@code
+ * @OasSpec("/petstore-api.yaml")
+ * @ValidateStandards(structural = true, security = true)
+ * class PetstoreApiStandardsTest {
+ *
+ *     @Test
+ *     void apiMeetsStandards() {
+ *         // Validation happens automatically before this test runs
+ *     }
+ * }
+ * }</pre>
+ *
+ * <p>The extension executes validation:
+ *
+ * <ul>
+ *   <li>Before all tests (if annotation is on class)
+ *   <li>Before each test (if annotation is on method)
+ * </ul>
+ *
+ * <p>Validation failures throw {@link inditex.oasleft.violations.OasValidationException}, causing
+ * the test to fail with detailed violation information.
+ *
+ * @see OasSpec
+ * @see ValidateStandards
+ */
+public class OasShiftLeftExtension implements BeforeAllCallback, BeforeEachCallback {
+
+    /**
+     * Execute validation before all tests in the class.
+     *
+     * <p>Triggered when {@link OasSpec} and {@link ValidateStandards} annotations are on the test
+     * class.
+     *
+     * @param context JUnit extension context
+     */
+    @Override
+    public void beforeAll(ExtensionContext context) {
+        getAnnotationsFromClass(context).ifPresent(this::performValidation);
+    }
+
+    /**
+     * Execute validation before each test method.
+     *
+     * <p>Triggered when {@link OasSpec} and {@link ValidateStandards} annotations are on the test
+     * method.
+     *
+     * @param context JUnit extension context
+     */
+    @Override
+    public void beforeEach(ExtensionContext context) {
+        getAnnotationsFromMethod(context).ifPresent(this::performValidation);
+    }
+
+    /**
+     * Perform OpenAPI standards validation.
+     *
+     * @param config validation configuration from annotations
+     */
+    private void performValidation(ValidationConfig config) {
+        var builder = loadSpec(config.spec());
+
+        // Apply validation rules based on configuration
+        configureValidationRules(builder, config);
+
+        // Execute validation (throws exception if violations found)
+        builder.validate();
+    }
+
+    /**
+     * Load OpenAPI specification from configured location.
+     *
+     * @param spec OasSpec annotation
+     * @return StandardsBuilder for fluent validation
+     */
+    private StandardsBuilder loadSpec(OasSpec spec) {
+        var location = spec.value();
+        var resolveReferences = spec.resolveReferences();
+
+        if (location.startsWith("http://") || location.startsWith("https://")) {
+            return OasShiftLeft.fromUrl(location, resolveReferences);
+        } else if (location.startsWith("/")) {
+            return OasShiftLeft.fromResource(location, resolveReferences);
+        } else {
+            return OasShiftLeft.from(location, resolveReferences);
+        }
+    }
+
+    /**
+     * Configure validation rules based on {@link ValidateStandards} annotation.
+     *
+     * @param builder standards builder
+     * @param config validation configuration
+     */
+    private void configureValidationRules(StandardsBuilder builder, ValidationConfig config) {
+        var standards = config.standards();
+
+        var hasExplicitCategories =
+                standards.all()
+                        || standards.structural()
+                        || standards.operational()
+                        || standards.security()
+                        || standards.documentation()
+                        || standards.advanced();
+
+        if (!hasExplicitCategories) {
+            if (standards.convention() != ApiConvention.NONE) {
+                builder.withConvention(standards.convention());
+                if (standards.except().length > 0) {
+                    builder.except(standards.except());
+                    if (!standards.justification().isEmpty()) {
+                        builder.withJustification(standards.justification());
+                    }
+                }
+            }
+            return;
+        }
+
+        if (standards.structural() || standards.all()) {
+            applyStructuralRules(builder, standards);
+        }
+
+        if (standards.operational() || standards.all()) {
+            applyOperationalRules(builder, standards);
+        }
+
+        if (standards.security() || standards.all()) {
+            applySecurityRules(builder, standards);
+        }
+
+        if (standards.documentation() || standards.all()) {
+            applyDocumentationRules(builder, standards);
+        }
+
+        if (standards.advanced()) {
+            applyAdvancedRules(builder, standards);
+        }
+    }
+
+    private void applyStructuralRules(StandardsBuilder builder, ValidateStandards standards) {
+        withExceptions(builder.checkResourceNaming().collectionsMustUsePluralNouns(), standards);
+        withExceptions(builder.checkResourceNaming().pathSegmentsMustUseKebabCase(), standards);
+        withExceptions(builder.checkResourceNesting().maximumDepth(3), standards);
+        withExceptions(builder.checkVersioning(), standards);
+        withExceptions(builder.checkSchema().noInlineSchemas(), standards);
+        withExceptions(builder.checkSchema().allSchemasNamed(), standards);
+        withExceptions(builder.checkQueryParameter().queryParametersHaveSchema(), standards);
+    }
+
+    private void applyOperationalRules(StandardsBuilder builder, ValidateStandards standards) {
+        withExceptions(builder.checkHttpMethods().getMustBeSafeAndIdempotent(), standards);
+        withExceptions(builder.checkHttpMethods().getCannotHaveRequestBody(), standards);
+        withExceptions(builder.checkHttpMethods().postCreationReturns201WithLocation(), standards);
+        withExceptions(builder.checkHttpMethods().deleteMustBeIdempotent(), standards);
+        withExceptions(builder.checkHttpMethods().putMustReplaceEntireResource(), standards);
+        withExceptions(builder.checkHttpMethods().patchMustBePartialUpdate(), standards);
+        withExceptions(builder.checkStatusCodes().successResponsesMustUse2xx(), standards);
+        withExceptions(builder.checkStatusCodes().rateLimitMustIncludeRetryAfter(), standards);
+        withExceptions(
+                builder.checkStatusCodes().serviceUnavailableMustIncludeRetryAfter(), standards);
+        withExceptions(builder.checkErrorFormat().validationErrorsIncludeFieldDetails(), standards);
+        withExceptions(builder.checkPagination().collectionsSupportPagination(), standards);
+        withExceptions(builder.checkContentNegotiation().allEndpointsSupportJson(), standards);
+    }
+
+    private void applySecurityRules(StandardsBuilder builder, ValidateStandards standards) {
+        withExceptions(builder.checkSecurity().productionServersMustUseHttps(), standards);
+        withExceptions(builder.checkSecurity().noBasicAuthOverHttp(), standards);
+        withExceptions(builder.checkSecurity().noSensitiveDataInUrls(), standards);
+        withExceptions(builder.checkSecurity().allEndpointsRequireAuthByDefault(), standards);
+        withExceptions(builder.checkCors().noWildcardOriginWithCredentials(), standards);
+    }
+
+    private void applyDocumentationRules(StandardsBuilder builder, ValidateStandards standards) {
+        withExceptions(builder.checkDocumentation().infoObjectComplete(), standards);
+        withExceptions(builder.checkDocumentation().allOperationsHaveDescriptions(), standards);
+        withExceptions(builder.checkDocumentation().allOperationsHaveOperationId(), standards);
+        withExceptions(
+                builder.checkDocumentation().allSchemaPropertiesHaveDescriptions(), standards);
+    }
+
+    private void applyAdvancedRules(StandardsBuilder builder, ValidateStandards standards) {
+        withExceptions(builder.checkWebhook().webhookSecurityValidation(), standards);
+        withExceptions(builder.checkCallback().callbackSchemaValidation(), standards);
+        withExceptions(builder.checkHateoas().includesLinkRelations(), standards);
+        withExceptions(builder.checkHateoas().linksFollowRFC8288(), standards);
+        withExceptions(
+                builder.checkIdempotency().mutationOperationsIncludeIdempotencyKey(), standards);
+        withExceptions(builder.checkBulkOperations().bulkRequestsHaveLimits(), standards);
+    }
+
+    private void withExceptions(ExceptionalRule rule, ValidateStandards standards) {
+        if (standards.except().length > 0) {
+            rule.except(standards.except());
+            if (!standards.justification().isEmpty()) {
+                rule.withJustification(standards.justification());
+            }
+        }
+    }
+
+    private Optional<ValidationConfig> getAnnotationsFromClass(ExtensionContext context) {
+        return context.getTestClass()
+                .flatMap(testClass -> {
+                    var spec = testClass.getAnnotation(OasSpec.class);
+                    var standards = testClass.getAnnotation(ValidateStandards.class);
+
+                    if (spec != null && standards != null) {
+                        return Optional.of(new ValidationConfig(spec, standards));
+                    }
+                    return Optional.empty();
+                });
+    }
+
+    private Optional<ValidationConfig> getAnnotationsFromMethod(ExtensionContext context) {
+        return context.getTestMethod()
+                .flatMap(testMethod -> {
+                    var methodSpec = testMethod.getAnnotation(OasSpec.class);
+                    var methodStandards = testMethod.getAnnotation(ValidateStandards.class);
+
+                    if (methodSpec == null && methodStandards == null) {
+                        return Optional.empty();
+                    }
+
+                    var testClass = context.getRequiredTestClass();
+                    var resolvedSpec =
+                            methodSpec != null
+                                    ? methodSpec
+                                    : testClass.getAnnotation(OasSpec.class);
+                    var resolvedStandards =
+                            methodStandards != null
+                                    ? methodStandards
+                                    : testClass.getAnnotation(ValidateStandards.class);
+
+                    if (resolvedSpec != null && resolvedStandards != null) {
+                        return Optional.of(new ValidationConfig(resolvedSpec, resolvedStandards));
+                    }
+                    return Optional.empty();
+                });
+    }
+
+    /**
+     * Internal record holding validation configuration.
+     *
+     * @param spec OpenAPI spec annotation
+     * @param standards validation standards annotation
+     */
+    private record ValidationConfig(OasSpec spec, ValidateStandards standards) {}
+}

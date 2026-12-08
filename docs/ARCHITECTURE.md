@@ -1,4 +1,4 @@
-# Architecture & As-Built Design
+# OAS<< Architecture & As-Built Design
 
 **Version**: 1.0-SNAPSHOT
 **Java**: 25 (`--enable-preview`)
@@ -19,22 +19,22 @@
 
 ```text
 api-sdks/
-├── openapi-standards-core/      # Fluent DSL (OpenApiStandards), ApiConvention, ValidationScore, 81 rules
-├── openapi-standards-junit/    # @OpenApiSpec, @ValidateStandards, OpenApiStandardsExtension
-└── openapi-standards-examples/  # Reference compliant & non-compliant specs and JUnit suites
+├── oas-shift-left-core/      # Fluent DSL (OasShiftLeft), ApiConvention, ValidationScore, 81 rules
+├── oas-shift-left-junit/    # @OasSpec, @ValidateStandards, OasShiftLeftExtension
+└── oas-shift-left-examples/  # Reference compliant & non-compliant specs and JUnit suites
 ```
 
 ---
 
 ## 🏛️ As-Built Design
 
-### 1. Core Validation Engine (`openapi-standards-core`)
-- **Parser (`org.acme.openapi.parser`)**: `OpenApiParser` wraps Swagger Parser v3 (`swagger-parser-v3`) with full `$ref` resolution, exposed through `OpenApiStandards.from(...)`, `fromResource(...)`, `fromUrl(...)`, and `from(OpenAPI)`.
-- **Fluent DSL (`org.acme.openapi.standards`)**: `StandardsBuilder` exposes **81 validation rules** (80 single-spec rules returning `ExceptionalRule` for `.except("/path/*").withJustification(...)`, plus `detectBreakingChanges()` for cross-version checks via `validate(oldSpec)`), built-in convention profiles (`ApiConvention.INDITEX` default, `MANIFESTO`, `NONE`), Inditex-style grading (`score()` → `ValidationScore` `A+`–`D`), and `checkCustom(...)`. See [`docs/RULES.md`](RULES.md).
-- **Execution & Reporting (`org.acme.openapi.engine`, `org.acme.openapi.violations`)**: `RuleExecutor` evaluates registered rules against `ValidationContext`, filters justified path exceptions, and formats grouped reports via `ViolationFormatter` and `OpenApiValidationException`.
+### 1. Core Validation Engine (`oas-shift-left-core`)
+- **Parser (`inditex.oasleft.parser`)**: `OasParser` wraps Swagger Parser v3 (`swagger-parser-v3`) with full `$ref` resolution, exposed through `OasShiftLeft.from(...)`, `fromResource(...)`, `fromUrl(...)`, and `from(OpenAPI)`.
+- **Fluent DSL (`inditex.oasleft.standards`)**: `StandardsBuilder` exposes **81 validation rules** (80 single-spec rules returning `ExceptionalRule` for `.except("/path/*").withJustification(...)`, plus `detectBreakingChanges()` for cross-version checks via `validate(oldSpec)`), built-in convention profiles (`ApiConvention.INDITEX` default, `MANIFESTO`, `NONE`), Inditex-style grading (`score()` → `ValidationScore` `A+`–`D`), and `checkCustom(...)`. See [`docs/RULES.md`](RULES.md).
+- **Execution & Reporting (`inditex.oasleft.engine`, `inditex.oasleft.violations`)**: `RuleExecutor` evaluates registered rules against `ValidationContext`, filters justified path exceptions, and formats grouped reports via `ViolationFormatter` and `OasValidationException`.
 
-### 2. JUnit Extension (`openapi-standards-junit`)
-- `@OpenApiSpec` registers `OpenApiStandardsExtension` and resolves classpath resources, file paths, or URLs.
+### 2. JUnit Extension (`oas-shift-left-junit`)
+- `@OasSpec` registers `OasShiftLeftExtension` and resolves classpath resources, file paths, or URLs.
 - `@ValidateStandards` enables validation by category (`structural`, `operational`, `security`, `documentation`, or `all`) with `except` wildcard patterns and `justification` metadata.
 
 ---

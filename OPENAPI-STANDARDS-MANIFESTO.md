@@ -4,7 +4,7 @@
 **Last Updated**: 2026-12-07
 **Status**: Active (Single Source of Truth — Aligned with Inditex API Convention)
 
-> **Implementation Mapping**: All **81 validation rules** defined in this Manifesto (`STR-*`, `OPS-*`, `SEC-*`, `DOC-*`, `ADV-*`) are implemented in `openapi-standards-core` and cataloged in [`docs/RULES.md`](docs/RULES.md). The default convention profile (`ApiConvention.INDITEX` / `useInditexConvention()`) applies the full Inditex OpenAPI REST, OWASP input-bounding, OAuth2, and documentation ruleset automatically.
+> **Implementation Mapping**: All **81 validation rules** defined in this Manifesto (`STR-*`, `OPS-*`, `SEC-*`, `DOC-*`, `ADV-*`) are implemented in `oas-shift-left-core` and cataloged in [`docs/RULES.md`](docs/RULES.md). The default convention profile (`ApiConvention.INDITEX` / `useInditexConvention()`) applies the full Inditex OpenAPI REST, OWASP input-bounding, OAuth2, and documentation ruleset automatically.
 
 ---
 
@@ -329,16 +329,16 @@ Per [RFC 8288 (Web Linking)](https://www.rfc-editor.org/rfc/rfc8288):
 
 ### 17. Fluent API, Inditex Convention & JUnit Extension
 
-#### 17.1 Applying the Inditex Convention & Scoring (`openapi-standards-core`)
+#### 17.1 Applying the Inditex Convention & Scoring (`oas-shift-left-core`)
 
 ```java
 import java.util.List;
-import org.acme.openapi.rules.RequirementLevel;
-import org.acme.openapi.standards.ApiConvention;
-import org.acme.openapi.standards.OpenApiStandards;
-import org.acme.openapi.standards.ValidationScore;
-import org.acme.openapi.violations.Violation;
-import org.acme.openapi.violations.ViolationFormatter;
+import inditex.oasleft.rules.RequirementLevel;
+import inditex.oasleft.standards.ApiConvention;
+import inditex.oasleft.standards.OasShiftLeft;
+import inditex.oasleft.standards.ValidationScore;
+import inditex.oasleft.violations.Violation;
+import inditex.oasleft.violations.ViolationFormatter;
 import org.junit.jupiter.api.Test;
 
 class ApiStandardsTest {
@@ -347,7 +347,7 @@ class ApiStandardsTest {
 
     @Test
     void shouldConformToInditexConvention() {
-        OpenApiStandards.fromResource(OPENAPI_SPEC)
+        OasShiftLeft.fromResource(OPENAPI_SPEC)
                 .useInditexConvention()
                 .except("/v1/health")
                 .withJustification("Public health probe")
@@ -357,7 +357,7 @@ class ApiStandardsTest {
     @Test
     void shouldComputeInditexGradeAndExportJson() {
         var builder =
-                OpenApiStandards.fromResource(OPENAPI_SPEC)
+                OasShiftLeft.fromResource(OPENAPI_SPEC)
                         .withConvention(ApiConvention.INDITEX);
 
         // Compute 0-100 score and letter grade (A+, A, B, C, D)
@@ -373,16 +373,16 @@ class ApiStandardsTest {
 }
 ```
 
-#### 17.2 Declarative JUnit Extension (`openapi-standards-junit`)
+#### 17.2 Declarative JUnit Extension (`oas-shift-left-junit`)
 
 `@ValidateStandards` uses `ApiConvention.INDITEX` by default when no explicit category flags are specified:
 
 ```java
-import org.acme.openapi.junit.OpenApiSpec;
-import org.acme.openapi.junit.ValidateStandards;
+import inditex.oasleft.junit.OasSpec;
+import inditex.oasleft.junit.ValidateStandards;
 import org.junit.jupiter.api.Test;
 
-@OpenApiSpec(value = "/openapi.yaml", resolveReferences = true)
+@OasSpec(value = "/openapi.yaml", resolveReferences = true)
 class DeclarativeApiStandardsTest {
 
     @Test

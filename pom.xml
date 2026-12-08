@@ -5,18 +5,18 @@
          http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>org.acme</groupId>
-    <artifactId>openapi-standards-parent</artifactId>
+    <groupId>inditex.oasleft</groupId>
+    <artifactId>oas-shift-left-parent</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>OpenAPI Standards Parent</name>
-    <description>Parent POM for OpenAPI Standards validation framework</description>
+    <name>OAS&lt;&lt; Parent</name>
+    <description>Parent POM for OAS&lt;&lt; (OpenAPI Shift-Left) validation framework</description>
 
     <modules>
-        <module>openapi-standards-core</module>
-        <module>openapi-standards-junit</module>
-        <module>openapi-standards-examples</module>
+        <module>oas-shift-left-core</module>
+        <module>oas-shift-left-junit</module>
+        <module>oas-shift-left-examples</module>
     </modules>
 
     <properties>
@@ -48,13 +48,13 @@
         <dependencies>
             <!-- Internal Modules -->
             <dependency>
-                <groupId>org.acme</groupId>
-                <artifactId>openapi-standards-core</artifactId>
+                <groupId>inditex.oasleft</groupId>
+                <artifactId>oas-shift-left-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.acme</groupId>
-                <artifactId>openapi-standards-junit</artifactId>
+                <groupId>inditex.oasleft</groupId>
+                <artifactId>oas-shift-left-junit</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
