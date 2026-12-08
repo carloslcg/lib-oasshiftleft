@@ -1,124 +1,96 @@
 # `OAS<<` — Shift-Left OpenAPI Governance & Scoring for Java
 
 [![Java Version](https://img.shields.io/badge/Java-25-blue.svg)](https://openjdk.java.net/)
+[![JUnit](https://img.shields.io/badge/JUnit-6.1.3-25A162.svg)](pom.xml)
 [![Convention](https://img.shields.io/badge/Convention-Inditex%20%7C%20Manifesto-0A66C2.svg)](OPENAPI-STANDARDS-MANIFESTO.md)
-[![Rules](https://img.shields.io/badge/Rules-81%20Built--In-success.svg)](docs/RULES.md)
+[![Rules](https://img.shields.io/badge/Rules-81%20Built--In%20%2851%20Inditex%20Default%29-success.svg)](docs/RULES.md)
 [![Coverage](https://img.shields.io/badge/Coverage-%3E95%25%20Instruction%20%7C%20%3E80%25%20Branch-brightgreen.svg)](pom.xml)
 [![License: Unlicense](https://img.shields.io/badge/License-Unlicense-blue.svg)](UNLICENSE)
 
-> **Stop discovering API design violations after you open a Pull Request.**
-> Catch naming, OWASP security, pagination, and breaking-change flaws in **milliseconds inside JUnit**—before `git push`.
+> **Stop waiting for CI to tell you your OpenAPI spec failed design review.**
+> Catch REST naming, OWASP input-bound, OAuth2 security, and breaking-removal issues **in-process inside JUnit**—before `git push`.
+
+**Built as a developer safety net, not compliance police.** Zero Maven plugins. Zero Node.js. Zero CI YAML. You control the strictness (`score()`, `minGrade`, `mustOnly`, code-reviewed waivers, and custom rules).
+
+> **Stack & Prerequisites**: Pure **Java 25** · **JUnit Jupiter `6.1.3`+** · **Maven `3.9+`** · Currently **`1.0-SNAPSHOT`** (build locally with `./mvnw install` or point to your internal Maven registry once published).
 
 ---
 
-## ⚡ Why `OAS<<`? (The Cost of Waiting for CI)
+## ⚡ 2-Minute Setup
 
-Picture the typical API workflow:
-1. You design or update `openapi.yaml`.
-2. You implement the endpoints, write tests, commit, push, and open a Pull Request.
-3. **Ten minutes later**, the central **API Scoring / CI pipeline fails your PR**—flagging a `C` grade for missing `maxLength` bounds, a non-kebab-case path segment, or an undocumented `429 Retry-After` header.
-4. Now you have to context-switch back, rename paths or DTO properties, refactor code that already works, and re-push.
+Add the JUnit extension (`oas-shift-left-junit` brings in `oas-shift-left-core` transitively):
 
-### Shift Governance Left (`<<`) into Your Build
+```xml
+<!-- If not yet published to your internal Maven registry, run `./mvnw install` from this repo -->
+<dependency>
+    <groupId>inditex.oasleft</groupId>
+    <artifactId>oas-shift-left-junit</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <scope>test</scope>
+</dependency>
+```
 
-Fixing an OpenAPI contract flaw **during `./mvnw test` takes 10 seconds**. Fixing it **after implementation and PR review takes hours**.
-
-| Stage | Traditional CI / External Linter | **`OAS<<` (`oas-shift-left`)** |
-|---|---|---|
-| **When you find out** | ❌ After `git push` / PR creation | ✅ Locally in your IDE & `./mvnw test` |
-| **Feedback loop** | 🐢 Minutes (CI queue + remote scoring service) | ⚡ **In-process** inside JUnit |
-| **Toolchain required** | 📦 Node.js, Spectral CLI, or remote scoring API | ☕ **Pure Java** (zero Maven plugins, zero Node.js) |
-| **API Scoring (`A+` to `D`)** | 🔒 Locked in CI / certification server | 🏆 Local early-warning score via `.score()` |
-| **Exceptions & Waivers** | 📄 Scattered YAML ignore files | 🔍 Type-safe `.except(...).withJustification(...)` in code |
-
----
-
-## 🏆 Built-In Inditex API Scoring & Manifesto Conventions
-
-`OAS<<` brings the rules and grading model of the **[Inditex API Scoring Suite](https://inditextech.github.io/api-scoring-doc/)** and the **[OpenAPI Standards Manifesto](OPENAPI-STANDARDS-MANIFESTO.md)** directly into your Java test suite:
-
-- **81 Battle-Tested Rules** across **Structural**, **Operational**, **OWASP API Security**, **Documentation**, and **Advanced REST** (HATEOAS, Idempotency, Webhooks, Callbacks, Bulk Operations, and Cross-Version Breaking Removals).
-- **Default `ApiConvention.INDITEX` Profile (51 core rules)**: Activates Inditex REST naming (`kebab-case` paths, `camelCase` parameters/properties, no `DTO` suffixes, SemVer), OWASP input bounding (`maxLength`, `minimum`/`maximum`, `maxItems`, `additionalProperties: false`, no empty schemas), OAuth2/IANA auth hardening, and parameter/property examples. Specialized rules (HATEOAS, Webhooks, Caching, Deprecation, Breaking Changes) are opt-in.
-- **In-Process `0–100` Early-Warning Score & `A+`–`D` Grade (`ValidationScore`)**: Catch contract, naming, and OWASP issues locally before your PR hits CI API Scoring.
-
----
-
-## 🚀 Quick Start (3 Ways to Shift Left)
-
-### 1. Zero-Config JUnit Check (`oas-shift-left-junit`)
-
-`@ValidateOas` is meta-annotated with `@Test`, auto-discovers **`openapi.yml`** (falling back to **`openapi.yaml`**) from your classpath or project root, and enforces **`ApiConvention.INDITEX` by default**:
+Drop a test in `src/test/java` — `@ValidateOas` is meta-annotated with `@Test`, auto-discovers **`openapi.yml`** (falling back to **`openapi.yaml`**) from the classpath or project root, and runs the **51-rule `ApiConvention.INDITEX` default profile**:
 
 ```java
+import static org.assertj.core.api.Assertions.assertThat;
+
 import inditex.oasleft.junit.ValidateOas;
 import inditex.oasleft.standards.ValidationScore;
 import inditex.oasleft.standards.ValidationScore.Grade;
 
 class ApiContractTest {
 
-    @ValidateOas
-    void contractMeetsInditexStandardsBeforeCommit() {
-        // Zero arguments. Zero @Test boilerplate. Fails fast in IDE & ./mvnw test.
-    }
-
+    // Recommended release gate: zero MUST errors, at least Grade A, injects ValidationScore
     @ValidateOas(mustOnly = true, minGrade = Grade.A)
     void releaseGateMeetsGradeA(ValidationScore score) {
-        // Enforces zero MUST errors, Grade >= A, and injects ValidationScore / OpenAPI
+        assertThat(score.errors()).isZero();
     }
+
+    // Greenfield strict mode: zero MUST and zero SHOULD violations (100.0 / Grade A+)
+    @ValidateOas
+    void greenfieldContractMeetsAPlus() {}
 }
 ```
 
-Need a custom path? Pass it directly: `@ValidateOas("/petstore-api.yaml")`, `@ValidateOas("classpath:/api.yaml")`, or `@ValidateOas("file:specs/api.yaml")`.
+Need a custom location? Pass it directly: `@ValidateOas("/petstore-api.yaml")`, `@ValidateOas("classpath:/api.yaml")`, or `@ValidateOas("file:specs/api.yaml")`.
 
-### 2. Local API Scoring & Severity Gates (`A+` to `D`)
+---
 
-Assert your API's exact certification grade or fail only on `MUST` (error) violations while tracking `SHOULD` warnings:
+## 🪜 Adopting on an Existing (Brownfield) API
 
-```java
-import static org.assertj.core.api.Assertions.assertThat;
+Don't block your sprint with 50 legacy violations on Day 1. Ratchet quality incrementally at your team's pace (full walkthrough and snippets in the **[Adoption Guide](docs/ADOPTION-GUIDE.md)**):
 
-import inditex.oasleft.standards.ApiConvention;
-import inditex.oasleft.standards.OasShiftLeft;
-import inditex.oasleft.standards.ValidationScore.Grade;
-import org.junit.jupiter.api.Test;
+| Stage | Goal | Snippet | Behavior |
+|---|---|---|---|
+| **1. Observe** | Measure baseline without breaking builds | `OasShiftLeft.fromDefault().withConvention(INDITEX).score()` | Computes local `0–100` score & `A+`–`D` grade (or JSON via `ViolationFormatter.formatJson(score)`) without throwing. |
+| **2. Ratchet & Diff** | Stop regressions & breaking removals | `@ValidateOas(minGrade = Grade.C)` + `.detectBreakingChangesAgainstResource(...)` | Locks your current grade floor *(tolerates existing `MUST` debt while score ≥ cutoff)* and blocks removed paths, operations, schemas, or properties. |
+| **3. Block `MUST` + Waive** | Eliminate critical flaws, codify legacy debt | `@ValidateOas(mustOnly = true, minGrade = Grade.B, except = ..., justification = ...)` | Zero `MUST` errors allowed; documented waivers reviewed in PRs. |
+| **4. Release / Greenfield** | Enforce release bar | `@ValidateOas(mustOnly = true, minGrade = Grade.A)` or `@ValidateOas` | Grade `A` release gate (zero `MUST` errors) or strict `100.0` (`A+`). |
 
-class ApiScorecardTest {
+---
 
-    @Test
-    void apiMaintainsGradeA() {
-        var validator = OasShiftLeft.fromResource("/petstore-api.yaml")
-                .withConvention(ApiConvention.INDITEX);
+## 🛠️ Pragmatic by Design: Flat DSL, Auditable Waivers & Breaking Diffs
 
-        // 1. Fail build on any MUST violation
-        validator.validateMustOnly();
-
-        // 2. Assert Inditex 0–100 score and letter grade locally (D < C < B < A < A_PLUS)
-        var score = validator.score();
-        assertThat(score.grade()).isGreaterThanOrEqualTo(Grade.A);
-        assertThat(score.score()).isGreaterThanOrEqualTo(95.0);
-    }
-}
-```
-
-### 3. Fine-Grained Fluent DSL, Auditable Waivers & Breaking-Change Detection
-
-Need surgical control for a legacy endpoint or want to block accidental breaking changes between versions? Chain rules directly without repetitive `.checkX()` boilerplate:
+Some rules are **Heuristic** (7 of the 51 `INDITEX` rules, such as plural collection naming). When your domain has a legitimate exception—like `/v1/inventory` or `/v1/health`—you don't disable the whole linter. Document a surgical, PR-reviewed waiver right next to your test:
 
 ```java
 import inditex.oasleft.standards.OasShiftLeft;
 
 OasShiftLeft.fromResource("/openapi-v2.yaml")
-    .collectionsMustUsePluralNouns()
-    .pathSegmentsMustUseKebabCase()
-    .pathsMustIncludeVersion()
-    .allEndpointsRequireAuthByDefault()
-        .except("/v1/health", "/v1/metrics")
-        .withJustification("Public observability endpoints")
-    .detectBreakingChangesAgainstResource("/openapi-v1.yaml")
-    .validate();
+        .collectionsMustUsePluralNouns()
+            .except("/v1/inventory")
+            .withJustification("Uncountable domain noun")
+        .pathSegmentsMustUseKebabCase()
+        .pathsMustIncludeVersion()
+        .allEndpointsRequireAuthByDefault()
+            .except("/v1/health", "/v1/metrics")
+            .withJustification("Public observability endpoints")
+        .detectBreakingChangesAgainstResource("/openapi-v1.yaml")
+        .validate();
 ```
 
-When a rule fails, `OAS<<` throws `OasValidationException` (an `AssertionError` exposing `getScore()` and `getViolations()`) with a deterministic, severity-sorted diagnostic report right in your terminal:
+When validation fails, `OAS<<` throws `OasValidationException` (an `AssertionError` exposing `getScore()` and `getViolations()`) with deterministic, severity-sorted terminal output (`MUST` before `SHOULD`):
 
 ```text
 ❌ OAS<< Validation Violations — classpath:/openapi-v2.yaml
@@ -135,47 +107,50 @@ Description: String properties and parameters SHOULD define maxLength
 
 ---
 
-## 📦 Modules
+## ⚡ Why `OAS<<`? (Local Companion to CI API Scoring)
 
-| Module | Description | Documentation |
+`OAS<<` complements your central CI **[Inditex API Scoring](https://inditextech.github.io/api-scoring-doc/)** pipeline—bringing an in-process, Inditex-aligned early-warning scorecard into `./mvnw test` so you fix issues in seconds instead of waiting for PR review:
+
+| Dimension | Central CI / Spectral Linter | **`OAS<<` (`oas-shift-left`)** |
 |---|---|---|
-| `oas-shift-left-core` | Fluent validation DSL (`OasShiftLeft` / `StandardsBuilder`), `ApiConvention`, `ValidationScore`, and 81 rules. | [README](oas-shift-left-core/README.md) |
-| `oas-shift-left-junit` | Declarative JUnit extension (`@ValidateOas` meta-annotated with `@Test`, using `ApiConvention.INDITEX` default). | [README](oas-shift-left-junit/README.md) |
-| `oas-shift-left-examples` | Reference compliant (`A+`) and violating (`D`) OpenAPI 3.0/3.1 specs with runnable JUnit suites. | [README](oas-shift-left-examples/README.md) |
+| **When you find out** | After `git push` / PR creation | Locally in your IDE & `./mvnw test` |
+| **Feedback loop** | CI queue + remote scoring service | **In-process** inside JUnit |
+| **Toolchain required** | Node.js, Spectral CLI, or CI YAML | **Pure Java** (`<scope>test</scope>` dependency only) |
+| **Scoring (`A+` to `D`)** | Remote certification server | Local early-warning score via `.score()` *(proxy, not a 1:1 guarantee of remote CI)* |
+| **Waivers & custom rules** | Scattered YAML ignore files | Type-safe `.except(...).withJustification(...)` & `.checkCustom(...)` in Java |
+
+- **81 built-in rules**: `ApiConvention.INDITEX` (default) activates the core **51** REST, OWASP input-bound, OAuth2, and documentation rules; `ApiConvention.MANIFESTO` activates **30** baseline rules; specialized rules (HATEOAS, Webhooks, Callbacks, Bulk, Caching, Deprecation, Breaking Removals) are opt-in.
 
 ---
 
-## ⚙️ Requirements
+## 📦 Modules
 
-- **Java 25**
-- **Maven 3.9+** (or the included `./mvnw` wrapper)
-
-All dependency and plugin versions are managed centrally in the root [`pom.xml`](pom.xml).
+| Module | Description | Docs |
+|---|---|---|
+| `oas-shift-left-junit` | Declarative JUnit 6 extension (`@ValidateOas`, `mustOnly`, `minGrade`, `ValidationScore`/`OpenAPI` injection). | [JUnit README](oas-shift-left-junit/README.md) |
+| `oas-shift-left-core` | Fluent DSL (`OasShiftLeft` / `StandardsBuilder`), `ApiConvention`, `ValidationScore`, JSON export, and 81 rules. | [Core README](oas-shift-left-core/README.md) |
+| `oas-shift-left-examples` | Runnable `A+` and `D` OpenAPI 3.0/3.1 specs with JUnit suites. | [Examples README](oas-shift-left-examples/README.md) |
 
 ---
 
 ## 📖 Documentation
 
-- **[Architecture & Design](docs/ARCHITECTURE.md)** — Philosophy, module map, validation engine design, and quality gates.
-- **[OpenAPI Standards Manifesto](OPENAPI-STANDARDS-MANIFESTO.md)** — Authoritative specification of all 81 API design rules and scoring formula.
-- **[Complete Rule Reference](docs/RULES.md)** — Quick-reference catalog mapping every rule ID to `StandardsBuilder` methods.
-- **[Project Roadmap](docs/ROADMAP.md)** — Completed milestones and active priorities.
-- **[AI Assistant Guide](AGENTS.md)** — Operational workflow and coding conventions.
+### Adopt
+- **[Adoption Guide, Brownfield Cookbook & FAQ](docs/ADOPTION-GUIDE.md)** — 5-minute first test, 4-stage brownfield rollout, heuristic waivers, CI JSON export, multi-file `$ref`, and FAQ.
+- **[JUnit Extension Reference](oas-shift-left-junit/README.md)** — `@ValidateOas` mode decision matrix, category flags, and lifecycle.
+- **[Core Fluent DSL Reference](oas-shift-left-core/README.md)** — Entry points, waiver scoping, custom rules, and breaking-removal diffing.
 
----
+### Reference
+- **[Complete Rule Reference & Scoring Formula](docs/RULES.md)** — All 81 rules mapped to `INDITEX`, `MANIFESTO`, `@ValidateOas` flags, Static vs. Heuristic mode, and the exact `ValidationScore` formula.
+- **[OpenAPI Standards Manifesto](OPENAPI-STANDARDS-MANIFESTO.md)** — Authoritative specification of API design principles and rules.
 
-## 🛠️ Development & Verification
-
-```bash
-# Full build, tests, Spotless check, and JaCoCo coverage gates (>95% instruction / >80% branch)
-./mvnw verify
-
-# Apply Google Java Format (AOSP style)
-./mvnw spotless:apply
-```
+### Contribute & Maintain
+- **[Contributing Guide](CONTRIBUTING.md)** — Reporting false positives, adding rules (YAML-fixture TDD), and verification gates (`./mvnw spotless:apply && ./mvnw verify`).
+- **[Architecture & As-Built Design](docs/ARCHITECTURE.md)** — Module map, engine design, and quality gates.
+- **[Project Roadmap](docs/ROADMAP.md)** — Completed milestones and active InnerSource priorities.
 
 ---
 
 ## 📄 License
 
-This project is released into the public domain under the [Unlicense](UNLICENSE).
+Released into the public domain under the [Unlicense](UNLICENSE).
