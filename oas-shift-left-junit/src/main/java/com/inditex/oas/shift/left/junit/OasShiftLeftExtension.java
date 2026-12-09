@@ -1,16 +1,19 @@
 package com.inditex.oas.shift.left.junit;
 
 import com.inditex.oas.shift.left.rules.RequirementLevel;
+import com.inditex.oas.shift.left.rules.VersioningRules;
 import com.inditex.oas.shift.left.standards.ApiConvention;
 import com.inditex.oas.shift.left.standards.OasShiftLeft;
 import com.inditex.oas.shift.left.standards.StandardsBuilder;
 import com.inditex.oas.shift.left.standards.ValidationScore;
 import com.inditex.oas.shift.left.violations.OasValidationException;
+import com.inditex.oas.shift.left.violations.Violation;
 import com.inditex.oas.shift.left.violations.ViolationFormatter;
 import io.swagger.v3.oas.models.OpenAPI;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -109,8 +112,21 @@ public class OasShiftLeftExtension
         configureValidationRules(builder, config);
 
         var score = builder.score();
-        if (score.totalRules() == 0) {
+        if (score.totalRules() == 0 && config.baseline().isEmpty()) {
             builder.validate();
+        }
+
+        if (!config.baseline().isEmpty()) {
+            var baselineSpec = loadSpec(config.baseline(), config.resolveReferences()).getSpec();
+            var breakingViolations =
+                    new VersioningRules.BreakingChangeRule()
+                            .validate(baselineSpec, builder.getSpec());
+            if (!breakingViolations.isEmpty()) {
+                var combined = new ArrayList<Violation>(score.violations());
+                combined.addAll(breakingViolations);
+                throw new OasValidationException(
+                        combined, buildJustifications(config), score, builder.getSpecSource());
+            }
         }
 
         var standards = config.standards();
@@ -278,6 +294,7 @@ public class OasShiftLeftExtension
 
     record ResolvedConfig(
             String location,
+            String baseline,
             boolean resolveReferences,
             String[] except,
             String justification,
@@ -288,6 +305,10 @@ public class OasShiftLeftExtension
                     !primary.value().isEmpty()
                             ? primary.value()
                             : (fallback != null ? fallback.value() : "");
+            var baseline =
+                    !primary.baseline().isEmpty()
+                            ? primary.baseline()
+                            : (fallback != null ? fallback.baseline() : "");
             var resolveReferences =
                     primary.resolveReferences()
                             && (fallback == null || fallback.resolveReferences());
@@ -302,6 +323,7 @@ public class OasShiftLeftExtension
                             : (fallback != null ? fallback.justification() : "");
             return new ResolvedConfig(
                     location,
+                    baseline,
                     resolveReferences,
                     mergedExcept.toArray(String[]::new),
                     justification,

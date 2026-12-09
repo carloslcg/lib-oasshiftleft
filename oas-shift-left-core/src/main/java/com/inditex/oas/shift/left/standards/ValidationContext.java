@@ -9,9 +9,9 @@ import java.util.regex.Pattern;
 public final class ValidationContext {
 
     private final OpenAPI spec;
-    private final List<ValidationRule> rules = new ArrayList<>();
-    private final Map<ValidationRule, Set<Pattern>> exceptions = new HashMap<>();
-    private final Map<ValidationRule, String> justifications = new HashMap<>();
+    private final Map<String, ValidationRule> rulesByName = new LinkedHashMap<>();
+    private final Map<String, Set<Pattern>> exceptions = new LinkedHashMap<>();
+    private final Map<String, String> justifications = new LinkedHashMap<>();
     private final Set<Pattern> globalExceptions = new HashSet<>();
     private String globalJustification;
 
@@ -24,11 +24,11 @@ public final class ValidationContext {
     }
 
     public void addRule(ValidationRule rule) {
-        rules.add(rule);
+        rulesByName.put(rule.name(), rule);
     }
 
     public List<ValidationRule> getRules() {
-        return List.copyOf(rules);
+        return List.copyOf(rulesByName.values());
     }
 
     /**
@@ -39,7 +39,7 @@ public final class ValidationContext {
      */
     public void addException(ValidationRule rule, String pathPattern) {
         var pattern = pathPatternToRegex(pathPattern);
-        exceptions.computeIfAbsent(rule, k -> new HashSet<>()).add(pattern);
+        exceptions.computeIfAbsent(rule.name(), k -> new HashSet<>()).add(pattern);
     }
 
     /**
@@ -49,7 +49,7 @@ public final class ValidationContext {
      * @param justification Documented reason for exception
      */
     public void setJustification(ValidationRule rule, String justification) {
-        justifications.put(rule, justification);
+        justifications.put(rule.name(), justification);
     }
 
     public void addGlobalException(String pathPattern) {
@@ -71,7 +71,7 @@ public final class ValidationContext {
         if (globalExceptions.stream().anyMatch(p -> p.matcher(location).matches())) {
             return true;
         }
-        var patterns = exceptions.get(rule);
+        var patterns = exceptions.get(rule.name());
         if (patterns == null) {
             return false;
         }
@@ -86,7 +86,7 @@ public final class ValidationContext {
      * @return Justification or null if not set
      */
     public String getJustification(ValidationRule rule) {
-        return justifications.getOrDefault(rule, globalJustification);
+        return justifications.getOrDefault(rule.name(), globalJustification);
     }
 
     public Map<String, String> getJustificationsByRuleName() {
@@ -94,9 +94,7 @@ public final class ValidationContext {
         if (globalJustification != null && !globalJustification.isEmpty()) {
             byName.put("*", globalJustification);
         }
-        for (var entry : justifications.entrySet()) {
-            byName.put(entry.getKey().name(), entry.getValue());
-        }
+        byName.putAll(justifications);
         return Collections.unmodifiableMap(byName);
     }
 

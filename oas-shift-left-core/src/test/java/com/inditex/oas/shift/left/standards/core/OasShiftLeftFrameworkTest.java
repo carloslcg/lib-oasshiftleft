@@ -415,4 +415,39 @@ class OasShiftLeftFrameworkTest implements WithAssertions {
 
         assertThat(new OasValidationException(ex.getViolations()).getScore()).isNull();
     }
+
+    @Test
+    void shouldDeduplicateRulesWhenOverridingAfterConventionAndSupportCustomRuleLevels() {
+        var builder =
+                OasShiftLeft.fromResource("/fixtures/invalid-api.yaml")
+                        .withConvention(ApiConvention.INDITEX)
+                        .collectionsMustUsePluralNouns()
+                        .except("/user")
+                        .withJustification("Legacy singular endpoint");
+
+        var score = builder.score();
+        assertThat(score.totalRules()).isEqualTo(51);
+        assertThat(score.violations())
+                .noneMatch(v ->
+                        v.ruleName().equals("collectionsMustUsePluralNouns")
+                                && v.location().equals("paths./user"));
+
+        var shouldCustomScore =
+                OasShiftLeft.from(new OpenAPI())
+                        .checkCustom(
+                                "customWarningRule",
+                                RequirementLevel.SHOULD,
+                                spec ->
+                                        List.of(
+                                                new Violation(
+                                                        "customWarningRule",
+                                                        "Custom warning",
+                                                        "info",
+                                                        "actual",
+                                                        "expected",
+                                                        "suggestion")))
+                        .score();
+        assertThat(shouldCustomScore.errors()).isZero();
+        assertThat(shouldCustomScore.warnings()).isEqualTo(1);
+    }
 }
