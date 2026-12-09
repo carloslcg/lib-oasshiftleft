@@ -1,0 +1,26 @@
+AGENTS.md
+  h_15058bfea153ec 49
+OPENAPI-STANDARDS-MANIFESTO.md
+  h_15058bfea153ec 3,5,7,15,20,32,34,41,46,60,62,88,90-92,99-100,103-106,110,112-114,116-119,123-125,127-137,144-146,152-171,176,178-182,192-195,199,201-205,209,211,215,217,221,223-227,231,233-236,240,243-245,251,253-261,265,267-268,272,274,280,282-289,297-298,305-307,313-315,321-324,328,330,332,337,339,349,351,358,361-364,378,392-393,416,428-429
+README.md
+  h_15058bfea153ec 7,15-16,77
+docs/ARCHITECTURE.md
+  h_15058bfea153ec 22,33
+docs/ROADMAP.md
+  h_15058bfea153ec 11
+docs/RULES.md
+  h_15058bfea153ec 3,13,15,20-48,52,64-67,72-74,79-90,94,99-109,113,122-124
+openapi-standards-core/src/test/java/org/acme/openapi/standards/core/ManifestoDocumentComplianceTest.java
+  h_15058bfea153ec 13,19,22,25,29-37,39,43,51-52,70,72,76-79,83,89-90,116,121,155-157
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "261f3f016e4442b1b6737d89ed1fd28ee6d35415",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}

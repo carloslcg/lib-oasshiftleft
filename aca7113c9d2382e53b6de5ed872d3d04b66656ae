@@ -1,0 +1,89 @@
+openapi-standards-core/src/main/java/org/acme/openapi/rules/BulkOperationsRules.java
+  s_f5d7b13b418f68::t_bec5431ce1ab22 33-37,107-117,173-180,255-262
+openapi-standards-core/src/main/java/org/acme/openapi/rules/CachingRules.java
+  s_f5d7b13b418f68::t_3456297d9a57c6 32-36,98-111,199-203,278-285,326-329
+openapi-standards-core/src/main/java/org/acme/openapi/rules/CallbackRules.java
+  s_f5d7b13b418f68::t_62953fd09b8348 77-80,82-86,88-90,119-141
+openapi-standards-core/src/main/java/org/acme/openapi/rules/ContentNegotiationRules.java
+  s_f5d7b13b418f68::t_3dbc02a5830b7e 32-38,52-57
+openapi-standards-core/src/main/java/org/acme/openapi/rules/CorsRules.java
+  s_f5d7b13b418f68::t_e89addfb6a05bb 33-41,54-56
+openapi-standards-core/src/main/java/org/acme/openapi/rules/DeprecationRules.java
+  s_f5d7b13b418f68::t_e01b0daba34cef 33-39,111-117,190-196
+openapi-standards-core/src/main/java/org/acme/openapi/rules/FilteringRules.java
+  s_f5d7b13b418f68::t_a2f4b979b59487 100-112,137-142
+openapi-standards-core/src/main/java/org/acme/openapi/rules/HateoasRules.java
+  s_f5d7b13b418f68::t_37c78923cd93f7 34-53,131-146,162-167,230-242,245-247
+openapi-standards-core/src/main/java/org/acme/openapi/rules/IdempotencyRules.java
+  s_f5d7b13b418f68::t_febc7131d31c65 32-37,50-52,92-102,133-137,162-166,184-186
+openapi-standards-core/src/main/java/org/acme/openapi/rules/PaginationRules.java
+  s_f5d7b13b418f68::t_e29f8bb24ce12e 33-37,151-155,241-245,306-310
+openapi-standards-core/src/main/java/org/acme/openapi/rules/QueryParameterRules.java
+  s_f5d7b13b418f68::t_9fb20d24245827 43-57,106-115,141-147,160-194,220-226,324-330
+openapi-standards-core/src/main/java/org/acme/openapi/rules/RateLimitingRules.java
+  s_f5d7b13b418f68::t_971387d6b0b33f 33-39,53-57,133-139
+openapi-standards-core/src/main/java/org/acme/openapi/rules/ResourceNamingRules.java
+  s_f5d7b13b418f68::t_ec42674d8b5da0 66-69
+openapi-standards-core/src/main/java/org/acme/openapi/rules/SortingRules.java
+  s_f5d7b13b418f68::t_42392e6de2287a 31-35,52-54
+openapi-standards-core/src/main/java/org/acme/openapi/rules/WebhookRules.java
+  s_f5d7b13b418f68::t_3084e285717ef1 84-87,89-92,94-108
+openapi-standards-core/src/test/java/org/acme/openapi/rules/BreakingChangesTest.java
+  s_f5d7b13b418f68::t_fe89619f8c9e38 35-37
+openapi-standards-core/src/test/java/org/acme/openapi/standards/advanced/BulkOperationsRulesTest.java
+  s_f5d7b13b418f68::t_b013af386be24f 26-30,47-51,68-72,89-93
+openapi-standards-core/src/test/java/org/acme/openapi/standards/advanced/CallbackRulesTest.java
+  s_f5d7b13b418f68::t_317f43b69d1442 45-49,65-67,83-85,107-111,117-121,127-131,168-173
+openapi-standards-core/src/test/java/org/acme/openapi/standards/advanced/FilteringRulesTest.java
+  s_f5d7b13b418f68::t_5a1bfdff42348a 44-48,97-98,114-117,133-134,166-169,193-197,203-207,226-232
+openapi-standards-core/src/test/java/org/acme/openapi/standards/advanced/HateoasRulesTest.java
+  s_f5d7b13b418f68::t_90df7ff388dfc9 26-30,47-51,68-72
+openapi-standards-core/src/test/java/org/acme/openapi/standards/advanced/IdempotencyRulesTest.java
+  s_f5d7b13b418f68::t_3d8ad84d2eaaa5 26-30,47-51,68-72
+openapi-standards-core/src/test/java/org/acme/openapi/standards/advanced/WebhookRulesTest.java
+  s_f5d7b13b418f68::t_1785bb7332cdcf 45-49,104-108,115-119,125-129,148-153
+openapi-standards-core/src/test/java/org/acme/openapi/standards/core/EmptySpecEdgeCasesTest.java
+  s_f5d7b13b418f68::t_92485b2285abff 26-35,42-50,57-63,73-82,102-106,113-117,126-130,139-164
+openapi-standards-core/src/test/java/org/acme/openapi/standards/core/ExceptionHandlingTest.java
+  s_f5d7b13b418f68::t_22a57ea3e98e02 27-32,39-44,51-55,64-70,79-85,92-104,138-146,153-160
+openapi-standards-core/src/test/java/org/acme/openapi/standards/core/OpenApiStandardsFrameworkTest.java
+  s_f5d7b13b418f68::t_86dba58d574b69 21-35,40-54,80-86,91-109
+openapi-standards-core/src/test/java/org/acme/openapi/standards/integration/Phase6IntegrationTest.java
+  s_f5d7b13b418f68::t_8a2f2b9a0066be 45-49,52-56,59-63
+openapi-standards-core/src/test/java/org/acme/openapi/standards/operational/CachingRulesTest.java
+  s_f5d7b13b418f68::t_57eb98f7387e0e 45-49,119-123,165-169,176-180,213-215,231-233,239-243,278-288,307-312
+openapi-standards-core/src/test/java/org/acme/openapi/standards/operational/ContentNegotiationRulesTest.java
+  s_f5d7b13b418f68::t_84f0c5b64edc4a 46-50,104-108,115-119,139-144
+openapi-standards-core/src/test/java/org/acme/openapi/standards/operational/DeprecationRulesTest.java
+  s_f5d7b13b418f68::t_1935cb0c93c220 46-50,113-117,161-165,215-223,243-248,255-263
+openapi-standards-core/src/test/java/org/acme/openapi/standards/operational/RateLimitingRulesTest.java
+  s_f5d7b13b418f68::t_fdf85af156f436 46-50,94-98,161-167,187-192
+openapi-standards-core/src/test/java/org/acme/openapi/standards/security/CorsRulesTest.java
+  s_f5d7b13b418f68::t_2f675ffc7afb89 45-49,104-108,115-119,126-130,149-155
+openapi-standards-core/src/test/java/org/acme/openapi/standards/structural/QueryParameterRulesTest.java
+  s_f5d7b13b418f68::t_6b5f7d1b897bd6 47-51,68-71,115-119,164-168,233-237,310-320,340-345,352-362
+openapi-standards-core/src/test/java/org/acme/openapi/standards/structural/ResourceNamingRulesTest.java
+  s_f5d7b13b418f68::t_a0fd480fd9771b 125-130,147-151,181-183
+openapi-standards-core/src/test/java/org/acme/openapi/standards/structural/ResourceNestingRulesTest.java
+  s_f5d7b13b418f68::t_82bffe24f48be1 108-112,143-147
+openapi-standards-examples/src/test/java/examples/EcommerceApiExampleTest.java
+  s_f5d7b13b418f68::t_714409c61d1349 106-114
+openapi-standards-junit5/src/main/java/org/acme/openapi/junit5/OpenApiStandardsExtension.java
+  s_f5d7b13b418f68::t_515440a2cd6ddb 252-260,271-279
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "aca7113c9d2382e53b6de5ed872d3d04b66656ae",
+  "prompts": {},
+  "sessions": {
+    "s_f5d7b13b418f68": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dae0b496effevl92N14bW5skAs",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}

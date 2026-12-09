@@ -1,0 +1,22 @@
+README.md
+  h_15058bfea153ec 1-5,7,9,11,110-115
+docs/assets/oas-wordmark-dark.svg
+  h_15058bfea153ec 1-11
+docs/assets/oas-wordmark-light.svg
+  h_15058bfea153ec 1-11
+docs/assets/shift-left-loop-dark.svg
+  h_15058bfea153ec 1-98
+docs/assets/shift-left-loop-light.svg
+  h_15058bfea153ec 1-98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "701cbb5c39f50e738a55c00c32f95c19b3233efb",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}

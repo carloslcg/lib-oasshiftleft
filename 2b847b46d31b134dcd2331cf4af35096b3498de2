@@ -1,0 +1,27 @@
+openapi-standards-core/src/main/java/org/acme/openapi/rules/DocumentationRules.java
+  s_f5d7b13b418f68::t_d0ae218dd260ec 395-542
+openapi-standards-core/src/main/java/org/acme/openapi/rules/QueryParameterRules.java
+  s_f5d7b13b418f68::t_b7cd1652441022 421-481
+openapi-standards-core/src/main/java/org/acme/openapi/rules/SchemaRules.java
+  s_f5d7b13b418f68::t_6f622cc44eedbe 12,242-339
+openapi-standards-core/src/main/java/org/acme/openapi/rules/VersioningRules.java
+  s_f5d7b13b418f68::t_23e181e748515f 184-221
+openapi-standards-core/src/test/java/org/acme/openapi/standards/structural/InditexNamingAndExamplesRulesTest.java
+  s_f5d7b13b418f68::t_e1ecc909f96811 1-200
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2b847b46d31b134dcd2331cf4af35096b3498de2",
+  "prompts": {},
+  "sessions": {
+    "s_f5d7b13b418f68": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dae0b496effevl92N14bW5skAs",
+        "model": "gemini-4-argon"
+      },
+      "human_author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}

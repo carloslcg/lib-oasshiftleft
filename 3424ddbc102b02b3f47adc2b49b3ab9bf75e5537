@@ -1,0 +1,19 @@
+oas-shift-left-examples/src/test/java/examples/EcommerceApiExampleTest.java
+  s_f5d7b13b418f68::t_c8a9044aab18d4 97,110-113
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "3424ddbc102b02b3f47adc2b49b3ab9bf75e5537",
+  "prompts": {},
+  "sessions": {
+    "s_f5d7b13b418f68": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dae0b496effevl92N14bW5skAs",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}

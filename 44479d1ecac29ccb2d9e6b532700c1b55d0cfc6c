@@ -1,0 +1,14 @@
+.github/workflows/maven-deploy-snapshot.yml
+  h_15058bfea153ec 1-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "44479d1ecac29ccb2d9e6b532700c1b55d0cfc6c",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}

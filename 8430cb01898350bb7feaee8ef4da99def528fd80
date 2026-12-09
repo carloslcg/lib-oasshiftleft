@@ -1,0 +1,21 @@
+openapi-standards-examples/src/test/java/examples/EcommerceApiExampleTest.java
+  s_f5d7b13b418f68::t_c6f1df069d2902 38-40,73-80,90-111,131-132,140,143-149,152-158,161-164,167-171,174-176,179-181,184-185,198-207,210-211,215-219,221-222,226-227
+openapi-standards-examples/src/test/java/examples/JUnit5ExtensionExampleTest.java
+  s_f5d7b13b418f68::t_a39ea8a695f545 28-30,45,53-54,72,82,92,112-113,124,141,148,163,172,190,204,215,237,248,259
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8430cb01898350bb7feaee8ef4da99def528fd80",
+  "prompts": {},
+  "sessions": {
+    "s_f5d7b13b418f68": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dae0b496effevl92N14bW5skAs",
+        "model": "gemini-4-argon"
+      },
+      "human_author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}

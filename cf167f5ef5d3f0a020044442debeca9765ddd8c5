@@ -1,0 +1,21 @@
+openapi-standards-core/src/test/java/org/acme/openapi/standards/operational/ErrorFormatStandardsTest.java
+  s_f5d7b13b418f68::t_e6162a93c744d8 4,7-17,90-119
+openapi-standards-core/src/test/java/org/acme/openapi/standards/operational/RateLimitingRulesTest.java
+  s_f5d7b13b418f68::t_1d9e1931504e41 7-13,201-227
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "cf167f5ef5d3f0a020044442debeca9765ddd8c5",
+  "prompts": {},
+  "sessions": {
+    "s_f5d7b13b418f68": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dae0b496effevl92N14bW5skAs",
+        "model": "gemini-4-argon"
+      },
+      "human_author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}

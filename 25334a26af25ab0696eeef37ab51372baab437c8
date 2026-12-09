@@ -1,0 +1,21 @@
+oas-shift-left-examples/src/test/java/examples/JUnitExtensionExampleTest.java
+  s_f5d7b13b418f68::t_a0d44e01ee2ac0 5,11-12,14-16,18,24-33,36-37,47,54,57,63,69,77,80-81,90-91,101-103,105-106,111-112,119,122,128-129,138,146,149-150,160,166
+oas-shift-left-junit/src/main/java/inditex/oasleft/junit/ValidateOas.java
+  s_f5d7b13b418f68::t_1439bd053f0c18 8-9,12,14-15,18,20-22,27-28,31-38,46-48,51-53,55-60,62-67,81,88,103-104,106,111-112,119,126
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "25334a26af25ab0696eeef37ab51372baab437c8",
+  "prompts": {},
+  "sessions": {
+    "s_f5d7b13b418f68": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dae0b496effevl92N14bW5skAs",
+        "model": "gemini-4-argon"
+      },
+      "human_author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}

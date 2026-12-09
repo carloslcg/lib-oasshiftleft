@@ -1,0 +1,39 @@
+openapi-standards-examples/src/test/java/examples/JUnit5ExtensionExampleTest.java
+  s_f5d7b13b418f68::t_4156de665f1a4e 262-277
+openapi-standards-core/src/main/java/org/acme/openapi/rules/SchemaRules.java
+  h_15058bfea153ec 138-139
+  s_f5d7b13b418f68::t_b229c11df670ab 9,39-45,50,55,66,81,97-98,105,112-113,119,126-128,131,136-137,140-141,144
+openapi-standards-core/src/test/java/org/acme/openapi/standards/structural/SchemaDefinitionRulesTest.java
+  h_15058bfea153ec 58
+openapi-standards-examples/src/test/java/examples/EcommerceApiExampleTest.java
+  h_15058bfea153ec 10,85,87-110,114-117
+openapi-standards-examples/src/test/java/examples/PetstoreApiStandardsTest.java
+  h_15058bfea153ec 4-5,7,34-35,207-219
+openapi-standards-examples/src/test/resources/ecommerce-api-violations.yaml
+  h_15058bfea153ec 66-78,82-102,111-116,171-176,190-195
+openapi-standards-examples/src/test/resources/petstore-api.yaml
+  h_15058bfea153ec 9-12,31,39-40,45,50,58,62,73-90,152,156-158
+openapi-standards-junit5/src/main/java/org/acme/openapi/junit5/OpenApiStandardsExtension.java
+  h_15058bfea153ec 174
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2dbc87971e3751fa03ef3c1aad7482ae8533ea42",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  },
+  "sessions": {
+    "s_f5d7b13b418f68": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dae0b496effevl92N14bW5skAs",
+        "model": "gemini-4-argon"
+      },
+      "human_author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}

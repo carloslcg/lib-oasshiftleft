@@ -1,0 +1,694 @@
+.gitattributes
+  h_15058bfea153ec 1-69
+.github/FUNDING.yml
+  h_15058bfea153ec 1
+.github/workflows/maven-build.yml
+  h_15058bfea153ec 1-18
+.gitignore
+  h_15058bfea153ec 1-118
+.java-version
+  h_15058bfea153ec 1
+.mvn/jvm.config
+  h_15058bfea153ec 1
+.mvn/maven.config
+  h_15058bfea153ec 1-3
+.mvn/wrapper/maven-wrapper.properties
+  h_15058bfea153ec 1-3
+AGENTS.md
+  h_15058bfea153ec 1-49
+OPENAPI-STANDARDS-MANIFESTO.md
+  h_15058bfea153ec 1-1298
+PROJECT-BLUEPRINT.md
+  h_15058bfea153ec 1-109
+README.md
+  h_15058bfea153ec 1-421
+UNLICENSE
+  h_15058bfea153ec 1-24
+docs/design/junit5-extension.md
+  h_15058bfea153ec 1-2026
+docs/design/result-type.md
+  h_15058bfea153ec 1-1255
+docs/design/sdk-generator.md
+  h_15058bfea153ec 1-3755
+docs/project-status.md
+  h_15058bfea153ec 1-422
+docs/roadmap/clean-code.md
+  h_15058bfea153ec 1-84
+docs/roadmap/jacoco-integration.md
+  h_15058bfea153ec 1-86
+docs/roadmap/pom-refactoring.md
+  h_15058bfea153ec 1-97
+docs/roadmap/sdk-next-steps.md
+  h_15058bfea153ec 1-459
+docs/roadmap/var-adoption.md
+  h_15058bfea153ec 1-59
+mvnw
+  h_15058bfea153ec 1-295
+mvnw.cmd
+  h_15058bfea153ec 1-189
+openapi-sdk-generator-core/pom.xml
+  h_15058bfea153ec 1-89
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/ManifestoJavaGenerator.java
+  h_15058bfea153ec 1-151
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/AuthenticationDetector.java
+  h_15058bfea153ec 1-119
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/AuthenticationPattern.java
+  h_15058bfea153ec 1-58
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/DocumentationAnalyzer.java
+  h_15058bfea153ec 1-236
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/DocumentationQuality.java
+  h_15058bfea153ec 1-62
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/ETagDetector.java
+  h_15058bfea153ec 1-136
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/ETagPattern.java
+  h_15058bfea153ec 1-66
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/ErrorSchema.java
+  h_15058bfea153ec 1-68
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/ErrorSchemaDetector.java
+  h_15058bfea153ec 1-157
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/ManifestoAnalyzer.java
+  h_15058bfea153ec 1-94
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/ManifestoPatterns.java
+  h_15058bfea153ec 1-89
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/PaginationDetector.java
+  h_15058bfea153ec 1-169
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/PaginationPattern.java
+  h_15058bfea153ec 1-69
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/RateLimitDetector.java
+  h_15058bfea153ec 1-136
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/RateLimitPattern.java
+  h_15058bfea153ec 1-56
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/ResourceNamingDetector.java
+  h_15058bfea153ec 1-163
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/ResourceNamingPatterns.java
+  h_15058bfea153ec 1-37
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/UriConventionDetector.java
+  h_15058bfea153ec 1-170
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/UriConventions.java
+  h_15058bfea153ec 1-40
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/VersioningDetector.java
+  h_15058bfea153ec 1-95
+openapi-sdk-generator-core/src/main/java/org/acme/openapi/generator/analyzer/VersioningPattern.java
+  h_15058bfea153ec 1-63
+openapi-sdk-generator-core/src/main/resources/META-INF/services/org.openapitools.codegen.CodegenConfig
+  h_15058bfea153ec 1
+openapi-sdk-generator-core/src/main/resources/manifesto-java/ApiClient.mustache
+  h_15058bfea153ec 1-958
+openapi-sdk-generator-core/src/main/resources/manifesto-java/Configuration.mustache
+  h_15058bfea153ec 1-30
+openapi-sdk-generator-core/src/main/resources/manifesto-java/JavaTimeFormatter.mustache
+  h_15058bfea153ec 1-53
+openapi-sdk-generator-core/src/main/resources/manifesto-java/Pair.mustache
+  h_15058bfea153ec 1-46
+openapi-sdk-generator-core/src/main/resources/manifesto-java/RFC3339DateFormat.mustache
+  h_15058bfea153ec 1-47
+openapi-sdk-generator-core/src/main/resources/manifesto-java/ServerConfiguration.mustache
+  h_15058bfea153ec 1-61
+openapi-sdk-generator-core/src/main/resources/manifesto-java/ServerVariable.mustache
+  h_15058bfea153ec 1-26
+openapi-sdk-generator-core/src/main/resources/manifesto-java/StringUtil.mustache
+  h_15058bfea153ec 1-72
+openapi-sdk-generator-core/src/main/resources/manifesto-java/api.mustache
+  h_15058bfea153ec 1-265
+openapi-sdk-generator-core/src/main/resources/manifesto-java/apiException.mustache
+  h_15058bfea153ec 1-91
+openapi-sdk-generator-core/src/main/resources/manifesto-java/api_doc.mustache
+  h_15058bfea153ec 1-57
+openapi-sdk-generator-core/src/main/resources/manifesto-java/api_test.mustache
+  h_15058bfea153ec 1-28
+openapi-sdk-generator-core/src/main/resources/manifesto-java/auth/ApiKeyAuth.mustache
+  h_15058bfea153ec 1-66
+openapi-sdk-generator-core/src/main/resources/manifesto-java/auth/Authentication.mustache
+  h_15058bfea153ec 1-19
+openapi-sdk-generator-core/src/main/resources/manifesto-java/beanValidation.mustache
+  h_15058bfea153ec 1
+openapi-sdk-generator-core/src/main/resources/manifesto-java/deprecatedVarAnnotation.mustache
+  h_15058bfea153ec 1
+openapi-sdk-generator-core/src/main/resources/manifesto-java/errorRecord.mustache
+  h_15058bfea153ec 1-85
+openapi-sdk-generator-core/src/main/resources/manifesto-java/generatedAnnotation.mustache
+  h_15058bfea153ec 1
+openapi-sdk-generator-core/src/main/resources/manifesto-java/licenseInfo.mustache
+  h_15058bfea153ec 1-11
+openapi-sdk-generator-core/src/main/resources/manifesto-java/model.mustache
+  h_15058bfea153ec 1-68
+openapi-sdk-generator-core/src/main/resources/manifesto-java/model_doc.mustache
+  h_15058bfea153ec 1-13
+openapi-sdk-generator-core/src/main/resources/manifesto-java/pojo.mustache
+  h_15058bfea153ec 1-14
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/EndToEndIntegrationTest.java
+  h_15058bfea153ec 1-218
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/ManifestoComplianceIT.java
+  h_15058bfea153ec 1-461
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/ManifestoJavaGeneratorIntegrationTest.java
+  h_15058bfea153ec 1-275
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/ManifestoJavaGeneratorTest.java
+  h_15058bfea153ec 1-62
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/PetstoreSdkGenerationIT.java
+  h_15058bfea153ec 1-146
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/ResultTypeIntegrationTest.java
+  h_15058bfea153ec 1-367
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/analyzer/AuthenticationDetectorTest.java
+  h_15058bfea153ec 1-171
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/analyzer/DocumentationAnalyzerTest.java
+  h_15058bfea153ec 1-230
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/analyzer/ETagDetectorTest.java
+  h_15058bfea153ec 1-316
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/analyzer/ErrorSchemaDetectorTest.java
+  h_15058bfea153ec 1-177
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/analyzer/PaginationDetectorTest.java
+  h_15058bfea153ec 1-189
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/analyzer/RateLimitDetectorTest.java
+  h_15058bfea153ec 1-263
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/analyzer/ResourceNamingDetectorTest.java
+  h_15058bfea153ec 1-151
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/analyzer/UriConventionDetectorTest.java
+  h_15058bfea153ec 1-148
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/analyzer/VersioningDetectorTest.java
+  h_15058bfea153ec 1-156
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/fixtures/FixtureGenerator.java
+  h_15058bfea153ec 1-178
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/templates/ApiClientTemplateTest.java
+  h_15058bfea153ec 1-43
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/templates/ApiDocTemplateTest.java
+  h_15058bfea153ec 1-40
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/templates/ApiTestTemplateTest.java
+  h_15058bfea153ec 1-39
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/templates/FixtureGenerator.java
+  h_15058bfea153ec 1-228
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/templates/ModelDocTemplateTest.java
+  h_15058bfea153ec 1-43
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/templates/ModelTemplateTest.java
+  h_15058bfea153ec 1-43
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/templates/TemplateTest.java
+  h_15058bfea153ec 1-271
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/templates/TemplateType.java
+  h_15058bfea153ec 1-63
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/templates/manifesto/DocumentationComplianceTest.java
+  h_15058bfea153ec 1-170
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/templates/manifesto/OperationalComplianceTest.java
+  h_15058bfea153ec 1-324
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/templates/manifesto/SecurityComplianceTest.java
+  h_15058bfea153ec 1-193
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/templates/manifesto/StructuralComplianceTest.java
+  h_15058bfea153ec 1-267
+openapi-sdk-generator-core/src/test/java/org/acme/openapi/generator/util/CompilationTestUtil.java
+  h_15058bfea153ec 1-237
+openapi-sdk-generator-core/src/test/resources/fixtures/manifesto-compliant/api.yaml
+  h_15058bfea153ec 1-544
+openapi-sdk-generator-core/src/test/resources/fixtures/minimal-api/manifesto-java/docs/DefaultApi.md
+  h_15058bfea153ec 1-38
+openapi-sdk-generator-core/src/test/resources/fixtures/minimal-api/manifesto-java/docs/HealthStatus.md
+  h_15058bfea153ec 1-7
+openapi-sdk-generator-core/src/test/resources/fixtures/minimal-api/manifesto-java/invalidPackageName/DefaultApi.java
+  h_15058bfea153ec 1-133
+openapi-sdk-generator-core/src/test/resources/fixtures/minimal-api/manifesto-java/invalidPackageName/HealthStatus.java
+  h_15058bfea153ec 1-30
+openapi-sdk-generator-core/src/test/resources/fixtures/minimal-api/manifesto-java/test/invalidPackageName/DefaultApiTest.java
+  h_15058bfea153ec 1-35
+openapi-sdk-generator-core/src/test/resources/fixtures/petstore-simple/manifesto-java/docs/Error.md
+  h_15058bfea153ec 1-7
+openapi-sdk-generator-core/src/test/resources/fixtures/petstore-simple/manifesto-java/docs/Pet.md
+  h_15058bfea153ec 1-7
+openapi-sdk-generator-core/src/test/resources/fixtures/petstore-simple/manifesto-java/docs/PetsApi.md
+  h_15058bfea153ec 1-115
+openapi-sdk-generator-core/src/test/resources/fixtures/petstore-simple/manifesto-java/invalidPackageName/Error.java
+  h_15058bfea153ec 1-39
+openapi-sdk-generator-core/src/test/resources/fixtures/petstore-simple/manifesto-java/invalidPackageName/Pet.java
+  h_15058bfea153ec 1-43
+openapi-sdk-generator-core/src/test/resources/fixtures/petstore-simple/manifesto-java/invalidPackageName/PetsApi.java
+  h_15058bfea153ec 1-310
+openapi-sdk-generator-core/src/test/resources/fixtures/petstore-simple/manifesto-java/test/invalidPackageName/PetsApiTest.java
+  h_15058bfea153ec 1-55
+openapi-sdk-generator-core/src/test/resources/openapi-specs/minimal-api.yaml
+  h_15058bfea153ec 1-38
+openapi-sdk-generator-core/src/test/resources/openapi-specs/petstore-simple.yaml
+  h_15058bfea153ec 1-148
+openapi-sdk-runtime-java/pom.xml
+  h_15058bfea153ec 1-58
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/ApiClient.java
+  h_15058bfea153ec 1-282
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/CreatedResponse.java
+  h_15058bfea153ec 1-113
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/ETagResponse.java
+  h_15058bfea153ec 1-106
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/RateLimitInfo.java
+  h_15058bfea153ec 1-154
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/exceptions/ApiError.java
+  h_15058bfea153ec 1-137
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/exceptions/ApiException.java
+  h_15058bfea153ec 1-135
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/exceptions/AuthenticationException.java
+  h_15058bfea153ec 1-49
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/exceptions/AuthorizationException.java
+  h_15058bfea153ec 1-49
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/exceptions/ErrorResponseParser.java
+  h_15058bfea153ec 1-248
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/exceptions/NotFoundException.java
+  h_15058bfea153ec 1-49
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/exceptions/RateLimitExceededException.java
+  h_15058bfea153ec 1-132
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/exceptions/ServerErrorException.java
+  h_15058bfea153ec 1-94
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/exceptions/ValidationException.java
+  h_15058bfea153ec 1-54
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/http/ApacheHttpClientProvider.java
+  h_15058bfea153ec 1-256
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/http/HttpClient.java
+  h_15058bfea153ec 1-87
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/http/HttpClientConfig.java
+  h_15058bfea153ec 1-140
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/http/HttpClientProvider.java
+  h_15058bfea153ec 1-121
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/http/HttpRequest.java
+  h_15058bfea153ec 1-70
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/http/HttpResponse.java
+  h_15058bfea153ec 1-97
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/http/JavaHttpClient.java
+  h_15058bfea153ec 1-251
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/http/JavaHttpClientProvider.java
+  h_15058bfea153ec 1-74
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/http/OkHttpClientProvider.java
+  h_15058bfea153ec 1-202
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/http/RateLimitInterceptor.java
+  h_15058bfea153ec 1-151
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/http/RequestInterceptor.java
+  h_15058bfea153ec 1-43
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/http/ResponseInterceptor.java
+  h_15058bfea153ec 1-41
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/http/RetryPolicy.java
+  h_15058bfea153ec 1-227
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/http/RetryableHttpClient.java
+  h_15058bfea153ec 1-194
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/parser/ResultParser.java
+  h_15058bfea153ec 1-340
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/result/AuthenticationError.java
+  h_15058bfea153ec 1-187
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/result/AuthorizationError.java
+  h_15058bfea153ec 1-186
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/result/ClientError.java
+  h_15058bfea153ec 1-190
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/result/ErrorResult.java
+  h_15058bfea153ec 1-87
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/result/NotFound.java
+  h_15058bfea153ec 1-185
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/result/RateLimitExceeded.java
+  h_15058bfea153ec 1-261
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/result/Result.java
+  h_15058bfea153ec 1-229
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/result/ServerError.java
+  h_15058bfea153ec 1-256
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/result/Success.java
+  h_15058bfea153ec 1-150
+openapi-sdk-runtime-java/src/main/java/org/acme/openapi/runtime/result/ValidationError.java
+  h_15058bfea153ec 1-276
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/ApiClientTest.java
+  h_15058bfea153ec 1-100
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/RateLimitInfoTest.java
+  h_15058bfea153ec 1-80
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/RateLimitParsingTest.java
+  h_15058bfea153ec 1-47
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/ResponseModelTest.java
+  h_15058bfea153ec 1-43
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/exceptions/ApiExceptionTest.java
+  h_15058bfea153ec 1-103
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/exceptions/ErrorResponseParserTest.java
+  h_15058bfea153ec 1-74
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/exceptions/RateLimitExceededExceptionTest.java
+  h_15058bfea153ec 1-52
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/http/ApacheHttpClientAdapterTest.java
+  h_15058bfea153ec 1-57
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/http/HttpClientConfigTest.java
+  h_15058bfea153ec 1-110
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/http/HttpClientProviderTest.java
+  h_15058bfea153ec 1-165
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/http/HttpModelTest.java
+  h_15058bfea153ec 1-76
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/http/JavaHttpClientIntegrationTest.java
+  h_15058bfea153ec 1-62
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/http/JavaHttpClientProviderTest.java
+  h_15058bfea153ec 1-118
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/http/JavaHttpClientTest.java
+  h_15058bfea153ec 1-45
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/http/OkHttpClientAdapterTest.java
+  h_15058bfea153ec 1-63
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/http/RateLimitInterceptorTest.java
+  h_15058bfea153ec 1-58
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/http/RetryAfterTest.java
+  h_15058bfea153ec 1-122
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/http/RetryTest.java
+  h_15058bfea153ec 1-120
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/parser/ResultParserTest.java
+  h_15058bfea153ec 1-142
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/result/ErrorResultInterfaceTest.java
+  h_15058bfea153ec 1-146
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/result/ResultTest.java
+  h_15058bfea153ec 1-195
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/result/SuccessTest.java
+  h_15058bfea153ec 1-439
+openapi-sdk-runtime-java/src/test/java/org/acme/openapi/runtime/result/ValidationErrorTest.java
+  h_15058bfea153ec 1-435
+openapi-standards-cli/.openapi-standards-example.yaml
+  h_15058bfea153ec 1-72
+openapi-standards-cli/README.md
+  h_15058bfea153ec 1-532
+openapi-standards-cli/pom.xml
+  h_15058bfea153ec 1-101
+openapi-standards-cli/src/main/java/org/acme/openapi/cli/OpenApiStandardsCli.java
+  h_15058bfea153ec 1-44
+openapi-standards-cli/src/main/java/org/acme/openapi/cli/ValidateCommand.java
+  h_15058bfea153ec 1-291
+openapi-standards-cli/src/main/java/org/acme/openapi/cli/config/ConfigLoader.java
+  h_15058bfea153ec 1-155
+openapi-standards-cli/src/main/java/org/acme/openapi/cli/config/ValidationConfig.java
+  h_15058bfea153ec 1-80
+openapi-standards-cli/src/main/java/org/acme/openapi/cli/formatters/HtmlFormatter.java
+  h_15058bfea153ec 1-335
+openapi-standards-cli/src/main/java/org/acme/openapi/cli/formatters/JsonFormatter.java
+  h_15058bfea153ec 1-50
+openapi-standards-cli/src/main/java/org/acme/openapi/cli/formatters/TextFormatter.java
+  h_15058bfea153ec 1-134
+openapi-standards-cli/src/main/java/org/acme/openapi/cli/formatters/ViolationFormatter.java
+  h_15058bfea153ec 1-17
+openapi-standards-cli/src/test/java/org/acme/openapi/cli/OpenApiStandardsCliTest.java
+  h_15058bfea153ec 1-40
+openapi-standards-cli/src/test/java/org/acme/openapi/cli/ValidateCommandTest.java
+  h_15058bfea153ec 1-159
+openapi-standards-cli/src/test/java/org/acme/openapi/cli/config/ConfigLoaderTest.java
+  h_15058bfea153ec 1-101
+openapi-standards-cli/src/test/java/org/acme/openapi/cli/config/ValidationConfigTest.java
+  h_15058bfea153ec 1-79
+openapi-standards-cli/src/test/java/org/acme/openapi/cli/formatters/FormatterTest.java
+  h_15058bfea153ec 1-66
+openapi-standards-cli/src/test/resources/ecommerce-api-violations.yaml
+  h_15058bfea153ec 1-270
+openapi-standards-cli/src/test/resources/petstore-api.yaml
+  h_15058bfea153ec 1-143
+openapi-standards-cli/src/test/resources/test-config.yaml
+  h_15058bfea153ec 1-6
+openapi-standards-core/pom.xml
+  h_15058bfea153ec 1-57
+openapi-standards-core/src/main/java/org/acme/openapi/engine/RuleExecutor.java
+  h_15058bfea153ec 1-31
+openapi-standards-core/src/main/java/org/acme/openapi/parser/OpenApiParseException.java
+  h_15058bfea153ec 1-12
+openapi-standards-core/src/main/java/org/acme/openapi/parser/OpenApiParser.java
+  h_15058bfea153ec 1-83
+openapi-standards-core/src/main/java/org/acme/openapi/rules/BulkOperationsRules.java
+  h_15058bfea153ec 1-302
+openapi-standards-core/src/main/java/org/acme/openapi/rules/CachingRules.java
+  h_15058bfea153ec 1-345
+openapi-standards-core/src/main/java/org/acme/openapi/rules/CallbackRules.java
+  h_15058bfea153ec 1-239
+openapi-standards-core/src/main/java/org/acme/openapi/rules/CompatibilityRule.java
+  h_15058bfea153ec 1-38
+openapi-standards-core/src/main/java/org/acme/openapi/rules/ContentNegotiationRules.java
+  h_15058bfea153ec 1-106
+openapi-standards-core/src/main/java/org/acme/openapi/rules/CorsRules.java
+  h_15058bfea153ec 1-122
+openapi-standards-core/src/main/java/org/acme/openapi/rules/DeprecationRules.java
+  h_15058bfea153ec 1-281
+openapi-standards-core/src/main/java/org/acme/openapi/rules/DocumentationRules.java
+  h_15058bfea153ec 1-396
+openapi-standards-core/src/main/java/org/acme/openapi/rules/ErrorFormatRules.java
+  h_15058bfea153ec 1-226
+openapi-standards-core/src/main/java/org/acme/openapi/rules/FilteringRules.java
+  h_15058bfea153ec 1-232
+openapi-standards-core/src/main/java/org/acme/openapi/rules/HateoasRules.java
+  h_15058bfea153ec 1-312
+openapi-standards-core/src/main/java/org/acme/openapi/rules/HttpMethodRules.java
+  h_15058bfea153ec 1-454
+openapi-standards-core/src/main/java/org/acme/openapi/rules/IdempotencyRules.java
+  h_15058bfea153ec 1-220
+openapi-standards-core/src/main/java/org/acme/openapi/rules/PaginationRules.java
+  h_15058bfea153ec 1-374
+openapi-standards-core/src/main/java/org/acme/openapi/rules/QueryParameterRules.java
+  h_15058bfea153ec 1-439
+openapi-standards-core/src/main/java/org/acme/openapi/rules/RateLimitingRules.java
+  h_15058bfea153ec 1-189
+openapi-standards-core/src/main/java/org/acme/openapi/rules/RequirementLevel.java
+  h_15058bfea153ec 1-13
+openapi-standards-core/src/main/java/org/acme/openapi/rules/ResourceNamingRules.java
+  h_15058bfea153ec 1-182
+openapi-standards-core/src/main/java/org/acme/openapi/rules/ResourceNestingRules.java
+  h_15058bfea153ec 1-104
+openapi-standards-core/src/main/java/org/acme/openapi/rules/SchemaRules.java
+  h_15058bfea153ec 1-241
+openapi-standards-core/src/main/java/org/acme/openapi/rules/SecurityRules.java
+  h_15058bfea153ec 1-293
+openapi-standards-core/src/main/java/org/acme/openapi/rules/SortingRules.java
+  h_15058bfea153ec 1-143
+openapi-standards-core/src/main/java/org/acme/openapi/rules/StatusCodeRules.java
+  h_15058bfea153ec 1-181
+openapi-standards-core/src/main/java/org/acme/openapi/rules/ValidationRule.java
+  h_15058bfea153ec 1-45
+openapi-standards-core/src/main/java/org/acme/openapi/rules/VersioningRules.java
+  h_15058bfea153ec 1-186
+openapi-standards-core/src/main/java/org/acme/openapi/rules/WebhookRules.java
+  h_15058bfea153ec 1-132
+openapi-standards-core/src/main/java/org/acme/openapi/standards/ExceptionalRule.java
+  h_15058bfea153ec 1-145
+openapi-standards-core/src/main/java/org/acme/openapi/standards/OpenApiStandards.java
+  h_15058bfea153ec 1-56
+openapi-standards-core/src/main/java/org/acme/openapi/standards/StandardsBuilder.java
+  h_15058bfea153ec 1-1135
+openapi-standards-core/src/main/java/org/acme/openapi/standards/ValidationContext.java
+  h_15058bfea153ec 1-97
+openapi-standards-core/src/main/java/org/acme/openapi/violations/OpenApiValidationException.java
+  h_15058bfea153ec 1-22
+openapi-standards-core/src/main/java/org/acme/openapi/violations/Violation.java
+  h_15058bfea153ec 1-33
+openapi-standards-core/src/main/java/org/acme/openapi/violations/ViolationFormatter.java
+  h_15058bfea153ec 1-91
+openapi-standards-core/src/test/java/org/acme/openapi/rules/BreakingChangesTest.java
+  h_15058bfea153ec 1-88
+openapi-standards-core/src/test/java/org/acme/openapi/rules/PaginationRulesTest.java
+  h_15058bfea153ec 1-94
+openapi-standards-core/src/test/java/org/acme/openapi/rules/SortingRulesTest.java
+  h_15058bfea153ec 1-97
+openapi-standards-core/src/test/java/org/acme/openapi/standards/advanced/BulkOperationsRulesTest.java
+  h_15058bfea153ec 1-146
+openapi-standards-core/src/test/java/org/acme/openapi/standards/advanced/CallbackRulesTest.java
+  h_15058bfea153ec 1-182
+openapi-standards-core/src/test/java/org/acme/openapi/standards/advanced/FilteringRulesTest.java
+  h_15058bfea153ec 1-250
+openapi-standards-core/src/test/java/org/acme/openapi/standards/advanced/HateoasRulesTest.java
+  h_15058bfea153ec 1-130
+openapi-standards-core/src/test/java/org/acme/openapi/standards/advanced/IdempotencyRulesTest.java
+  h_15058bfea153ec 1-133
+openapi-standards-core/src/test/java/org/acme/openapi/standards/advanced/WebhookRulesTest.java
+  h_15058bfea153ec 1-160
+openapi-standards-core/src/test/java/org/acme/openapi/standards/core/EmptySpecEdgeCasesTest.java
+  h_15058bfea153ec 1-174
+openapi-standards-core/src/test/java/org/acme/openapi/standards/core/ExceptionHandlingTest.java
+  h_15058bfea153ec 1-171
+openapi-standards-core/src/test/java/org/acme/openapi/standards/core/OpenApiStandardsFrameworkTest.java
+  h_15058bfea153ec 1-161
+openapi-standards-core/src/test/java/org/acme/openapi/standards/documentation/DocumentationStandardsTest.java
+  h_15058bfea153ec 1-181
+openapi-standards-core/src/test/java/org/acme/openapi/standards/integration/Phase6IntegrationTest.java
+  h_15058bfea153ec 1-206
+openapi-standards-core/src/test/java/org/acme/openapi/standards/operational/CachingRulesTest.java
+  h_15058bfea153ec 1-323
+openapi-standards-core/src/test/java/org/acme/openapi/standards/operational/ContentNegotiationRulesTest.java
+  h_15058bfea153ec 1-153
+openapi-standards-core/src/test/java/org/acme/openapi/standards/operational/DeprecationRulesTest.java
+  h_15058bfea153ec 1-271
+openapi-standards-core/src/test/java/org/acme/openapi/standards/operational/ErrorFormatStandardsTest.java
+  h_15058bfea153ec 1-78
+openapi-standards-core/src/test/java/org/acme/openapi/standards/operational/HttpMethodSemanticsTest.java
+  h_15058bfea153ec 1-231
+openapi-standards-core/src/test/java/org/acme/openapi/standards/operational/RateLimitingRulesTest.java
+  h_15058bfea153ec 1-198
+openapi-standards-core/src/test/java/org/acme/openapi/standards/operational/StatusCodeStandardsTest.java
+  h_15058bfea153ec 1-84
+openapi-standards-core/src/test/java/org/acme/openapi/standards/security/CorsRulesTest.java
+  h_15058bfea153ec 1-163
+openapi-standards-core/src/test/java/org/acme/openapi/standards/security/SecurityStandardsTest.java
+  h_15058bfea153ec 1-159
+openapi-standards-core/src/test/java/org/acme/openapi/standards/structural/QueryParameterRulesTest.java
+  h_15058bfea153ec 1-378
+openapi-standards-core/src/test/java/org/acme/openapi/standards/structural/ResourceNamingRulesTest.java
+  h_15058bfea153ec 1-189
+openapi-standards-core/src/test/java/org/acme/openapi/standards/structural/ResourceNestingRulesTest.java
+  h_15058bfea153ec 1-151
+openapi-standards-core/src/test/java/org/acme/openapi/standards/structural/SchemaDefinitionRulesTest.java
+  h_15058bfea153ec 1-110
+openapi-standards-core/src/test/java/org/acme/openapi/standards/structural/VersioningRulesTest.java
+  h_15058bfea153ec 1-79
+openapi-standards-core/src/test/resources/advanced/bulk-operations/bulk-patch-update.yaml
+  h_15058bfea153ec 1-44
+openapi-standards-core/src/test/resources/advanced/bulk-operations/complete-bulk-operations.yaml
+  h_15058bfea153ec 1-131
+openapi-standards-core/src/test/resources/advanced/bulk-operations/missing-bulk-limits.yaml
+  h_15058bfea153ec 1-44
+openapi-standards-core/src/test/resources/advanced/bulk-operations/missing-bulk-support.yaml
+  h_15058bfea153ec 1-38
+openapi-standards-core/src/test/resources/advanced/bulk-operations/missing-item-results.yaml
+  h_15058bfea153ec 1-38
+openapi-standards-core/src/test/resources/advanced/bulk-operations/missing-partial-success-support.yaml
+  h_15058bfea153ec 1-40
+openapi-standards-core/src/test/resources/advanced/bulk-operations/valid-bulk-item-results.yaml
+  h_15058bfea153ec 1-64
+openapi-standards-core/src/test/resources/advanced/bulk-operations/valid-bulk-operations.yaml
+  h_15058bfea153ec 1-42
+openapi-standards-core/src/test/resources/advanced/bulk-operations/valid-bulk-with-limits.yaml
+  h_15058bfea153ec 1-56
+openapi-standards-core/src/test/resources/advanced/bulk-operations/valid-partial-success.yaml
+  h_15058bfea153ec 1-73
+openapi-standards-core/src/test/resources/advanced/hateoas/complete-hateoas.yaml
+  h_15058bfea153ec 1-107
+openapi-standards-core/src/test/resources/advanced/hateoas/invalid-link-format.yaml
+  h_15058bfea153ec 1-45
+openapi-standards-core/src/test/resources/advanced/hateoas/missing-links.yaml
+  h_15058bfea153ec 1-32
+openapi-standards-core/src/test/resources/advanced/hateoas/missing-pagination-links.yaml
+  h_15058bfea153ec 1-49
+openapi-standards-core/src/test/resources/advanced/hateoas/single-resource-no-pagination.yaml
+  h_15058bfea153ec 1-47
+openapi-standards-core/src/test/resources/advanced/hateoas/valid-hal-format.yaml
+  h_15058bfea153ec 1-67
+openapi-standards-core/src/test/resources/advanced/hateoas/valid-pagination-links.yaml
+  h_15058bfea153ec 1-69
+openapi-standards-core/src/test/resources/advanced/hateoas/valid-rfc8288-links.yaml
+  h_15058bfea153ec 1-55
+openapi-standards-core/src/test/resources/advanced/hateoas/valid-with-links.yaml
+  h_15058bfea153ec 1-46
+openapi-standards-core/src/test/resources/advanced/idempotency/complete-idempotency.yaml
+  h_15058bfea153ec 1-169
+openapi-standards-core/src/test/resources/advanced/idempotency/missing-idempotency-documentation.yaml
+  h_15058bfea153ec 1-65
+openapi-standards-core/src/test/resources/advanced/idempotency/missing-idempotency-key.yaml
+  h_15058bfea153ec 1-49
+openapi-standards-core/src/test/resources/advanced/idempotency/post-missing-idempotency-support.yaml
+  h_15058bfea153ec 1-40
+openapi-standards-core/src/test/resources/advanced/idempotency/standard-idempotency-key.yaml
+  h_15058bfea153ec 1-40
+openapi-standards-core/src/test/resources/advanced/idempotency/valid-idempotent-documented.yaml
+  h_15058bfea153ec 1-73
+openapi-standards-core/src/test/resources/advanced/idempotency/valid-post-with-idempotency.yaml
+  h_15058bfea153ec 1-64
+openapi-standards-core/src/test/resources/advanced/idempotency/valid-with-idempotency-key.yaml
+  h_15058bfea153ec 1-61
+openapi-standards-core/src/test/resources/advanced/idempotency/x-idempotency-key.yaml
+  h_15058bfea153ec 1-40
+openapi-standards-core/src/test/resources/fixtures/caching-valid.yaml
+  h_15058bfea153ec 1-313
+openapi-standards-core/src/test/resources/fixtures/caching-violations.yaml
+  h_15058bfea153ec 1-264
+openapi-standards-core/src/test/resources/fixtures/callback-valid.yaml
+  h_15058bfea153ec 1-221
+openapi-standards-core/src/test/resources/fixtures/callback-violations.yaml
+  h_15058bfea153ec 1-109
+openapi-standards-core/src/test/resources/fixtures/content-negotiation-valid.yaml
+  h_15058bfea153ec 1-129
+openapi-standards-core/src/test/resources/fixtures/content-negotiation-violations.yaml
+  h_15058bfea153ec 1-78
+openapi-standards-core/src/test/resources/fixtures/cors-valid.yaml
+  h_15058bfea153ec 1-151
+openapi-standards-core/src/test/resources/fixtures/cors-violations.yaml
+  h_15058bfea153ec 1-91
+openapi-standards-core/src/test/resources/fixtures/deprecation-valid.yaml
+  h_15058bfea153ec 1-236
+openapi-standards-core/src/test/resources/fixtures/deprecation-violations.yaml
+  h_15058bfea153ec 1-215
+openapi-standards-core/src/test/resources/fixtures/documentation-violations.yaml
+  h_15058bfea153ec 1-56
+openapi-standards-core/src/test/resources/fixtures/empty-spec.yaml
+  h_15058bfea153ec 1-22
+openapi-standards-core/src/test/resources/fixtures/error-format-violations.yaml
+  h_15058bfea153ec 1-67
+openapi-standards-core/src/test/resources/fixtures/filtering-valid.yaml
+  h_15058bfea153ec 1-207
+openapi-standards-core/src/test/resources/fixtures/filtering-violations.yaml
+  h_15058bfea153ec 1-119
+openapi-standards-core/src/test/resources/fixtures/http-method-violations.yaml
+  h_15058bfea153ec 1-87
+openapi-standards-core/src/test/resources/fixtures/invalid-api.yaml
+  h_15058bfea153ec 1-49
+openapi-standards-core/src/test/resources/fixtures/nesting-violations.yaml
+  h_15058bfea153ec 1-95
+openapi-standards-core/src/test/resources/fixtures/pagination-valid.yaml
+  h_15058bfea153ec 1-174
+openapi-standards-core/src/test/resources/fixtures/pagination-violations.yaml
+  h_15058bfea153ec 1-104
+openapi-standards-core/src/test/resources/fixtures/query-parameter-valid.yaml
+  h_15058bfea153ec 1-305
+openapi-standards-core/src/test/resources/fixtures/query-parameter-violations.yaml
+  h_15058bfea153ec 1-204
+openapi-standards-core/src/test/resources/fixtures/rate-limiting-valid.yaml
+  h_15058bfea153ec 1-185
+openapi-standards-core/src/test/resources/fixtures/rate-limiting-violations.yaml
+  h_15058bfea153ec 1-96
+openapi-standards-core/src/test/resources/fixtures/schema-violations.yaml
+  h_15058bfea153ec 1-68
+openapi-standards-core/src/test/resources/fixtures/security-violations.yaml
+  h_15058bfea153ec 1-60
+openapi-standards-core/src/test/resources/fixtures/status-code-violations.yaml
+  h_15058bfea153ec 1-24
+openapi-standards-core/src/test/resources/fixtures/valid-api.yaml
+  h_15058bfea153ec 1-170
+openapi-standards-core/src/test/resources/fixtures/versioning-violations.yaml
+  h_15058bfea153ec 1-20
+openapi-standards-core/src/test/resources/fixtures/webhook-valid.yaml
+  h_15058bfea153ec 1-165
+openapi-standards-core/src/test/resources/fixtures/webhook-violations.yaml
+  h_15058bfea153ec 1-94
+openapi-standards-core/src/test/resources/integration/phase6/complete-advanced-api.yaml
+  h_15058bfea153ec 1-244
+openapi-standards-core/src/test/resources/integration/phase6/ecommerce-api.yaml
+  h_15058bfea153ec 1-92
+openapi-standards-core/src/test/resources/integration/phase6/legacy-upgraded-api.yaml
+  h_15058bfea153ec 1-44
+openapi-standards-core/src/test/resources/integration/phase6/microservice-api.yaml
+  h_15058bfea153ec 1-74
+openapi-standards-core/src/test/resources/integration/phase6/missing-advanced-features.yaml
+  h_15058bfea153ec 1-39
+openapi-standards-core/src/test/resources/integration/phase6/partial-advanced-api.yaml
+  h_15058bfea153ec 1-56
+openapi-standards-core/src/test/resources/integration/phase6/saas-api.yaml
+  h_15058bfea153ec 1-98
+openapi-standards-examples/README.md
+  h_15058bfea153ec 1-706
+openapi-standards-examples/pom.xml
+  h_15058bfea153ec 1-46
+openapi-standards-examples/src/test/java/examples/EcommerceApiExampleTest.java
+  h_15058bfea153ec 1-211
+openapi-standards-examples/src/test/java/examples/JUnit5ExtensionExampleTest.java
+  h_15058bfea153ec 1-257
+openapi-standards-examples/src/test/java/examples/PetstoreApiStandardsTest.java
+  h_15058bfea153ec 1-202
+openapi-standards-examples/src/test/resources/ecommerce-api-complete.yaml
+  h_15058bfea153ec 1-1157
+openapi-standards-examples/src/test/resources/ecommerce-api-violations.yaml
+  h_15058bfea153ec 1-331
+openapi-standards-examples/src/test/resources/petstore-api.yaml
+  h_15058bfea153ec 1-143
+openapi-standards-junit5/pom.xml
+  h_15058bfea153ec 1-45
+openapi-standards-junit5/src/main/java/org/acme/openapi/junit5/OpenApiSpec.java
+  h_15058bfea153ec 1-68
+openapi-standards-junit5/src/main/java/org/acme/openapi/junit5/OpenApiStandardsExtension.java
+  h_15058bfea153ec 1-291
+openapi-standards-junit5/src/main/java/org/acme/openapi/junit5/ValidateStandards.java
+  h_15058bfea153ec 1-162
+openapi-standards-junit5/src/test/java/org/acme/openapi/junit5/OpenApiStandardsExtensionTest.java
+  h_15058bfea153ec 1-231
+openapi-standards-junit5/src/test/resources/fixtures/invalid-api.yaml
+  h_15058bfea153ec 1-85
+openapi-standards-junit5/src/test/resources/fixtures/valid-api.yaml
+  h_15058bfea153ec 1-277
+pom.xml
+  h_15058bfea153ec 1-436
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2c68b1b88a0119f3542099b8fa3b412ae911e424",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}

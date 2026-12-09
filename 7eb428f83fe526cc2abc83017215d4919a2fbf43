@@ -1,0 +1,20 @@
+CONTRIBUTING.md
+  h_15058bfea153ec 1-60
+docs/ARCHITECTURE.md
+  h_15058bfea153ec 4-5,50-51
+docs/ROADMAP.md
+  h_15058bfea153ec 18,24-29,33
+docs/RULES.md
+  h_15058bfea153ec 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7eb428f83fe526cc2abc83017215d4919a2fbf43",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}

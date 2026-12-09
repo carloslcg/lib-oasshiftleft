@@ -1,0 +1,16 @@
+openapi-standards-examples/pom.xml
+  h_15058bfea153ec 24
+pom.xml
+  h_15058bfea153ec 68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b124a97ca3e06a3524938ef11edfca661713057a",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}

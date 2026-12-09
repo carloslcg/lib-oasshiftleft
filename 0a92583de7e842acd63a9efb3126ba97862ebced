@@ -1,0 +1,199 @@
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/engine/RuleExecutor.java
+  s_21ce5620e21e15::t_95bd937440fcb3 1,3-5
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/parser/OasParseException.java
+  s_21ce5620e21e15::t_54a76e9f218a3d 1
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/parser/OasParser.java
+  s_21ce5620e21e15::t_ea5c4b19e26d24 1
+  s_21ce5620e21e15::t_47f00db1666d7d 7-8,11,13,18-25,29,33-47,79-99,154-155,165-166,194-212,215-217,230-245,253-261
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/BulkOperationsRules.java
+  s_21ce5620e21e15::t_b8402de519be0b 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/CachingRules.java
+  s_21ce5620e21e15::t_19e5ddc7c1e94c 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/CallbackRules.java
+  s_21ce5620e21e15::t_461677eefb07b4 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/CompatibilityRule.java
+  s_21ce5620e21e15::t_223a3e62a0a6dd 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/ContentNegotiationRules.java
+  s_21ce5620e21e15::t_c8be3eed218178 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/CorsRules.java
+  s_21ce5620e21e15::t_9fd77aa71f410b 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/DeprecationRules.java
+  s_21ce5620e21e15::t_d975b19ab570d4 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/DocumentationRules.java
+  s_21ce5620e21e15::t_5191cd63404268 1,3
+  s_21ce5620e21e15::t_e1ca962fa71946 10,12,513-676
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/ErrorFormatRules.java
+  s_21ce5620e21e15::t_4b871b7acc40b1 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/FilteringRules.java
+  s_21ce5620e21e15::t_d088e11df46314 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/HateoasRules.java
+  s_21ce5620e21e15::t_4f2ee69cce9b28 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/HttpMethodRules.java
+  s_21ce5620e21e15::t_828e8e9f643316 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/IdempotencyRules.java
+  s_21ce5620e21e15::t_7e3ad2f125824d 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/PaginationRules.java
+  s_21ce5620e21e15::t_8f025b525ca83d 1,3
+  s_21ce5620e21e15::t_1bb8f5c9e557e0 111,261,328,358-370
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/PathItems.java
+  s_21ce5620e21e15::t_0f616eb22c2e1e 1
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/QueryParameterRules.java
+  s_21ce5620e21e15::t_8f616594cb742e 1,3
+  s_21ce5620e21e15::t_dd8a20e025a6bd 467-547
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/RateLimitingRules.java
+  s_21ce5620e21e15::t_32630720fa132e 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/RequirementLevel.java
+  s_21ce5620e21e15::t_2000b89fd1e33a 1
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/ResourceNamingRules.java
+  s_21ce5620e21e15::t_58bd31f6e9fe85 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/ResourceNestingRules.java
+  s_21ce5620e21e15::t_9bb45032243f71 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/SchemaRules.java
+  s_21ce5620e21e15::t_2296569d4b1535 1,3
+  s_21ce5620e21e15::t_88ef1c0f13365b 884-1184
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/Schemas.java
+  s_21ce5620e21e15::t_18099e67e115bd 1
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/SecurityRules.java
+  s_21ce5620e21e15::t_b81e6cc87761bc 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/SortingRules.java
+  s_21ce5620e21e15::t_7ec733a415e767 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/StatusCodeRules.java
+  s_21ce5620e21e15::t_2f3a62277977b5 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/ValidationRule.java
+  s_21ce5620e21e15::t_94b7a6d5571722 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/VersioningRules.java
+  s_21ce5620e21e15::t_34300d30024bdd 1,3
+  s_21ce5620e21e15::t_ad879a7ef901ec 5,8,10-11,13-14,111,115-116,120,131,133,135-139,141,144-197,202-244,250-251,264,268,273,281,287-290,292-302,307,313-314
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/WebhookRules.java
+  s_21ce5620e21e15::t_71fd394549af61 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/standards/ApiConvention.java
+  s_21ce5620e21e15::t_c0b3a269f1ac4c 1
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/standards/OasShiftLeft.java
+  s_21ce5620e21e15::t_6a6e6a06cae528 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/standards/StandardsBuilder.java
+  s_21ce5620e21e15::t_089b0aa41f2f11 1,3-7
+  s_21ce5620e21e15::t_d5d542f1e54e84 48,53,58,63,1152,1156,1163-1175,1187-1191
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/standards/ValidationContext.java
+  s_21ce5620e21e15::t_2be4b31c4c5405 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/standards/ValidationScore.java
+  s_21ce5620e21e15::t_7ff6ed98dae81c 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/violations/OasValidationException.java
+  s_21ce5620e21e15::t_3ae93712fa6f90 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/violations/Violation.java
+  s_21ce5620e21e15::t_f7a7d3fabcb5b3 1,3
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/violations/ViolationFormatter.java
+  s_21ce5620e21e15::t_c210ed03ebc857 1,3
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/parser/OasParserTest.java
+  s_21ce5620e21e15::t_7f4531ed18ac77 1,6
+  s_21ce5620e21e15::t_c84c6a9bacfb44 62-106
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/rules/BreakingChangesTest.java
+  s_21ce5620e21e15::t_c74490670dae37 1,7-8
+  s_21ce5620e21e15::t_5d43be67b54bd7 14-15,18-19,22,145-217
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/rules/PaginationRulesTest.java
+  s_21ce5620e21e15::t_115169184ee0fa 1,5
+  s_21ce5620e21e15::t_732d0e83abf65b 143-212
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/rules/SortingRulesTest.java
+  s_21ce5620e21e15::t_7a1693cec49c61 1
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/advanced/BulkOperationsRulesTest.java
+  s_21ce5620e21e15::t_a323a7ef28eea2 1,6-7
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/advanced/CallbackRulesTest.java
+  s_21ce5620e21e15::t_c2600091b0295a 1,7-8,17-18
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/advanced/FilteringRulesTest.java
+  s_21ce5620e21e15::t_2b32b362d59f06 1,7-8,16-17
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/advanced/HateoasRulesTest.java
+  s_21ce5620e21e15::t_598d025517ae7e 1,6-7
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/advanced/IdempotencyRulesTest.java
+  s_21ce5620e21e15::t_30f00f836cb91d 1,6-7
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/advanced/WebhookRulesTest.java
+  s_21ce5620e21e15::t_1c9722f063a59f 1,7-8,17-18
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/core/EmptySpecEdgeCasesTest.java
+  s_21ce5620e21e15::t_015c2e02eb8adb 1,6-7,29
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/core/ExceptionHandlingTest.java
+  s_21ce5620e21e15::t_04ba8e057bb595 1,7-8,20
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/core/InditexConventionAndScoringTest.java
+  s_21ce5620e21e15::t_fd427e1c4b58e0 1,7-10
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/core/ManifestoDocumentComplianceTest.java
+  s_21ce5620e21e15::t_6ec835c67eb04b 1,5
+  s_21ce5620e21e15::t_a3c96ba0788201 15-17,27,51-57,84,98,107-108,133,137,171
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/core/OasShiftLeftFrameworkTest.java
+  s_21ce5620e21e15::t_dc9d48cd861fbe 1,3-11
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/documentation/DocumentationStandardsTest.java
+  s_21ce5620e21e15::t_66f4c45813430c 1,6-7,19-20
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/integration/Phase6IntegrationTest.java
+  s_21ce5620e21e15::t_314a8ea4d5f2d8 1,6-7
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/operational/CachingRulesTest.java
+  s_21ce5620e21e15::t_2be2f28d5ebb33 1,7-8,17-18
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/operational/ContentNegotiationRulesTest.java
+  s_21ce5620e21e15::t_3e1e6a63d080b7 1,7-8,17-18
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/operational/DeprecationRulesTest.java
+  s_21ce5620e21e15::t_68407f2d4b175e 1,7-8,17-18
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/operational/ErrorFormatStandardsTest.java
+  s_21ce5620e21e15::t_6004f089faf8ab 1,7-8,28-29
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/operational/HttpMethodSemanticsTest.java
+  s_21ce5620e21e15::t_a064f0900550ca 1,6-7,17-18
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/operational/RateLimitingRulesTest.java
+  s_21ce5620e21e15::t_83b503fad17b50 1,7-8,24-25
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/operational/StatusCodeStandardsTest.java
+  s_21ce5620e21e15::t_efd4077a385911 1,6-7,22-23
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/security/CorsRulesTest.java
+  s_21ce5620e21e15::t_280888abfcf96b 1,7-8,17-18
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/security/InditexAuthAndStatusRulesTest.java
+  s_21ce5620e21e15::t_f2d3c9e6b7b7d0 1,7-8
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/security/InditexOwaspSchemaRulesTest.java
+  s_21ce5620e21e15::t_79f4b264cac435 1,7-8
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/security/SecurityStandardsTest.java
+  s_21ce5620e21e15::t_53a9334ad63a09 1,7-8,23-24
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/structural/InditexNamingAndExamplesRulesTest.java
+  s_21ce5620e21e15::t_aed46ea3ce2543 1,7-8
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/structural/QueryParameterRulesTest.java
+  s_21ce5620e21e15::t_0a15b6f86af51c 1,7-8,18-19
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/structural/ResourceNamingRulesTest.java
+  s_21ce5620e21e15::t_01eb925933957c 1,6-7,16-17
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/structural/ResourceNestingRulesTest.java
+  s_21ce5620e21e15::t_94c0d2d93d2d15 1,7-8,17-18
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/structural/SchemaDefinitionRulesTest.java
+  s_21ce5620e21e15::t_72d8b5055eda62 1,6-7,16-17
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/structural/VersioningRulesTest.java
+  s_21ce5620e21e15::t_9a5a45bd34c27e 1,6-7,16-17
+  s_21ce5620e21e15::t_257dbde0f10892 98-109
+oas-shift-left-examples/src/test/java/examples/EcommerceApiExampleTest.java
+  s_21ce5620e21e15::t_4ac9c4dc2c8f85 7-8
+oas-shift-left-examples/src/test/java/examples/JUnitExtensionExampleTest.java
+  s_21ce5620e21e15::t_5caee90d85edc0 6-8
+oas-shift-left-examples/src/test/java/examples/PetstoreApiStandardsTest.java
+  s_21ce5620e21e15::t_7a99de3ed1bd58 3-7
+oas-shift-left-junit/src/main/java/com/inditex/oas/shift/left/junit/OasShiftLeftExtension.java
+  s_21ce5620e21e15::t_72dfbd21a5a19a 1,3,5-9,11
+  s_21ce5620e21e15::t_3c05fe2c97d1f8 4,10,16,115,119-131,297,308-311,326
+oas-shift-left-junit/src/main/java/com/inditex/oas/shift/left/junit/ValidateOas.java
+  s_21ce5620e21e15::t_c797f82ce648ea 1,3-4
+oas-shift-left-junit/src/test/java/com/inditex/oas/shift/left/junit/OasShiftLeftExtensionTest.java
+  s_21ce5620e21e15::t_288433b54a99b6 1,3-6
+.github/workflows/maven-build.yml
+  h_15058bfea153ec 24-40
+.mvn/jvm.config
+  h_15058bfea153ec 1
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/structural/InditexWhitePaperRulesTest.java
+  s_21ce5620e21e15::t_0bb232e8b81781 1-271
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "0a92583de7e842acd63a9efb3126ba97862ebced",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  },
+  "sessions": {
+    "s_21ce5620e21e15": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da6001d82ffeYfgFP3M9KCAQG6",
+        "model": "gemini-4-argon"
+      },
+      "human_author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}

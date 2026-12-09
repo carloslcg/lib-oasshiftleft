@@ -1,0 +1,25 @@
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/VersioningRules.java
+  s_21ce5620e21e15::t_ad879a7ef901ec 5,8,10-11,13-14,80,84-85,89,100,102,104-108,110,113-166,171-213,219-220,233,237,242,250,256-259,261-271,276,282-283
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/standards/StandardsBuilder.java
+  s_21ce5620e21e15::t_d5d542f1e54e84 48,53,58,63,1082,1086,1093-1105,1117-1121
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/rules/BreakingChangesTest.java
+  s_21ce5620e21e15::t_5d43be67b54bd7 14-15,18-19,22,145-217
+oas-shift-left-junit/src/main/java/com/inditex/oas/shift/left/junit/OasShiftLeftExtension.java
+  s_21ce5620e21e15::t_3c05fe2c97d1f8 4,10,16,115,119-131,297,308-311,326
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e635e3c69c2dc92e1da055801e7aa97714fd253f",
+  "prompts": {},
+  "sessions": {
+    "s_21ce5620e21e15": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da6001d82ffeYfgFP3M9KCAQG6",
+        "model": "gemini-4-argon"
+      },
+      "human_author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}

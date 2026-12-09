@@ -1,0 +1,52 @@
+AGENTS.md
+  h_15058bfea153ec 27,31,49
+OPENAPI-STANDARDS-MANIFESTO.md
+  h_15058bfea153ec 4-7
+PROJECT-BLUEPRINT.md
+  h_15058bfea153ec 60-64,91-94,96-97,100-101,103,109-113
+README.md
+  h_15058bfea153ec 1,4-5,7-9,13-15,17-19,21,23,25,27-28,30,32,34-41,43,45,47-48,50,52,54,56,59,61-71,77,80-91,95,97-99,101-103,106,108,110-111,113-122,125,127,129,131-136,138-141,143-148,150,152,155-156,158-159,161-162,167-169
+docs/RULES.md
+  h_15058bfea153ec 1-127
+docs/design/junit5-extension.md
+  h_15058bfea153ec 4-7
+docs/design/result-type.md
+  h_15058bfea153ec 4-7,57,60-66
+docs/design/sdk-generator.md
+  h_15058bfea153ec 5-11,2687-2690
+docs/project-status.md
+  h_15058bfea153ec 1,3,5,11,13-19,25-32,38,40-45,47-59,61-66,71,73,76,78,80-86,90,92-96,101,104,107,110-111,113-114,119,121,123-128
+docs/roadmap/clean-code.md
+  h_15058bfea153ec 3
+docs/roadmap/jacoco-integration.md
+  h_15058bfea153ec 4,7-8
+docs/roadmap/pom-refactoring.md
+  h_15058bfea153ec 4,7-8
+docs/roadmap/sdk-next-steps.md
+  h_15058bfea153ec 3-4,117,119,121-122
+docs/roadmap/var-adoption.md
+  h_15058bfea153ec 3
+openapi-sdk-generator-core/README.md
+  h_15058bfea153ec 1-62
+openapi-sdk-runtime-java/README.md
+  h_15058bfea153ec 1-86
+openapi-standards-cli/README.md
+  h_15058bfea153ec 8-9,12,17-19,21,28-29,31,129-130,133,149-150,168-169,189-191,408,474,476,478-481
+openapi-standards-core/README.md
+  h_15058bfea153ec 1-92
+openapi-standards-examples/README.md
+  h_15058bfea153ec 3,19,21,68-79,104-111,130,137,140-143,700-702
+openapi-standards-junit5/README.md
+  h_15058bfea153ec 1-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "60fc20a53a374347a6d65cd9b32a696ce74a452e",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
