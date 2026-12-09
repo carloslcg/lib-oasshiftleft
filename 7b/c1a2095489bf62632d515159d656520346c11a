@@ -1,0 +1,30 @@
+.github/CODEOWNERS
+  h_15058bfea153ec 1-2
+.github/ISSUE_TEMPLATE/bug_report.yml
+  h_15058bfea153ec 1-25
+.github/ISSUE_TEMPLATE/feature_request.yml
+  h_15058bfea153ec 1-18
+.github/PULL_REQUEST_TEMPLATE.md
+  h_15058bfea153ec 1-11
+code/oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/parser/OasParser.java
+  h_15058bfea153ec 200-204
+code/oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/VersioningRules.java
+  h_15058bfea153ec 329-331,337,350-369
+code/oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/violations/ViolationFormatter.java
+  h_15058bfea153ec 52-59,77-80
+code/pom.xml
+  h_15058bfea153ec 77-78,311-338
+code/src/main/config/spotbugs-exclude-filters.xml
+  h_15058bfea153ec 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7bc1a2095489bf62632d515159d656520346c11a",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
