@@ -424,6 +424,68 @@ public final class StandardsBuilder {
         return register(new SchemaRules.ObjectsDefineAdditionalPropertiesRule());
     }
 
+    /**
+     * SHOULD: Collection GET 200 responses wrap items in an object under a {@code data} array
+     * property rather than returning a root-level array.
+     */
+    public StandardsBuilder collectionResponsesWrapDataArray() {
+        return register(new PaginationRules.CollectionResponsesWrapDataArrayRule());
+    }
+
+    /** SHOULD: Boolean schema properties use an {@code is} prefix (e.g., {@code isEnabled}). */
+    public StandardsBuilder booleanPropertiesUseIsPrefix() {
+        return register(new SchemaRules.BooleanPropertiesUseIsPrefixRule());
+    }
+
+    /**
+     * SHOULD: Date and date-time properties end with {@code Date} or {@code DateTime}/{@code At}
+     * suffixes.
+     */
+    public StandardsBuilder datePropertiesUseDateSuffix() {
+        return register(new SchemaRules.DatePropertiesUseDateSuffixRule());
+    }
+
+    /** SHOULD: String enum values use {@code UPPER_SNAKE_CASE}. */
+    public StandardsBuilder enumValuesUseUpperCase() {
+        return register(new SchemaRules.EnumValuesUseUpperCaseRule());
+    }
+
+    /**
+     * MUST: Polymorphic base schemas with {@code discriminator} define {@code mapping} and avoid
+     * {@code oneOf}/{@code anyOf} on the base schema.
+     */
+    public StandardsBuilder discriminatorsDefineMapping() {
+        return register(new SchemaRules.DiscriminatorsDefineMappingRule());
+    }
+
+    /** SHOULD: Query parameters are optional ({@code required: false}) and define a default. */
+    public StandardsBuilder queryParametersAreOptionalWithDefaults() {
+        return register(new QueryParameterRules.QueryParametersAreOptionalWithDefaultsRule());
+    }
+
+    /**
+     * SHOULD: Operations define mandatory error responses ({@code 400}, {@code 401}, {@code 403},
+     * {@code 404}) matching their parameters, body, and security.
+     */
+    public StandardsBuilder operationsDefineMandatoryErrorResponses() {
+        return register(new StatusCodeRules.OperationsDefineMandatoryErrorResponsesRule());
+    }
+
+    /**
+     * SHOULD: Operation IDs use canonical {@code camelCase} without transport or version suffixes.
+     */
+    public StandardsBuilder operationIdsFollowCanonicalNaming() {
+        return register(new DocumentationRules.OperationIdsFollowCanonicalNamingRule());
+    }
+
+    /**
+     * SHOULD: Global tags use {@code PascalCase} with descriptions and all operation tags are
+     * declared globally.
+     */
+    public StandardsBuilder tagsAreDeclaredAndPascalCase() {
+        return register(new DocumentationRules.TagsAreDeclaredAndPascalCaseRule());
+    }
+
     /** SHOULD: Query parameters strictly use camelCase naming. */
     public StandardsBuilder queryParametersUseCamelCase() {
         return register(new QueryParameterRules.QueryParametersUseCamelCaseRule());
@@ -1205,6 +1267,15 @@ public final class StandardsBuilder {
         allSchemaPropertiesHaveDescriptions();
         allParametersIncludeExamples();
         allSchemaPropertiesIncludeExamples();
+        collectionResponsesWrapDataArray();
+        booleanPropertiesUseIsPrefix();
+        datePropertiesUseDateSuffix();
+        enumValuesUseUpperCase();
+        discriminatorsDefineMapping();
+        queryParametersAreOptionalWithDefaults();
+        operationsDefineMandatoryErrorResponses();
+        operationIdsFollowCanonicalNaming();
+        tagsAreDeclaredAndPascalCase();
         this.lastRule = null;
         return this;
     }

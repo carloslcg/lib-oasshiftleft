@@ -881,4 +881,305 @@ public final class SchemaRules {
     private static boolean isNonEmpty(Map<?, ?> map) {
         return map != null && !map.isEmpty();
     }
+
+    /**
+     * Rule: Boolean schema properties SHOULD use an {@code is} (or {@code has}/{@code can}/{@code
+     * should}) prefix (Inditex schema property naming convention).
+     */
+    public static final class BooleanPropertiesUseIsPrefixRule implements ValidationRule {
+
+        private static final Pattern BOOLEAN_PREFIX_PATTERN =
+                Pattern.compile("^(is|has|can|should)[A-Z][a-zA-Z0-9]*$");
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getComponents() == null || spec.getComponents().getSchemas() == null) {
+                return violations;
+            }
+
+            for (var schemaEntry : spec.getComponents().getSchemas().entrySet()) {
+                var schemaName = schemaEntry.getKey();
+                var schema = (Schema<?>) schemaEntry.getValue();
+                if (schema == null || schema.getProperties() == null) {
+                    continue;
+                }
+                for (var propEntry : schema.getProperties().entrySet()) {
+                    var propName = propEntry.getKey();
+                    var propSchema = (Schema<?>) propEntry.getValue();
+                    if (Schemas.hasType(propSchema, "boolean")
+                            && !BOOLEAN_PREFIX_PATTERN.matcher(propName).matches()) {
+                        var suggested =
+                                "is"
+                                        + Character.toUpperCase(propName.charAt(0))
+                                        + propName.substring(1);
+                        violations.add(
+                                new Violation(
+                                        name(),
+                                        description(),
+                                        "components.schemas."
+                                                + schemaName
+                                                + ".properties."
+                                                + propName,
+                                        propName,
+                                        suggested,
+                                        "Prefix boolean property with 'is' (e.g., "
+                                                + suggested
+                                                + ")"));
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "booleanPropertiesUseIsPrefix";
+        }
+
+        @Override
+        public String description() {
+            return "Boolean schema properties SHOULD use an 'is' prefix (e.g., isEnabled, isActive)";
+        }
+
+        @Override
+        public RequirementLevel level() {
+            return RequirementLevel.SHOULD;
+        }
+    }
+
+    /**
+     * Rule: String schema properties with {@code format: date} SHOULD end with {@code Date}, and
+     * {@code format: date-time} SHOULD end with {@code DateTime} or {@code At}.
+     */
+    public static final class DatePropertiesUseDateSuffixRule implements ValidationRule {
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getComponents() == null || spec.getComponents().getSchemas() == null) {
+                return violations;
+            }
+
+            for (var schemaEntry : spec.getComponents().getSchemas().entrySet()) {
+                var schemaName = schemaEntry.getKey();
+                var schema = (Schema<?>) schemaEntry.getValue();
+                if (schema == null || schema.getProperties() == null) {
+                    continue;
+                }
+                for (var propEntry : schema.getProperties().entrySet()) {
+                    var propName = propEntry.getKey();
+                    var propSchema = (Schema<?>) propEntry.getValue();
+                    if (!Schemas.hasType(propSchema, "string") || propSchema.getFormat() == null) {
+                        continue;
+                    }
+                    var format = propSchema.getFormat();
+                    if ("date".equals(format) && !propName.endsWith("Date")) {
+                        violations.add(
+                                new Violation(
+                                        name(),
+                                        description(),
+                                        "components.schemas."
+                                                + schemaName
+                                                + ".properties."
+                                                + propName,
+                                        propName,
+                                        propName + "Date",
+                                        "Append 'Date' suffix to format: date property '"
+                                                + propName
+                                                + "'"));
+                    } else if ("date-time".equals(format)
+                            && !propName.endsWith("DateTime")
+                            && !propName.endsWith("At")) {
+                        violations.add(
+                                new Violation(
+                                        name(),
+                                        description(),
+                                        "components.schemas."
+                                                + schemaName
+                                                + ".properties."
+                                                + propName,
+                                        propName,
+                                        propName + "DateTime",
+                                        "Append 'DateTime' or 'At' suffix to format: date-time property '"
+                                                + propName
+                                                + "'"));
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "datePropertiesUseDateSuffix";
+        }
+
+        @Override
+        public String description() {
+            return "Date and date-time properties SHOULD end with 'Date' or 'DateTime'/'At' suffixes";
+        }
+
+        @Override
+        public RequirementLevel level() {
+            return RequirementLevel.SHOULD;
+        }
+    }
+
+    /** Rule: String enum values SHOULD use {@code UPPER_SNAKE_CASE} (Inditex enum convention). */
+    public static final class EnumValuesUseUpperCaseRule implements ValidationRule {
+
+        private static final Pattern UPPER_SNAKE_CASE = Pattern.compile("^[A-Z][A-Z0-9_]*$");
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+
+            if (spec.getComponents() != null && spec.getComponents().getSchemas() != null) {
+                for (var schemaEntry : spec.getComponents().getSchemas().entrySet()) {
+                    var schemaName = schemaEntry.getKey();
+                    var schema = (Schema<?>) schemaEntry.getValue();
+                    checkEnumSchema("components.schemas." + schemaName, schema, violations);
+                    if (schema != null && schema.getProperties() != null) {
+                        for (var propEntry : schema.getProperties().entrySet()) {
+                            checkEnumSchema(
+                                    "components.schemas."
+                                            + schemaName
+                                            + ".properties."
+                                            + propEntry.getKey(),
+                                    (Schema<?>) propEntry.getValue(),
+                                    violations);
+                        }
+                    }
+                }
+            }
+
+            if (spec.getPaths() != null) {
+                for (var pathEntry : spec.getPaths().entrySet()) {
+                    var path = pathEntry.getKey();
+                    for (var opEntry : PathItems.operations(pathEntry.getValue()).entrySet()) {
+                        var method = opEntry.getKey();
+                        var op = opEntry.getValue();
+                        if (op.getParameters() == null) {
+                            continue;
+                        }
+                        for (var param : op.getParameters()) {
+                            checkEnumSchema(
+                                    "paths."
+                                            + path
+                                            + "."
+                                            + method
+                                            + ".parameters."
+                                            + param.getName(),
+                                    param.getSchema(),
+                                    violations);
+                        }
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        private void checkEnumSchema(
+                String location, Schema<?> schema, List<Violation> violations) {
+            if (schema == null || !Schemas.hasType(schema, "string") || schema.getEnum() == null) {
+                return;
+            }
+            for (var val : schema.getEnum()) {
+                if (val != null && !UPPER_SNAKE_CASE.matcher(val.toString()).matches()) {
+                    var raw = val.toString();
+                    violations.add(
+                            new Violation(
+                                    name(),
+                                    description(),
+                                    location,
+                                    raw,
+                                    raw.toUpperCase().replace('-', '_'),
+                                    "Use UPPER_SNAKE_CASE for enum value '" + raw + "'"));
+                }
+            }
+        }
+
+        @Override
+        public String name() {
+            return "enumValuesUseUpperCase";
+        }
+
+        @Override
+        public String description() {
+            return "String enum values SHOULD use UPPER_SNAKE_CASE";
+        }
+
+        @Override
+        public RequirementLevel level() {
+            return RequirementLevel.SHOULD;
+        }
+    }
+
+    /**
+     * Rule: Polymorphic base schemas using {@code discriminator} MUST define {@code propertyName}
+     * and non-empty {@code mapping}, and MUST NOT declare {@code oneOf} or {@code anyOf} on the
+     * base schema.
+     */
+    public static final class DiscriminatorsDefineMappingRule implements ValidationRule {
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getComponents() == null || spec.getComponents().getSchemas() == null) {
+                return violations;
+            }
+
+            for (var entry : spec.getComponents().getSchemas().entrySet()) {
+                var schemaName = entry.getKey();
+                var schema = (Schema<?>) entry.getValue();
+                if (schema == null || schema.getDiscriminator() == null) {
+                    continue;
+                }
+                var disc = schema.getDiscriminator();
+                var location = "components.schemas." + schemaName + ".discriminator";
+                if (disc.getPropertyName() == null
+                        || disc.getPropertyName().isBlank()
+                        || !isNonEmpty(disc.getMapping())) {
+                    violations.add(
+                            new Violation(
+                                    name(),
+                                    description(),
+                                    location,
+                                    "Discriminator missing propertyName or mapping",
+                                    "Discriminator with propertyName and explicit mapping",
+                                    "Define both propertyName and mapping on discriminator in '"
+                                            + schemaName
+                                            + "'"));
+                }
+                if (isNonEmpty(schema.getOneOf()) || isNonEmpty(schema.getAnyOf())) {
+                    violations.add(
+                            new Violation(
+                                    name(),
+                                    description(),
+                                    location,
+                                    "Base schema with discriminator declares oneOf/anyOf",
+                                    "Subtypes extending base schema via allOf without oneOf/anyOf on base",
+                                    "Remove oneOf/anyOf from base schema '"
+                                            + schemaName
+                                            + "' and use allOf in subtype schemas"));
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "discriminatorsDefineMapping";
+        }
+
+        @Override
+        public String description() {
+            return "Polymorphic base schemas with discriminator MUST define mapping and avoid oneOf/anyOf on base";
+        }
+    }
 }

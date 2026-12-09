@@ -7,7 +7,9 @@ import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /** Documentation validation rules. */
 public final class DocumentationRules {
@@ -507,5 +509,169 @@ public final class DocumentationRules {
 
     private static boolean isEmpty(String value) {
         return value == null || value.trim().isEmpty();
+    }
+
+    /**
+     * Rule: {@code operationId} values SHOULD use {@code camelCase} and avoid transport or version
+     * suffixes ({@code Post}, {@code Get}, {@code Rest}, {@code Api}, {@code V1}).
+     */
+    public static final class OperationIdsFollowCanonicalNamingRule implements ValidationRule {
+
+        private static final Pattern CAMEL_CASE_OP_ID = Pattern.compile("^[a-z][a-zA-Z0-9]*$");
+        private static final Pattern FORBIDDEN_SUFFIX =
+                Pattern.compile(".*(Get|Post|Put|Patch|Delete|Rest|Api|V\\d+)$");
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getPaths() == null) {
+                return violations;
+            }
+
+            for (var pathEntry : spec.getPaths().entrySet()) {
+                var path = pathEntry.getKey();
+                for (var opEntry : PathItems.operations(pathEntry.getValue()).entrySet()) {
+                    var method = opEntry.getKey();
+                    var op = opEntry.getValue();
+                    var opId = op.getOperationId();
+                    if (isEmpty(opId)) {
+                        continue;
+                    }
+                    var location = "paths." + path + "." + method + ".operationId";
+                    if (!CAMEL_CASE_OP_ID.matcher(opId).matches()
+                            || FORBIDDEN_SUFFIX.matcher(opId).matches()) {
+                        violations.add(
+                                new Violation(
+                                        name(),
+                                        description(),
+                                        location,
+                                        opId,
+                                        "camelCase verbNoun without transport/version suffix (e.g., listUsers, createUser)",
+                                        "Rename operationId '"
+                                                + opId
+                                                + "' to canonical camelCase without HTTP/Rest/Api/V1 suffixes"));
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "operationIdsFollowCanonicalNaming";
+        }
+
+        @Override
+        public String description() {
+            return "Operation IDs SHOULD use canonical camelCase without transport or version suffixes";
+        }
+
+        @Override
+        public RequirementLevel level() {
+            return RequirementLevel.SHOULD;
+        }
+    }
+
+    /**
+     * Rule: Global {@code tags} SHOULD be declared in {@code PascalCase} with descriptions, and
+     * every operation's {@code tags} SHOULD be non-empty and declared globally.
+     */
+    public static final class TagsAreDeclaredAndPascalCaseRule implements ValidationRule {
+
+        private static final Pattern PASCAL_CASE_TAG = Pattern.compile("^[A-Z][a-zA-Z0-9]*$");
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            var declaredTags = new HashSet<String>();
+
+            if (spec.getTags() == null || spec.getTags().isEmpty()) {
+                if (spec.getPaths() != null && !spec.getPaths().isEmpty()) {
+                    violations.add(
+                            new Violation(
+                                    name(),
+                                    description(),
+                                    "tags",
+                                    "Missing global tags",
+                                    "Global tags list in PascalCase with descriptions",
+                                    "Declare global tags in PascalCase with descriptions"));
+                }
+            } else {
+                for (var tag : spec.getTags()) {
+                    if (tag == null || isEmpty(tag.getName())) {
+                        continue;
+                    }
+                    var tagName = tag.getName();
+                    declaredTags.add(tagName);
+                    if (!PASCAL_CASE_TAG.matcher(tagName).matches()
+                            || isEmpty(tag.getDescription())) {
+                        violations.add(
+                                new Violation(
+                                        name(),
+                                        description(),
+                                        "tags." + tagName,
+                                        tagName,
+                                        "PascalCase tag name with non-empty description",
+                                        "Use PascalCase for tag '"
+                                                + tagName
+                                                + "' and provide a description"));
+                    }
+                }
+            }
+
+            if (spec.getPaths() != null) {
+                for (var pathEntry : spec.getPaths().entrySet()) {
+                    var path = pathEntry.getKey();
+                    for (var opEntry : PathItems.operations(pathEntry.getValue()).entrySet()) {
+                        var method = opEntry.getKey();
+                        var op = opEntry.getValue();
+                        var location = "paths." + path + "." + method + ".tags";
+                        if (op.getTags() == null || op.getTags().isEmpty()) {
+                            violations.add(
+                                    new Violation(
+                                            name(),
+                                            description(),
+                                            location,
+                                            "Operation missing tags",
+                                            "Non-empty tags referencing global tags",
+                                            "Assign at least one declared global tag to operation"));
+                        } else {
+                            for (var opTag : op.getTags()) {
+                                if (!declaredTags.contains(opTag)) {
+                                    violations.add(
+                                            new Violation(
+                                                    name(),
+                                                    description(),
+                                                    location,
+                                                    opTag,
+                                                    "Tag declared in root tags list",
+                                                    "Declare tag '"
+                                                            + opTag
+                                                            + "' in global tags section"));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "tagsAreDeclaredAndPascalCase";
+        }
+
+        @Override
+        public String description() {
+            return "Global tags SHOULD use PascalCase with descriptions and all operation tags SHOULD be declared globally";
+        }
+
+        @Override
+        public RequirementLevel level() {
+            return RequirementLevel.SHOULD;
+        }
     }
 }

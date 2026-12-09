@@ -464,4 +464,85 @@ public final class QueryParameterRules {
             return RequirementLevel.SHOULD;
         }
     }
+
+    /**
+     * Rule: Query parameters SHOULD NOT be {@code required: true}, and optional scalar query
+     * parameters SHOULD declare a {@code default} value (Inditex query parameter convention).
+     */
+    public static final class QueryParametersAreOptionalWithDefaultsRule implements ValidationRule {
+
+        private static final Set<String> SCALAR_TYPES =
+                Set.of("string", "integer", "number", "boolean");
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getPaths() == null) {
+                return violations;
+            }
+
+            for (var pathEntry : spec.getPaths().entrySet()) {
+                var path = pathEntry.getKey();
+                for (var opEntry : PathItems.operations(pathEntry.getValue()).entrySet()) {
+                    var method = opEntry.getKey();
+                    var operation = opEntry.getValue();
+                    if (operation.getParameters() == null) {
+                        continue;
+                    }
+                    for (var param : operation.getParameters()) {
+                        if (!"query".equals(param.getIn()) || param.getName() == null) {
+                            continue;
+                        }
+                        var location =
+                                "paths." + path + "." + method + ".parameters." + param.getName();
+                        if (Boolean.TRUE.equals(param.getRequired())) {
+                            violations.add(
+                                    new Violation(
+                                            name(),
+                                            description(),
+                                            location,
+                                            "required: true",
+                                            "required: false with default value",
+                                            "Make query parameter '"
+                                                    + param.getName()
+                                                    + "' optional (required: false) and provide a default"));
+                        } else if (param.getSchema() != null) {
+                            var type = Schemas.primaryType(param.getSchema());
+                            if (type != null
+                                    && SCALAR_TYPES.contains(type)
+                                    && param.getSchema().getDefault() == null) {
+                                violations.add(
+                                        new Violation(
+                                                name(),
+                                                description(),
+                                                location,
+                                                "Optional query parameter missing default value",
+                                                "Schema with default value",
+                                                "Add default value to query parameter '"
+                                                        + param.getName()
+                                                        + "' schema"));
+                            }
+                        }
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "queryParametersAreOptionalWithDefaults";
+        }
+
+        @Override
+        public String description() {
+            return "Query parameters SHOULD be optional and define a default value";
+        }
+
+        @Override
+        public RequirementLevel level() {
+            return RequirementLevel.SHOULD;
+        }
+    }
 }

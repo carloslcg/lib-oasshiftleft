@@ -381,4 +381,53 @@ public final class PaginationRules {
         var jsonContent = response200.getContent().get("application/json");
         return jsonContent != null ? jsonContent.getSchema() : null;
     }
+
+    /**
+     * Rule: Collection GET 200 responses SHOULD NOT return a root-level array; they SHOULD wrap
+     * items in an object under a {@code data} array property (Inditex pagination envelope).
+     */
+    public static final class CollectionResponsesWrapDataArrayRule implements ValidationRule {
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getPaths() == null) {
+                return violations;
+            }
+
+            spec.getPaths()
+                    .forEach((path, pathItem) -> {
+                        if (pathItem != null && pathItem.getGet() != null) {
+                            var schema = getResponseSchema(pathItem.getGet());
+                            if (Schemas.hasType(schema, "array")) {
+                                violations.add(
+                                        new Violation(
+                                                name(),
+                                                description(),
+                                                "paths." + path + ".get.responses.200.content",
+                                                "Root-level array response schema",
+                                                "Object schema wrapping items under 'data' array property",
+                                                "Wrap collection array inside an object with 'data' and 'pagination' properties"));
+                            }
+                        }
+                    });
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "collectionResponsesWrapDataArray";
+        }
+
+        @Override
+        public String description() {
+            return "Collection GET responses SHOULD wrap items in an object under a 'data' array property";
+        }
+
+        @Override
+        public RequirementLevel level() {
+            return RequirementLevel.SHOULD;
+        }
+    }
 }
