@@ -303,4 +303,129 @@ public final class StatusCodeRules {
         return headers == null
                 || headers.keySet().stream().noneMatch("retry-after"::equalsIgnoreCase);
     }
+
+    /**
+     * Rule: Operations SHOULD declare mandatory error status codes based on context ({@code 400}
+     * when parameters/body exist, {@code 401} and {@code 403} when secured, {@code 404} when path
+     * parameters exist).
+     */
+    public static final class OperationsDefineMandatoryErrorResponsesRule
+            implements ValidationRule {
+
+        @Override
+        public List<Violation> validate(OpenAPI spec) {
+            var violations = new ArrayList<Violation>();
+            if (spec.getPaths() == null) {
+                return violations;
+            }
+
+            var hasGlobalSecurity =
+                    spec.getSecurity() != null
+                            && !spec.getSecurity().isEmpty()
+                            && !spec.getSecurity().stream().allMatch(Map::isEmpty);
+
+            for (var pathEntry : spec.getPaths().entrySet()) {
+                var path = pathEntry.getKey();
+                var pathItem = pathEntry.getValue();
+                if (pathItem == null) {
+                    continue;
+                }
+                var pathHasPathParam =
+                        path.contains("{")
+                                || (pathItem.getParameters() != null
+                                        && pathItem.getParameters().stream()
+                                                .anyMatch(p -> "path".equals(p.getIn())));
+                var pathHasAnyParam =
+                        pathHasPathParam
+                                || (pathItem.getParameters() != null
+                                        && !pathItem.getParameters().isEmpty());
+
+                for (var opEntry : PathItems.operations(pathItem).entrySet()) {
+                    var method = opEntry.getKey();
+                    var op = opEntry.getValue();
+                    var responses = op.getResponses();
+                    if (responses == null) {
+                        continue;
+                    }
+                    var location = "paths." + path + "." + method + ".responses";
+                    var opHasParams =
+                            pathHasAnyParam
+                                    || (op.getParameters() != null
+                                            && !op.getParameters().isEmpty());
+                    var opHasBody = op.getRequestBody() != null;
+                    if ((opHasParams || opHasBody) && !responses.containsKey("400")) {
+                        violations.add(
+                                new Violation(
+                                        name(),
+                                        description(),
+                                        location,
+                                        "Missing 400 response",
+                                        "400 Bad Request response",
+                                        "Add 400 response for operation with parameters or requestBody"));
+                    }
+
+                    var opHasPathParam =
+                            pathHasPathParam
+                                    || (op.getParameters() != null
+                                            && op.getParameters().stream()
+                                                    .anyMatch(p -> "path".equals(p.getIn())));
+                    if (opHasPathParam && !responses.containsKey("404")) {
+                        violations.add(
+                                new Violation(
+                                        name(),
+                                        description(),
+                                        location,
+                                        "Missing 404 response",
+                                        "404 Not Found response",
+                                        "Add 404 response for operation with path parameters"));
+                    }
+
+                    var opSecured =
+                            op.getSecurity() != null
+                                    ? (!op.getSecurity().isEmpty()
+                                            && !op.getSecurity().stream().allMatch(Map::isEmpty))
+                                    : hasGlobalSecurity;
+                    if (opSecured) {
+                        if (!responses.containsKey("401")) {
+                            violations.add(
+                                    new Violation(
+                                            name(),
+                                            description(),
+                                            location,
+                                            "Missing 401 response",
+                                            "401 Unauthorized response",
+                                            "Add 401 response for secured operation"));
+                        }
+                        if (!responses.containsKey("403")) {
+                            violations.add(
+                                    new Violation(
+                                            name(),
+                                            description(),
+                                            location,
+                                            "Missing 403 response",
+                                            "403 Forbidden response",
+                                            "Add 403 response for secured operation"));
+                        }
+                    }
+                }
+            }
+
+            return violations;
+        }
+
+        @Override
+        public String name() {
+            return "operationsDefineMandatoryErrorResponses";
+        }
+
+        @Override
+        public String description() {
+            return "Operations SHOULD define mandatory error responses (400, 401, 403, 404) matching their inputs and security";
+        }
+
+        @Override
+        public RequirementLevel level() {
+            return RequirementLevel.SHOULD;
+        }
+    }
 }

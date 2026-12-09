@@ -426,7 +426,7 @@ class OasShiftLeftFrameworkTest implements WithAssertions {
                         .withJustification("Legacy singular endpoint");
 
         var score = builder.score();
-        assertThat(score.totalRules()).isEqualTo(51);
+        assertThat(score.totalRules()).isEqualTo(60);
         assertThat(score.violations())
                 .noneMatch(v ->
                         v.ruleName().equals("collectionsMustUsePluralNouns")

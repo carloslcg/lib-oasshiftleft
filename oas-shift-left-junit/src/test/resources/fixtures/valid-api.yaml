@@ -17,9 +17,15 @@ servers:
 security:
   - bearerAuth: []
 
+tags:
+  - name: Users
+    description: Operations for managing user accounts
+
 paths:
   /v1/users:
     get:
+      tags:
+        - Users
       summary: List all users
       description: Retrieve a paginated list of all users in the system
       operationId: listUsers
@@ -53,16 +59,35 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/User'
+                $ref: '#/components/schemas/UserList'
               examples:
                 users:
                   value:
-                    - id: "1"
-                      name: "John Doe"
-                      email: "john@example.com"
+                    data:
+                      - id: "1"
+                        name: "John Doe"
+                        email: "john@example.com"
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     post:
+      tags:
+        - Users
       summary: Create a new user
       description: Create a new user account in the system
       operationId: createUser
@@ -86,6 +111,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
   /v1/users/{userId}:
     parameters:
@@ -98,6 +141,8 @@ paths:
           maxLength: 64
         example: "user-123"
     get:
+      tags:
+        - Users
       summary: Get user by ID
       description: Retrieve detailed information about a specific user
       operationId: getUserById
@@ -110,6 +155,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '404':
           description: User not found
           content:
@@ -117,6 +180,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
     put:
+      tags:
+        - Users
       summary: Replace user
       description: Replace all user information (full update)
       operationId: replaceUser
@@ -135,7 +200,33 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     patch:
+      tags:
+        - Users
       summary: Update user
       description: Update specific user fields (partial update)
       operationId: updateUser
@@ -154,7 +245,33 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     delete:
+      tags:
+        - Users
       summary: Delete user
       description: Permanently delete a user account
       operationId: deleteUser
@@ -163,6 +280,24 @@ paths:
       responses:
         '204':
           description: User deleted successfully
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '404':
           description: User not found
           content:
@@ -208,6 +343,18 @@ components:
           format: date-time
           description: Timestamp when the user was created
           example: "2026-01-01T00:00:00Z"
+
+    UserList:
+      type: object
+      description: Wrapped list of user accounts
+      additionalProperties: false
+      properties:
+        data:
+          type: array
+          maxItems: 100
+          description: Array of user accounts
+          items:
+            $ref: '#/components/schemas/User'
 
     CreateUserRequest:
       type: object

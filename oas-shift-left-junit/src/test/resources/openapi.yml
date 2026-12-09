@@ -17,6 +17,10 @@ servers:
 security:
   - apiKey: []
 
+tags:
+  - name: Pets
+    description: Operations for managing pets in the store
+
 components:
   securitySchemes:
     apiKey:
@@ -49,8 +53,8 @@ components:
           type: string
           maxLength: 20
           description: Availability status of the pet
-          enum: [available, pending, sold]
-          example: "available"
+          enum: [AVAILABLE, PENDING, SOLD]
+          example: "AVAILABLE"
 
     PetList:
       type: object
@@ -64,9 +68,60 @@ components:
           items:
             $ref: '#/components/schemas/Pet'
 
+    Error:
+      type: object
+      description: Standard RFC 9457 error response
+      additionalProperties: false
+      required:
+        - status
+        - title
+        - detail
+      properties:
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+          description: HTTP status code
+          example: 400
+        title:
+          type: string
+          maxLength: 120
+          description: Short summary of the problem
+          example: "Bad Request"
+        detail:
+          type: string
+          maxLength: 500
+          description: Human-readable explanation of the error
+          example: "Invalid request parameters"
+        errors:
+          type: array
+          maxItems: 100
+          description: Field-level validation errors
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              field:
+                type: string
+                maxLength: 100
+                description: Field name
+                example: "name"
+              message:
+                type: string
+                maxLength: 255
+                description: Validation message
+                example: "Must not be blank"
+              code:
+                type: string
+                maxLength: 64
+                description: Error code
+                example: "REQUIRED"
+
 paths:
   /v1/pets:
     get:
+      tags:
+        - Pets
       summary: List all pets
       description: Returns a list of all pets in the store
       operationId: listPets
@@ -102,12 +157,44 @@ paths:
                     data:
                       - id: 1
                         name: "Fluffy"
-                        status: "available"
+                        status: "AVAILABLE"
                       - id: 2
                         name: "Buddy"
-                        status: "pending"
+                        status: "PENDING"
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: 400
+                title: "Bad Request"
+                detail: "Invalid pagination parameters"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: 401
+                title: "Unauthorized"
+                detail: "Missing API key"
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: 403
+                title: "Forbidden"
+                detail: "Insufficient permissions"
 
     post:
+      tags:
+        - Pets
       summary: Create a pet
       description: Add a new pet to the store
       operationId: createPet
@@ -122,7 +209,7 @@ paths:
                 summary: Create new pet request
                 value:
                   name: "Max"
-                  status: "available"
+                  status: "AVAILABLE"
       responses:
         '201':
           description: Pet created
@@ -142,7 +229,37 @@ paths:
                   value:
                     id: 12345
                     name: "Max"
-                    status: "available"
+                    status: "AVAILABLE"
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: 400
+                title: "Bad Request"
+                detail: "Invalid pet payload"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: 401
+                title: "Unauthorized"
+                detail: "Missing API key"
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: 403
+                title: "Forbidden"
+                detail: "Insufficient permissions"
 
   /v1/pets/{petId}:
     parameters:
@@ -157,6 +274,8 @@ paths:
           maximum: 999999999
         example: 12345
     get:
+      tags:
+        - Pets
       summary: Get a pet by ID
       description: Returns a single pet
       operationId: getPetById
@@ -173,4 +292,44 @@ paths:
                   value:
                     id: 12345
                     name: "Fluffy"
-                    status: "available"
+                    status: "AVAILABLE"
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: 400
+                title: "Bad Request"
+                detail: "Invalid petId parameter"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: 401
+                title: "Unauthorized"
+                detail: "Missing API key"
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: 403
+                title: "Forbidden"
+                detail: "Insufficient permissions"
+        '404':
+          description: Pet not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                status: 404
+                title: "Not Found"
+                detail: "Pet not found"

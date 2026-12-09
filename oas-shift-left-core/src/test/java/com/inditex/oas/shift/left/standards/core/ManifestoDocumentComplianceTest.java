@@ -12,9 +12,9 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /**
- * Verifies that {@code docs/RULES.md} and {@code docs/GUIDE.md} stay synchronized with all 81
- * implemented validation rules, live {@code ApiConvention} profile sizes, and modern OpenAPI 3.1 /
- * RFC / Inditex conventions.
+ * Verifies that {@code docs/RULES.md} and {@code docs/GUIDE.md} stay synchronized with all 90
+ * implemented validation rules, live {@code ApiConvention} profile sizes, and modern OpenAPI / RFC
+ * / Inditex conventions.
  */
 class ManifestoDocumentComplianceTest {
 
@@ -24,7 +24,7 @@ class ManifestoDocumentComplianceTest {
 
     private static final List<String> ALL_RULE_METHODS =
             List.of(
-                    // Structural (23)
+                    // Structural (29)
                     "collectionsMustUsePluralNouns",
                     "pathSegmentsMustUseKebabCase",
                     "pathParametersUseCamelCase",
@@ -48,7 +48,13 @@ class ManifestoDocumentComplianceTest {
                     "queryParametersHaveSchema",
                     "filteringParametersAreTyped",
                     "reservedParameterNamesFollowConvention",
-                    // Operational (26)
+                    "collectionResponsesWrapDataArray",
+                    "booleanPropertiesUseIsPrefix",
+                    "datePropertiesUseDateSuffix",
+                    "enumValuesUseUpperCase",
+                    "discriminatorsDefineMapping",
+                    "queryParametersAreOptionalWithDefaults",
+                    // Operational (27)
                     "getMustBeSafeAndIdempotent",
                     "getCannotHaveRequestBody",
                     "postCreationReturns201WithLocation",
@@ -75,6 +81,7 @@ class ManifestoDocumentComplianceTest {
                     "deprecatedOperationsMustHaveSunsetHeader",
                     "deprecationHeaderIncluded",
                     "deprecatedOperationsShouldProvideAlternative",
+                    "operationsDefineMandatoryErrorResponses",
                     // Security & Rate Limiting (12)
                     "allEndpointsRequireAuthByDefault",
                     "noEmptyGlobalSecurity",
@@ -88,7 +95,7 @@ class ManifestoDocumentComplianceTest {
                     "includesRateLimitHeaders",
                     "uses429OnExceeded",
                     "noWildcardOriginWithCredentials",
-                    // Documentation (8)
+                    // Documentation (10)
                     "infoObjectComplete",
                     "allOperationsHaveDescriptions",
                     "allOperationsHaveOperationId",
@@ -97,6 +104,8 @@ class ManifestoDocumentComplianceTest {
                     "allParametersIncludeExamples",
                     "allSchemaPropertiesIncludeExamples",
                     "allFilterParametersDocumented",
+                    "operationIdsFollowCanonicalNaming",
+                    "tagsAreDeclaredAndPascalCase",
                     // Advanced REST (12)
                     "webhookSecurityValidation",
                     "callbackSchemaValidation",
@@ -121,11 +130,11 @@ class ManifestoDocumentComplianceTest {
     }
 
     @Test
-    void rulesCatalog_shouldDocumentAll81ImplementedRulesAndMatchLiveProfileCounts()
+    void rulesCatalog_shouldDocumentAll90ImplementedRulesAndMatchLiveProfileCounts()
             throws IOException {
         var rulesDoc = Files.readString(resolveRepoFile("docs/RULES.md"));
 
-        assertThat(ALL_RULE_METHODS).hasSize(81);
+        assertThat(ALL_RULE_METHODS).hasSize(90);
 
         for (var ruleMethod : ALL_RULE_METHODS) {
             assertThat(rulesDoc)
@@ -159,7 +168,7 @@ class ManifestoDocumentComplianceTest {
         var liveManifestoCount =
                 OasShiftLeft.from(new OpenAPI()).useManifestoConvention().score().totalRules();
 
-        assertThat(totalRows).isEqualTo(81);
+        assertThat(totalRows).isEqualTo(90);
         assertThat(inditexRows).isEqualTo(liveInditexCount);
         assertThat(manifestoRows).isEqualTo(liveManifestoCount);
     }
