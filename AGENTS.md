@@ -14,7 +14,7 @@ Operational guardrails for AI assistants working on `OAS<<` (`oas-shift-left`, `
 ## Coding & Maven Rules
 1. **Surgical Edits**: Prefer targeted edits over full-file rewrites; adhere strictly to Google Java Format (AOSP style).
 2. **Bare Minimum Maven POMs**: Never add `<version>` tags to dependencies in child modules. Define all versions in `code/pom.xml` (`<properties>` + `<dependencyManagement>`) and use `${project.version}` for sibling modules.
-3. **Modern Java (Java 21+ / 25)**: Use `record`s for data carriers, sealed interfaces/pattern matching where appropriate, and `var` for local variables when obvious from context.
+3. **Modern Java (Java 17+ / 21 / 25)**: Use `record`s for data carriers, sealed interfaces/pattern matching where appropriate, and `var` for local variables when obvious from context.
 4. **No Inline FQDNs**: Always use explicit `import` / `import static` statements instead of inline fully qualified class names.
 5. **Logging**: Use `System.getLogger(...)` with `import static java.lang.System.Logger.Level;` instead of `System.out.println(...)` or `IO.println(...)`.
 6. **Clean Code**: Avoid "what" comments; keep comments only for non-obvious "why" rationale.

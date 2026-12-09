@@ -96,7 +96,7 @@ public final class ViolationFormatter {
 
     private static String formatRule(String ruleName, List<Violation> violations) {
         var sb = new StringBuilder();
-        var first = violations.getFirst();
+        var first = violations.get(0);
 
         sb.append("Rule: [")
                 .append(first.level().name())

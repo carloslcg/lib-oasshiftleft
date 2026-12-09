@@ -8,7 +8,7 @@
 
 Stop waiting for CI to tell you your OpenAPI spec failed design review. Catch REST naming, OWASP input-bound, OAuth2 security, and breaking-change issues **in-process inside JUnit**—before `git push`. Built as a developer safety net, not compliance police: zero Maven plugins, zero Node.js, zero CI YAML, and full team control over strictness (`score()`, `minGrade`, `mustOnly`, code-reviewed waivers, and custom rules).
 
-[Java 21+ / 25](https://openjdk.java.net/) · [JUnit 5.14+ / 6.x](code/pom.xml) · Maven 3.9+ · [90 Built-In Rules (60 Inditex Default)](docs/RULES.md) · [>95% Coverage](code/pom.xml) · `0.1.0-SNAPSHOT` · [Unlicense](UNLICENSE)
+[Java 17+ / 21 / 25](https://openjdk.java.net/) · [JUnit 5.14+ / 6.x](code/pom.xml) · Maven 3.9+ · [90 Built-In Rules (60 Inditex Default)](docs/RULES.md) · [>95% Coverage](code/pom.xml) · `0.1.0-SNAPSHOT` · [Unlicense](UNLICENSE)
 
 ---
 
@@ -130,7 +130,7 @@ Description: String properties and parameters SHOULD define maxLength
 |---|---|---|
 | **When you find out** | After `git push` / PR creation | Locally in your IDE & `./mvnw test` |
 | **Feedback loop** | CI queue + remote scoring service | **In-process** inside JUnit (with bundled offline Inditex JFrog error schemas) |
-| **Toolchain required** | Node.js, Spectral CLI, or CI YAML | **Pure Java 21+** (`<scope>test</scope>` dependency only) |
+| **Toolchain required** | Node.js, Spectral CLI, or CI YAML | **Pure Java 17+** (`<scope>test</scope>` dependency only) |
 | **Scoring (`A+` to `D`)** | Remote certification server | Local early-warning score via `.score()` *(proxy, not a 1:1 guarantee of remote CI)* |
 | **Waivers & custom rules** | Scattered YAML ignore files | Type-safe `.except(...).withJustification(...)` & `.checkCustom(...)` in Java |
 

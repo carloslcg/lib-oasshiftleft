@@ -42,7 +42,7 @@
     </distributionManagement>
 
     <properties>
-        <maven.compiler.release>21</maven.compiler.release>
+        <maven.compiler.release>17</maven.compiler.release>
         <maven.minor.version>3.9.0</maven.minor.version>
         <skipEnforceSnapshots>false</skipEnforceSnapshots>
         <tagNameFormat>@{project.version}</tagNameFormat>
