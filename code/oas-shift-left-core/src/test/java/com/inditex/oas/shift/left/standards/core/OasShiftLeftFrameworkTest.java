@@ -336,7 +336,7 @@ class OasShiftLeftFrameworkTest implements WithAssertions {
                         RequirementLevel.MAY);
         var sarifWithViolations =
                 ViolationFormatter.formatSarif(
-                        List.of(score.violations().getFirst(), mayViolation),
+                        List.of(score.violations().get(0), mayViolation),
                         "apis/catalog/rest/openapi-rest.yml");
         assertThat(sarifWithViolations)
                 .contains("\"version\": \"2.1.0\"")

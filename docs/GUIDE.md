@@ -2,7 +2,7 @@
 
 Complete onboarding, brownfield rollout, JUnit extension (`@ValidateOas`), and Core Fluent DSL (`OasShiftLeft` / `StandardsBuilder`) reference.
 
-See [`README.md`](../README.md#2-minute-setup) for prerequisites (`Java 21+`, `JUnit 5.14+ / 6.x`, `Maven 3.9+`) and the Maven BOM / `<dependency>` snippet. *(If you only need the fluent DSL without JUnit integration, depend on `com.inditex.oas.shift.left:oas-shift-left-core` instead of `oas-shift-left-junit`.)*
+See [`README.md`](../README.md#2-minute-setup) for prerequisites (`Java 17+`, `JUnit 5.14+ / 6.x`, `Maven 3.9+`) and the Maven BOM / `<dependency>` snippet. *(If you only need the fluent DSL without JUnit integration, depend on `com.inditex.oas.shift.left:oas-shift-left-core` instead of `oas-shift-left-junit`.)*
 
 ---
 

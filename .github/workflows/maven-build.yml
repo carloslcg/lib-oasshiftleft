@@ -14,8 +14,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        java: [21, 25]
+        java: [17, 21, 25]
         include:
+          - java: 17
+            junit: "5.14.5"
           - java: 21
             junit: "5.14.5"
           - java: 25
