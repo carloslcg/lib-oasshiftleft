@@ -15,14 +15,20 @@ public class OasValidationException extends AssertionError {
     private final List<Violation> violations;
     private final ValidationScore score;
 
+    /** Creates an exception for the given violations without justifications or score context. */
     public OasValidationException(List<Violation> violations) {
         this(violations, Map.of(), null, null);
     }
 
+    /** Creates an exception for the given violations and active waiver justifications. */
     public OasValidationException(List<Violation> violations, Map<String, String> justifications) {
         this(violations, justifications, null, null);
     }
 
+    /**
+     * Creates an exception with formatted report details including violations, waiver
+     * justifications, optional {@link ValidationScore}, and specification source label.
+     */
     public OasValidationException(
             List<Violation> violations,
             Map<String, String> justifications,
@@ -33,6 +39,7 @@ public class OasValidationException extends AssertionError {
         this.score = score;
     }
 
+    /** Creates an exception with an explicit message, violations list, and optional score. */
     public OasValidationException(
             String message, List<Violation> violations, ValidationScore score) {
         super(message);
@@ -40,10 +47,12 @@ public class OasValidationException extends AssertionError {
         this.score = score;
     }
 
+    /** Returns an immutable list of violations that triggered this failure. */
     public List<Violation> getViolations() {
         return violations;
     }
 
+    /** Returns the number of violations associated with this failure. */
     public int getViolationCount() {
         return violations.size();
     }
