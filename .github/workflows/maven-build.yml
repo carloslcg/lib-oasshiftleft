@@ -8,6 +8,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code
     strategy:
       fail-fast: false
       matrix:
@@ -21,6 +24,7 @@ jobs:
           distribution: "temurin"
           java-version: ${{ matrix.java }}
           cache: "maven"
+          cache-dependency-path: "code/pom.xml"
       - name: Configure Maven Central mirror to avoid HTTP 429 on shared runners
         run: |
           mkdir -p ~/.m2

@@ -121,12 +121,15 @@ class ManifestoDocumentComplianceTest {
                     "bulkOperationsSupportPartialSuccess");
 
     private static Path resolveRepoFile(String relativePath) {
-        var cwd = Path.of("").toAbsolutePath();
-        var candidate = cwd.resolve(relativePath);
-        if (Files.exists(candidate)) {
-            return candidate;
+        var dir = Path.of("").toAbsolutePath();
+        while (dir != null) {
+            var candidate = dir.resolve(relativePath);
+            if (Files.exists(candidate)) {
+                return candidate;
+            }
+            dir = dir.getParent();
         }
-        return cwd.getParent().resolve(relativePath);
+        return Path.of(relativePath);
     }
 
     @Test
