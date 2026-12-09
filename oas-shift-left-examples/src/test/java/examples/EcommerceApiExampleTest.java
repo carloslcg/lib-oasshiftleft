@@ -4,8 +4,8 @@ import static java.lang.System.Logger.Level;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
-import inditex.oasleft.standards.OasShiftLeft;
-import inditex.oasleft.violations.ViolationFormatter;
+import com.inditex.oas.shift.left.standards.OasShiftLeft;
+import com.inditex.oas.shift.left.violations.ViolationFormatter;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.parser.OpenAPIV3Parser;
 import io.swagger.v3.parser.core.models.ParseOptions;

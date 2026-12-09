@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.inditex.oas.shift.left</groupId>
+        <artifactId>oas-shift-left-parent</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>oas-shift-left-bom</artifactId>
+    <packaging>pom</packaging>
+
+    <name>OAS&lt;&lt; BOM</name>
+    <description>Bill of Materials (BOM) for OAS&lt;&lt; (OpenAPI Shift-Left) validation framework</description>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.inditex.oas.shift.left</groupId>
+                <artifactId>oas-shift-left-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.inditex.oas.shift.left</groupId>
+                <artifactId>oas-shift-left-junit</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

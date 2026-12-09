@@ -3,9 +3,9 @@ package examples;
 import static java.lang.System.Logger.Level;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import inditex.oasleft.junit.OasShiftLeftExtension;
-import inditex.oasleft.junit.ValidateOas;
-import inditex.oasleft.standards.ValidationScore;
+import com.inditex.oas.shift.left.junit.OasShiftLeftExtension;
+import com.inditex.oas.shift.left.junit.ValidateOas;
+import com.inditex.oas.shift.left.standards.ValidationScore;
 import io.swagger.v3.oas.models.OpenAPI;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
