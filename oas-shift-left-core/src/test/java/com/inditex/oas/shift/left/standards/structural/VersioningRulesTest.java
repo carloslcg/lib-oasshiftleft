@@ -95,4 +95,16 @@ class VersioningRulesTest {
                 .pathsMustIncludeVersion()
                 .validate();
     }
+
+    @Test
+    void
+            pathsMustIncludeVersion_whenServerUrlContainsVersionAndInditexExtensionPresent_shouldPass() {
+        var spec = OasShiftLeft.fromResource("/fixtures/valid-api.yaml").getSpec();
+        spec.addExtension("x-itx-generator", "api-design-skill");
+
+        OasShiftLeft.from(spec).pathsMustIncludeVersion().validate();
+        OasShiftLeft.fromResource("/fixtures/valid-api.yaml")
+                .pathsMustIncludeVersion(true)
+                .validate();
+    }
 }

@@ -66,9 +66,7 @@ public final class ResourceNamingRules {
             }
 
             return response.getContent().values().stream()
-                    .anyMatch(mediaType -> {
-                        return Schemas.hasType(mediaType.getSchema(), "array");
-                    });
+                    .anyMatch(mediaType -> Schemas.isCollectionSchema(mediaType.getSchema()));
         }
 
         private boolean appearsSingular(String path) {

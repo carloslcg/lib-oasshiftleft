@@ -244,5 +244,34 @@ class InditexNamingAndExamplesRulesTest {
                                 .checkDocumentation()
                                 .allSchemaPropertiesIncludeExamples()
                                 .validate());
+
+        var blankProp = new StringSchema().description("Blank example").example("");
+        var blankSchema = new ObjectSchema().addProperty("code", blankProp);
+        var blankParam =
+                new QueryParameter()
+                        .name("q")
+                        .example("")
+                        .schema(new StringSchema().example("   "));
+        var blankSpec =
+                new OpenAPI()
+                        .components(new Components().addSchemas("Item", blankSchema))
+                        .paths(
+                                new Paths()
+                                        .addPathItem(
+                                                "/v1/items",
+                                                new PathItem()
+                                                        .get(
+                                                                new Operation()
+                                                                        .addParametersItem(
+                                                                                blankParam))));
+        var blankViolations =
+                OasShiftLeft.from(blankSpec)
+                        .allParametersIncludeExamples()
+                        .allSchemaPropertiesIncludeExamples()
+                        .getViolations();
+        assertThat(blankViolations)
+                .extracting("ruleName")
+                .containsExactlyInAnyOrder(
+                        "allParametersIncludeExamples", "allSchemaPropertiesIncludeExamples");
     }
 }

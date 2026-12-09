@@ -109,6 +109,26 @@ class SecurityStandardsTest {
                                 .checkSecurity()
                                 .allEndpointsRequireAuthByDefault()
                                 .validate());
+
+        var globalSecurityOverridden =
+                new OpenAPI()
+                        .addSecurityItem(new SecurityRequirement().addList("bearer", List.of()))
+                        .paths(
+                                new Paths()
+                                        .addPathItem(
+                                                "/v1/public-override",
+                                                new PathItem()
+                                                        .get(new Operation().security(List.of()))));
+        var overrideEx =
+                catchThrowableOfType(
+                        OasValidationException.class,
+                        () ->
+                                OasShiftLeft.from(globalSecurityOverridden)
+                                        .allEndpointsRequireAuthByDefault()
+                                        .validate());
+        assertThat(overrideEx.getViolations())
+                .extracting("location")
+                .containsExactly("paths./v1/public-override.get");
     }
 
     // Rule: noBasicAuthOverHttp

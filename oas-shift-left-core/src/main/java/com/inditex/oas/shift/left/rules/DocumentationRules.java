@@ -412,10 +412,10 @@ public final class DocumentationRules {
 
         private boolean hasParameterExample(Parameter param) {
             return param != null
-                    && (param.getExample() != null
+                    && (isNonBlankExample(param.getExample())
                             || (param.getExamples() != null && !param.getExamples().isEmpty())
                             || (param.getSchema() != null
-                                    && param.getSchema().getExample() != null));
+                                    && isNonBlankExample(param.getSchema().getExample())));
         }
 
         @Override
@@ -461,7 +461,7 @@ public final class DocumentationRules {
                             || Schemas.hasType(propSchema, "array")) {
                         continue;
                     }
-                    if (propSchema.getExample() == null
+                    if (!isNonBlankExample(propSchema.getExample())
                             && (propSchema.getExamples() == null
                                     || propSchema.getExamples().isEmpty())) {
                         violations.add(
@@ -496,6 +496,13 @@ public final class DocumentationRules {
         public RequirementLevel level() {
             return RequirementLevel.SHOULD;
         }
+    }
+
+    private static boolean isNonBlankExample(Object example) {
+        if (example == null) {
+            return false;
+        }
+        return !(example instanceof String s && s.isBlank());
     }
 
     private static boolean isEmpty(String value) {
