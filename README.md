@@ -8,14 +8,14 @@
 
 Stop waiting for CI to tell you your OpenAPI spec failed design review. Catch REST naming, OWASP input-bound, OAuth2 security, and breaking-change issues **in-process inside JUnit**—before `git push`. Built as a developer safety net, not compliance police: zero Maven plugins, zero Node.js, zero CI YAML, and full team control over strictness (`score()`, `minGrade`, `mustOnly`, code-reviewed waivers, and custom rules).
 
-[Java 21+ / 25](https://openjdk.java.net/) · [JUnit 5.14+ / 6.x](code/pom.xml) · Maven 3.9+ · [90 Built-In Rules (60 Inditex Default)](docs/RULES.md) · [>95% Coverage](code/pom.xml) · `1.0.0-SNAPSHOT` · [Unlicense](UNLICENSE)
+[Java 21+ / 25](https://openjdk.java.net/) · [JUnit 5.14+ / 6.x](code/pom.xml) · Maven 3.9+ · [90 Built-In Rules (60 Inditex Default)](docs/RULES.md) · [>95% Coverage](code/pom.xml) · `0.1.0-SNAPSHOT` · [Unlicense](UNLICENSE)
 
 ---
 
 ## 2-Minute Setup
 
 Import `oas-shift-left-bom` (or add `oas-shift-left-junit` directly, which transitively brings in `oas-shift-left-core`).
-*(When testing an open PR snapshot published with the `autopublish/snapshot-binaries` label, set `<version>1.0.0+PR<NUM>-SNAPSHOT</version>` and run Maven with `-U`.)*
+*(When testing an open PR snapshot published with the `autopublish/snapshot-binaries` label, set `<version>0.1.0+PR<NUM>-SNAPSHOT</version>` and run Maven with `-U`.)*
 
 ```xml
 <dependencyManagement>
@@ -23,7 +23,7 @@ Import `oas-shift-left-bom` (or add `oas-shift-left-junit` directly, which trans
         <dependency>
             <groupId>com.inditex.oas.shift.left</groupId>
             <artifactId>oas-shift-left-bom</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
+            <version>0.1.0-SNAPSHOT</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>

@@ -1,6 +1,5 @@
 package com.inditex.oas.shift.left.standards;
 
-import com.inditex.oas.shift.left.engine.RuleExecutor;
 import com.inditex.oas.shift.left.parser.OasParser;
 import com.inditex.oas.shift.left.rules.*;
 import com.inditex.oas.shift.left.violations.OasValidationException;
@@ -1430,10 +1429,22 @@ public final class StandardsBuilder {
     /** Execute validation and return violations without throwing. */
     public List<Violation> getViolations() {
         var violations = new ArrayList<>(RuleExecutor.execute(context));
-        if (baselineSpec != null) {
-            for (var rule : compatibilityRules) {
-                violations.addAll(rule.validate(baselineSpec, context.getSpec()));
-            }
+        violations.addAll(getCompatibilityViolations());
+        return violations;
+    }
+
+    /**
+     * Execute only registered compatibility rules against the configured baseline specification.
+     *
+     * @return List of compatibility violations (empty if no baseline or compatibility rules)
+     */
+    public List<Violation> getCompatibilityViolations() {
+        if (baselineSpec == null || compatibilityRules.isEmpty()) {
+            return List.of();
+        }
+        var violations = new ArrayList<Violation>();
+        for (var rule : compatibilityRules) {
+            violations.addAll(rule.validate(baselineSpec, context.getSpec()));
         }
         return violations;
     }

@@ -320,6 +320,36 @@ class OasShiftLeftFrameworkTest implements WithAssertions {
                 new Violation("ctrl", "desc\b\f\u0001", "loc", "a\n\r\t\"\\", "e", "s");
         assertThat(ViolationFormatter.formatJson(List.of(controlCharViolation)))
                 .contains("\\b\\f\\u0001");
+
+        var sarifEmpty = ViolationFormatter.formatSarif(List.of());
+        assertThat(sarifEmpty).contains("\"version\": \"2.1.0\"").contains("\"results\": []");
+
+        var mayViolation =
+                new Violation(
+                        "mayRule",
+                        "May desc",
+                        "paths./v1/items",
+                        42,
+                        "a",
+                        "e",
+                        "Fix it",
+                        RequirementLevel.MAY);
+        var sarifWithViolations =
+                ViolationFormatter.formatSarif(
+                        List.of(score.violations().getFirst(), mayViolation),
+                        "apis/catalog/rest/openapi-rest.yml");
+        assertThat(sarifWithViolations)
+                .contains("\"version\": \"2.1.0\"")
+                .contains("\"name\": \"OAS<< (oas-shift-left)\"")
+                .contains("\"uri\": \"apis/catalog/rest/openapi-rest.yml\"")
+                .contains("\"startLine\": 42")
+                .contains("\"level\": \"note\"")
+                .contains("\"fullyQualifiedName\": \"paths./v1/items\"");
+
+        var sarifFromScore = ViolationFormatter.formatSarif(score);
+        assertThat(sarifFromScore)
+                .contains("\"level\": \"error\"")
+                .contains("\"level\": \"warning\"");
     }
 
     @Test

@@ -32,10 +32,15 @@ public record ValidationScore(
 
     /** Letter grade scale from the Inditex API Scoring system (ordered lowest to highest). */
     public enum Grade {
+        /** Poor ({@code < 50}). */
         D("D", "Poor"),
+        /** Needs Improvement ({@code 50–74.99}). */
         C("C", "Needs Improvement"),
+        /** Good ({@code 75–89.99}). */
         B("B", "Good"),
+        /** Very Good ({@code 90–99.99}). */
         A("A", "Very Good"),
+        /** Excellent ({@code 100}). */
         A_PLUS("A+", "Excellent");
 
         private final String label;
@@ -46,19 +51,33 @@ public record ValidationScore(
             this.description = description;
         }
 
+        /** Returns the display label (e.g., {@code "A+"}, {@code "A"}, {@code "D"}). */
         public String label() {
             return label;
         }
 
+        /** Returns the human-readable quality description (e.g., {@code "Excellent"}). */
         public String description() {
             return description;
         }
 
+        /**
+         * Returns {@code true} if this grade is greater than or equal to {@code minimum}.
+         *
+         * @param minimum minimum required grade
+         * @return {@code true} when this grade meets or exceeds {@code minimum}
+         */
         public boolean isAtLeast(Grade minimum) {
             Objects.requireNonNull(minimum, "minimum grade cannot be null");
             return this.ordinal() >= minimum.ordinal();
         }
 
+        /**
+         * Maps a numeric score in {@code [0.0, 100.0]} to its corresponding {@link Grade}.
+         *
+         * @param score numeric score
+         * @return matching grade
+         */
         public static Grade fromScore(double score) {
             if (score >= 100.0) {
                 return A_PLUS;

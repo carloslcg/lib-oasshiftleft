@@ -1,7 +1,6 @@
 package com.inditex.oas.shift.left.junit;
 
 import com.inditex.oas.shift.left.rules.RequirementLevel;
-import com.inditex.oas.shift.left.rules.VersioningRules;
 import com.inditex.oas.shift.left.standards.ApiConvention;
 import com.inditex.oas.shift.left.standards.OasShiftLeft;
 import com.inditex.oas.shift.left.standards.StandardsBuilder;
@@ -118,9 +117,8 @@ public class OasShiftLeftExtension
 
         if (!config.baseline().isEmpty()) {
             var baselineSpec = loadSpec(config.baseline(), config.resolveReferences()).getSpec();
-            var breakingViolations =
-                    new VersioningRules.BreakingChangeRule()
-                            .validate(baselineSpec, builder.getSpec());
+            builder.detectBreakingChangesAgainst(baselineSpec);
+            var breakingViolations = builder.getCompatibilityViolations();
             if (!breakingViolations.isEmpty()) {
                 var combined = new ArrayList<Violation>(score.violations());
                 combined.addAll(breakingViolations);
