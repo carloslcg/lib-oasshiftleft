@@ -1,0 +1,16 @@
+.github/workflows/maven-build.yml
+  h_15058bfea153ec 24-40
+.mvn/jvm.config
+  h_15058bfea153ec 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "9733c55e0aff5736777f867122496db965d1b09f",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
