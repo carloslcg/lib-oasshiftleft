@@ -1,0 +1,21 @@
+code/oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/violations/ViolationFormatter.java
+  s_21ce5620e21e15::t_acdc63ab9c52a5 3,152-262
+code/oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/core/OasShiftLeftFrameworkTest.java
+  s_21ce5620e21e15::t_27aadf66dc6092 323-352
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "506c0381bb4e835889329c84f9395b7e664e1e5f",
+  "prompts": {},
+  "sessions": {
+    "s_21ce5620e21e15": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da6001d82ffeYfgFP3M9KCAQG6",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
