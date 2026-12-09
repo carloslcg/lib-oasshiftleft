@@ -1,0 +1,53 @@
+README.md
+  h_15058bfea153ec 11,18,26
+code/oas-shift-left-bom/pom.xml
+  h_15058bfea153ec 11
+code/oas-shift-left-core/pom.xml
+  h_15058bfea153ec 11
+code/oas-shift-left-examples/pom.xml
+  h_15058bfea153ec 11
+code/oas-shift-left-junit/pom.xml
+  h_15058bfea153ec 11
+code/pom.xml
+  h_15058bfea153ec 10,77-78,311-338
+.github/CODEOWNERS
+  h_15058bfea153ec 1-2
+.github/ISSUE_TEMPLATE/bug_report.yml
+  h_15058bfea153ec 1-25
+.github/ISSUE_TEMPLATE/feature_request.yml
+  h_15058bfea153ec 1-18
+.github/PULL_REQUEST_TEMPLATE.md
+  h_15058bfea153ec 1-11
+code/oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/parser/OasParser.java
+  h_15058bfea153ec 200-204
+code/oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/VersioningRules.java
+  h_15058bfea153ec 329-331,337,350-369
+code/oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/violations/ViolationFormatter.java
+  h_15058bfea153ec 53-60,78-81
+  s_21ce5620e21e15::t_acdc63ab9c52a5 3,152-262
+code/src/main/config/spotbugs-exclude-filters.xml
+  h_15058bfea153ec 1-23
+code/oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/core/OasShiftLeftFrameworkTest.java
+  s_21ce5620e21e15::t_27aadf66dc6092 323-352
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "26bb5265f435b5ce9bba937a4d8e63e2f9287e9f",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  },
+  "sessions": {
+    "s_21ce5620e21e15": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da6001d82ffeYfgFP3M9KCAQG6",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
