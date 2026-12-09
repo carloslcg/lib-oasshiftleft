@@ -2,18 +2,18 @@
 
 Operational guardrails for AI assistants working on `OAS<<` (`oas-shift-left`, `com.inditex.oas.shift.left`).
 
-## Essential Commands
-- **Format Code**: `./mvnw spotless:apply` (mandatory after any Java change).
-- **Full Verification**: `./mvnw clean verify` (mandatory before completing any task — runs tests, Spotless check, Maven Enforcer, and JaCoCo gates).
+## Essential Commands (run from `code/`)
+- **Format Code**: `cd code && ./mvnw spotless:apply` (mandatory after any Java change).
+- **Full Verification**: `cd code && ./mvnw clean verify` (mandatory before completing any task — runs tests, Spotless check, Maven Enforcer, source/javadoc attachment, and JaCoCo gates).
 
 ## Testing & Quality Gates
 - **Strict TDD**: Reproduce bugs with a failing test case before fixing.
-- **Fixture-Driven**: Use minimal `.yaml` fixtures under `oas-shift-left-core/src/test/resources/fixtures/`.
-- **Coverage Gates**: Instruction coverage MUST stay **>95%** and branch coverage **>80%** (verified via JaCoCo in `./mvnw verify`).
+- **Fixture-Driven**: Use minimal `.yaml` fixtures under `code/oas-shift-left-core/src/test/resources/fixtures/`.
+- **Coverage Gates**: Instruction coverage MUST stay **>95%** and branch coverage **>80%** (verified via JaCoCo in `cd code && ./mvnw verify`).
 
 ## Coding & Maven Rules
 1. **Surgical Edits**: Prefer targeted edits over full-file rewrites; adhere strictly to Google Java Format (AOSP style).
-2. **Bare Minimum Maven POMs**: Never add `<version>` tags to dependencies in child modules. Define all versions in root `pom.xml` (`<properties>` + `<dependencyManagement>`) and use `${project.version}` for sibling modules.
+2. **Bare Minimum Maven POMs**: Never add `<version>` tags to dependencies in child modules. Define all versions in `code/pom.xml` (`<properties>` + `<dependencyManagement>`) and use `${project.version}` for sibling modules.
 3. **Modern Java (Java 21+ / 25)**: Use `record`s for data carriers, sealed interfaces/pattern matching where appropriate, and `var` for local variables when obvious from context.
 4. **No Inline FQDNs**: Always use explicit `import` / `import static` statements instead of inline fully qualified class names.
 5. **Logging**: Use `System.getLogger(...)` with `import static java.lang.System.Logger.Level;` instead of `System.out.println(...)` or `IO.println(...)`.

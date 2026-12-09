@@ -8,13 +8,14 @@
 
 Stop waiting for CI to tell you your OpenAPI spec failed design review. Catch REST naming, OWASP input-bound, OAuth2 security, and breaking-change issues **in-process inside JUnit**—before `git push`. Built as a developer safety net, not compliance police: zero Maven plugins, zero Node.js, zero CI YAML, and full team control over strictness (`score()`, `minGrade`, `mustOnly`, code-reviewed waivers, and custom rules).
 
-[Java 21+ / 25](https://openjdk.java.net/) · [JUnit 5.14+ / 6.x](pom.xml) · Maven 3.9+ · [90 Built-In Rules (60 Inditex Default)](docs/RULES.md) · [>95% Coverage](pom.xml) · `1.0.0-SNAPSHOT` · [Unlicense](UNLICENSE)
+[Java 21+ / 25](https://openjdk.java.net/) · [JUnit 5.14+ / 6.x](code/pom.xml) · Maven 3.9+ · [90 Built-In Rules (60 Inditex Default)](docs/RULES.md) · [>95% Coverage](code/pom.xml) · `1.0.0-SNAPSHOT` · [Unlicense](UNLICENSE)
 
 ---
 
 ## 2-Minute Setup
 
-Import `oas-shift-left-bom` (or add `oas-shift-left-junit` directly, which transitively brings in `oas-shift-left-core`):
+Import `oas-shift-left-bom` (or add `oas-shift-left-junit` directly, which transitively brings in `oas-shift-left-core`).
+*(When testing an open PR snapshot published with the `autopublish/snapshot-binaries` label, set `<version>1.0.0+PR<NUM>-SNAPSHOT</version>` and run Maven with `-U`.)*
 
 ```xml
 <dependencyManagement>
@@ -142,7 +143,7 @@ Description: String properties and parameters SHOULD define maxLength
 | `oas-shift-left-bom` | Bill of Materials (`pom`) managing `oas-shift-left-core` and `oas-shift-left-junit` versions. |
 | `oas-shift-left-junit` | Declarative JUnit 5/6 extension (`@ValidateOas`, `mustOnly`, `minGrade`, `baseline`, `ValidationScore` / `OpenAPI` injection). |
 | `oas-shift-left-core` | Fluent DSL (`OasShiftLeft` / `StandardsBuilder`), `ApiConvention`, `ValidationScore`, JSON export, and 90 rules. |
-| `oas-shift-left-examples` | Runnable `A+` (`petstore-api.yaml`, `openapi.yml`, `ecommerce-api-complete.yaml`) and `D` (`ecommerce-api-violations.yaml`) specs — run via `./mvnw test -pl oas-shift-left-examples`. |
+| `oas-shift-left-examples` | Runnable `A+` (`petstore-api.yaml`, `openapi.yml`, `ecommerce-api-complete.yaml`) and `D` (`ecommerce-api-violations.yaml`) specs — run via `./mvnw test -pl oas-shift-left-examples` inside `code/`. |
 
 ---
 
