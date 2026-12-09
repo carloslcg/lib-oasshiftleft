@@ -1,0 +1,24 @@
+README.md
+  h_15058bfea153ec 11,18,26
+code/oas-shift-left-bom/pom.xml
+  h_15058bfea153ec 11
+code/oas-shift-left-core/pom.xml
+  h_15058bfea153ec 11
+code/oas-shift-left-examples/pom.xml
+  h_15058bfea153ec 11
+code/oas-shift-left-junit/pom.xml
+  h_15058bfea153ec 11
+code/pom.xml
+  h_15058bfea153ec 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "3a1f7c7f108e0fa18118194327f9beffb311b840",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
