@@ -79,6 +79,13 @@ class OasShiftLeftExtensionTest implements WithAssertions {
         @ValidateOas(value = "/fixtures/valid-api.yaml", all = true)
         @DisplayName("should pass all validations for compliant API")
         void shouldPassAllValidations() {}
+
+        @ValidateOas(
+                value = "/fixtures/valid-api.yaml",
+                baseline = "/fixtures/valid-api.yaml",
+                structural = true)
+        @DisplayName("should pass baseline compatibility check when no breaking changes exist")
+        void shouldPassBaselineValidation() {}
     }
 
     @Nested
@@ -262,6 +269,17 @@ class OasShiftLeftExtensionTest implements WithAssertions {
                                     OasShiftLeftExtension.ResolvedConfig.from(strictFailAnn, null)))
                     .isInstanceOf(OasValidationException.class)
                     .hasMessageContaining("Score:");
+
+            var baselineFailAnn =
+                    DisabledHolder.class
+                            .getDeclaredMethod("baselineBreakingFailure")
+                            .getAnnotation(ValidateOas.class);
+            assertThatThrownBy(() ->
+                            extension.performValidation(
+                                    OasShiftLeftExtension.ResolvedConfig.from(
+                                            baselineFailAnn, null)))
+                    .isInstanceOf(OasValidationException.class)
+                    .hasMessageContaining("detectBreakingChanges");
         }
     }
 
@@ -280,6 +298,12 @@ class OasShiftLeftExtensionTest implements WithAssertions {
 
         @ValidateOas(value = "/fixtures/invalid-api.yaml", structural = true)
         void strictFailure() {}
+
+        @ValidateOas(
+                value = "/fixtures/invalid-api.yaml",
+                baseline = "/fixtures/valid-api.yaml",
+                except = {"/*"})
+        void baselineBreakingFailure() {}
     }
 
     @Nested

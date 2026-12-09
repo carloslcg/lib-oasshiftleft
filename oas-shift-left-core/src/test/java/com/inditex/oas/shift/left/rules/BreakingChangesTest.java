@@ -11,10 +11,15 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.Paths;
+import io.swagger.v3.oas.models.media.Content;
+import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.parameters.QueryParameter;
+import io.swagger.v3.oas.models.parameters.RequestBody;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -135,6 +140,79 @@ class BreakingChangesTest {
                         OasShiftLeft.from(specFile.toString())
                                 .detectBreakingChangesAgainst(specFile.toString())
                                 .validate());
+    }
+
+    @Test
+    void shouldFailWhenRequiredParameterOrRequestPropertyAddedOrTypeChanged() {
+        var oldSpec = createBaseSpec();
+        oldSpec.getPaths()
+                .get("/items")
+                .getGet()
+                .addParametersItem(
+                        new QueryParameter()
+                                .name("filter")
+                                .required(false)
+                                .schema(new Schema<>().type("string")));
+        var oldReqSchema = new ObjectSchema().addProperty("name", new Schema<>().type("string"));
+        oldReqSchema.setRequired(List.of("name"));
+        oldSpec.getPaths()
+                .get("/items")
+                .setPost(
+                        new Operation()
+                                .requestBody(
+                                        new RequestBody()
+                                                .content(
+                                                        new Content()
+                                                                .addMediaType(
+                                                                        "application/json",
+                                                                        new MediaType()
+                                                                                .schema(
+                                                                                        oldReqSchema)))));
+
+        var newSpec = createBaseSpec();
+        newSpec.getPaths()
+                .get("/items")
+                .getGet()
+                .addParametersItem(
+                        new QueryParameter()
+                                .name("filter")
+                                .required(true)
+                                .schema(new Schema<>().type("integer")))
+                .addParametersItem(
+                        new QueryParameter()
+                                .name("tenantId")
+                                .required(true)
+                                .schema(new Schema<>().type("string")));
+        var newReqSchema =
+                new ObjectSchema()
+                        .addProperty("name", new Schema<>().type("string"))
+                        .addProperty("code", new Schema<>().type("string"));
+        newReqSchema.setRequired(List.of("name", "code"));
+        newSpec.getPaths()
+                .get("/items")
+                .setPost(
+                        new Operation()
+                                .requestBody(
+                                        new RequestBody()
+                                                .content(
+                                                        new Content()
+                                                                .addMediaType(
+                                                                        "application/json",
+                                                                        new MediaType()
+                                                                                .schema(
+                                                                                        newReqSchema)))));
+        ((ObjectSchema) newSpec.getComponents().getSchemas().get("Item"))
+                .getProperties()
+                .put("id", new Schema<>().type("integer"));
+
+        var violations = rule.validate(oldSpec, newSpec);
+        assertThat(violations)
+                .extracting("location")
+                .contains(
+                        "paths./items.get.parameters.filter",
+                        "paths./items.get.parameters.tenantId",
+                        "paths./items.post.requestBody.properties.code",
+                        "components.schemas.Item.properties.id");
     }
 
     private OpenAPI createBaseSpec() {

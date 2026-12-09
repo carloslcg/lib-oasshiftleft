@@ -45,18 +45,22 @@ public final class StandardsBuilder {
         return this;
     }
 
+    /** Fluent grouping marker for resource naming rules (does not register rules by itself). */
     public StandardsBuilder checkResourceNaming() {
         return this;
     }
 
+    /** Fluent grouping marker for resource nesting rules (does not register rules by itself). */
     public StandardsBuilder checkResourceNesting() {
         return this;
     }
 
+    /** Fluent grouping marker for security rules (does not register rules by itself). */
     public StandardsBuilder checkSecurity() {
         return this;
     }
 
+    /** Fluent grouping marker for documentation rules (does not register rules by itself). */
     public StandardsBuilder checkDocumentation() {
         return this;
     }
@@ -1075,17 +1079,30 @@ public final class StandardsBuilder {
      * @param validator Function that validates spec and returns violations
      */
     public StandardsBuilder checkCustom(Function<OpenAPI, List<Violation>> validator) {
-        return checkCustom("customRule", validator);
+        return checkCustom("customRule", RequirementLevel.MUST, validator);
     }
 
     /**
-     * Add custom validation rule with name.
+     * Add custom validation rule with name and default {@link RequirementLevel#MUST} severity.
      *
      * @param ruleName Name for the custom rule
      * @param validator Function that validates spec and returns violations
      */
     public StandardsBuilder checkCustom(
             String ruleName, Function<OpenAPI, List<Violation>> validator) {
+        return checkCustom(ruleName, RequirementLevel.MUST, validator);
+    }
+
+    /**
+     * Add custom validation rule with name and explicit {@link RequirementLevel}.
+     *
+     * @param ruleName Name for the custom rule
+     * @param level Requirement level ({@code MUST}, {@code SHOULD}, or {@code MAY})
+     * @param validator Function that validates spec and returns violations
+     */
+    public StandardsBuilder checkCustom(
+            String ruleName, RequirementLevel level, Function<OpenAPI, List<Violation>> validator) {
+        Objects.requireNonNull(level, "RequirementLevel cannot be null");
         return register(
                 new ValidationRule() {
                     @Override
@@ -1096,6 +1113,11 @@ public final class StandardsBuilder {
                     @Override
                     public String name() {
                         return ruleName;
+                    }
+
+                    @Override
+                    public RequirementLevel level() {
+                        return level;
                     }
                 });
     }

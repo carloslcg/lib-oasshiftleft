@@ -98,4 +98,10 @@ public @interface ValidateOas {
 
     /** Documented justification for why paths are excepted from validation. */
     String justification() default "";
+
+    /**
+     * Optional baseline OpenAPI specification location (classpath resource, file path, or URL) to
+     * check for breaking changes via {@code detectBreakingChangesAgainst(...)}.
+     */
+    String baseline() default "";
 }
