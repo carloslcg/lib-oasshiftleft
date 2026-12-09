@@ -48,3 +48,10 @@ jobs:
           </settings>
           EOF
       - run: ./mvnw verify -Djunit.version=${{ matrix.junit }}
+      - name: Verify JPMS hygiene (Automatic-Module-Name & zero JDK internals)
+        run: |
+          CORE_JAR=$(ls oas-shift-left-core/target/oas-shift-left-core-*.jar | grep -v sources | head -n 1)
+          JUNIT_JAR=$(ls oas-shift-left-junit/target/oas-shift-left-junit-*.jar | grep -v sources | head -n 1)
+          jar --describe-module --file "$CORE_JAR" | grep -q "com.inditex.oas.shift.left.core"
+          jar --describe-module --file "$JUNIT_JAR" | grep -q "com.inditex.oas.shift.left.junit"
+          jdeps --jdk-internals "$CORE_JAR" "$JUNIT_JAR"

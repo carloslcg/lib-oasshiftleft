@@ -1,7 +1,6 @@
-package com.inditex.oas.shift.left.engine;
+package com.inditex.oas.shift.left.standards;
 
 import com.inditex.oas.shift.left.rules.RequirementLevel;
-import com.inditex.oas.shift.left.standards.ValidationContext;
 import com.inditex.oas.shift.left.violations.Violation;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -9,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Executes validation rules against an OpenAPI specification. */
-public final class RuleExecutor {
+final class RuleExecutor {
 
     private RuleExecutor() {}
 
@@ -19,7 +18,7 @@ public final class RuleExecutor {
      * @param context Validation context with spec and rules
      * @return List of violations tagged with each rule's {@link RequirementLevel}
      */
-    public static List<Violation> execute(ValidationContext context) {
+    static List<Violation> execute(ValidationContext context) {
         return context.getRules().parallelStream()
                 .flatMap(rule ->
                         rule.validate(context.getSpec()).stream()
@@ -35,7 +34,7 @@ public final class RuleExecutor {
      * @param context Validation context with spec and rules
      * @return Map of requirement level to violations
      */
-    public static Map<RequirementLevel, List<Violation>> executeByLevel(ValidationContext context) {
+    static Map<RequirementLevel, List<Violation>> executeByLevel(ValidationContext context) {
         var byLevel = new EnumMap<RequirementLevel, List<Violation>>(RequirementLevel.class);
         for (var level : RequirementLevel.values()) {
             byLevel.put(level, new ArrayList<>());
@@ -64,7 +63,7 @@ public final class RuleExecutor {
      * @param level Requirement level to filter by (MUST, SHOULD, MAY)
      * @return List of violations for rules at that level
      */
-    public static List<Violation> execute(ValidationContext context, RequirementLevel level) {
+    static List<Violation> execute(ValidationContext context, RequirementLevel level) {
         return context.getRules().parallelStream()
                 .filter(rule -> rule.level() == level)
                 .flatMap(rule ->

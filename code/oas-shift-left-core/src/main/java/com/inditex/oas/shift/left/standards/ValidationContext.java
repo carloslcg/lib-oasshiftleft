@@ -6,7 +6,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 /** Context for validation execution. Holds spec, rules, exceptions, and configuration. */
-public final class ValidationContext {
+final class ValidationContext {
 
     private final OpenAPI spec;
     private final Map<String, ValidationRule> rulesByName = new LinkedHashMap<>();
