@@ -1,0 +1,28 @@
+.github/workflows/maven-build.yml
+  h_15058bfea153ec 11-13,27
+AGENTS.md
+  h_15058bfea153ec 5-7,11-12,16
+CONTRIBUTING.md
+  h_15058bfea153ec 22,24,31,33,43-54,61-63,70
+README.md
+  h_15058bfea153ec 11,17-18,146
+code/.mvn/maven.config
+  h_15058bfea153ec 4
+code/oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/core/ManifestoDocumentComplianceTest.java
+  h_15058bfea153ec 124-130,132
+code/pom.xml
+  h_15058bfea153ec 47,69-70,155,171-186,195-207,340-350,381
+docs/RULES.md
+  h_15058bfea153ec 246
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e873b4fa6b75476b7e01acf793aa9031427cba8b",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
