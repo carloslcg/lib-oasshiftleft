@@ -18,10 +18,13 @@ jobs:
         include:
           - java: 17
             junit: "5.14.5"
+            extra_args: "-Dspotless.check.skip=true"
           - java: 21
             junit: "5.14.5"
+            extra_args: ""
           - java: 25
             junit: "6.1.3"
+            extra_args: ""
     steps:
       - uses: actions/checkout@v7
         with:
@@ -49,7 +52,7 @@ jobs:
             </mirrors>
           </settings>
           EOF
-      - run: ./mvnw verify -Djunit.version=${{ matrix.junit }}
+      - run: ./mvnw verify -Djunit.version=${{ matrix.junit }} ${{ matrix.extra_args }}
       - name: Verify JPMS hygiene (Automatic-Module-Name & zero JDK internals)
         run: |
           CORE_JAR=$(ls oas-shift-left-core/target/oas-shift-left-core-*.jar | grep -Ev '(-sources|-javadoc)\.jar$' | head -n 1)
