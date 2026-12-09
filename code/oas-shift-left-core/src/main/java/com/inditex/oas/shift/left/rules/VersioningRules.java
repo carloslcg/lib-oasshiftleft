@@ -326,15 +326,15 @@ public final class VersioningRules {
      */
     public static final class InfoVersionUsesSemVerRule implements ValidationRule {
 
-        private static final Pattern SEMVER_PATTERN =
-                Pattern.compile(
-                        "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$");
+        private static final Pattern CORE_SEMVER_PATTERN =
+                Pattern.compile("^(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)$");
+        private static final Pattern IDENTIFIER_PATTERN = Pattern.compile("^[0-9A-Za-z.-]+$");
 
         @Override
         public List<Violation> validate(OpenAPI spec) {
             var violations = new ArrayList<Violation>();
             var version = spec.getInfo() != null ? spec.getInfo().getVersion() : null;
-            if (version == null || !SEMVER_PATTERN.matcher(version.trim()).matches()) {
+            if (!isValidSemVer(version)) {
                 violations.add(
                         new Violation(
                                 name(),
@@ -345,6 +345,26 @@ public final class VersioningRules {
                                 "Set info.version to a valid SemVer string (e.g., 1.0.0)"));
             }
             return violations;
+        }
+
+        private boolean isValidSemVer(String raw) {
+            if (raw == null) {
+                return false;
+            }
+            var trimmed = raw.trim();
+            var plusIdx = trimmed.indexOf('+');
+            var withoutBuild = plusIdx >= 0 ? trimmed.substring(0, plusIdx) : trimmed;
+            if (plusIdx >= 0
+                    && !IDENTIFIER_PATTERN.matcher(trimmed.substring(plusIdx + 1)).matches()) {
+                return false;
+            }
+            var dashIdx = withoutBuild.indexOf('-');
+            var core = dashIdx >= 0 ? withoutBuild.substring(0, dashIdx) : withoutBuild;
+            if (dashIdx >= 0
+                    && !IDENTIFIER_PATTERN.matcher(withoutBuild.substring(dashIdx + 1)).matches()) {
+                return false;
+            }
+            return CORE_SEMVER_PATTERN.matcher(core).matches();
         }
 
         @Override

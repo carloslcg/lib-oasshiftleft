@@ -49,12 +49,14 @@ public final class ViolationFormatter {
         output.append("\n");
         if (score != null) {
             output.append(
-                    String.format(
-                            "Score: %.2f / 100 (Grade %s) | %d MUST errors, %d SHOULD warnings\n",
-                            score.score(),
-                            score.grade().label(),
-                            score.errors(),
-                            score.warnings()));
+                            String.format(
+                                    "Score: %.2f / 100 (Grade %s) | %d MUST errors, %d SHOULD"
+                                            + " warnings",
+                                    score.score(),
+                                    score.grade().label(),
+                                    score.errors(),
+                                    score.warnings()))
+                    .append("\n");
         }
         output.append("\n");
 
@@ -72,8 +74,10 @@ public final class ViolationFormatter {
         }
 
         output.append(
-                String.format(
-                        "Found %d violations across %d rules.\n", sorted.size(), byRule.size()));
+                        String.format(
+                                "Found %d violations across %d rules.",
+                                sorted.size(), byRule.size()))
+                .append("\n");
 
         if (justifications != null && !justifications.isEmpty()) {
             output.append("\nDocumented Exceptions:\n");

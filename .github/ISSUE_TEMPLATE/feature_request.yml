@@ -1,0 +1,18 @@
+name: Feature / New Rule Request
+description: Propose a new Inditex/OpenAPI validation rule or library enhancement
+labels: ["kind/feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Motivation
+      description: What OpenAPI design flaw or developer workflow gap does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Rule / Enhancement
+      description: Include RFC 2119 severity (MUST/SHOULD/MAY) and valid/invalid YAML examples if applicable.
+    validations:
+      required: true

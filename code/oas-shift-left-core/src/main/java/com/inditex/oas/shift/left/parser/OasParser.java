@@ -197,7 +197,11 @@ public final class OasParser {
                 var discovered =
                         stream.filter(Files::isRegularFile)
                                 .filter(p -> {
-                                    var name = p.getFileName().toString();
+                                    var fileName = p.getFileName();
+                                    if (fileName == null) {
+                                        return false;
+                                    }
+                                    var name = fileName.toString();
                                     return "openapi-rest.yml".equals(name)
                                             || "openapi-rest.yaml".equals(name);
                                 })

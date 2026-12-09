@@ -1,0 +1,25 @@
+name: Bug Report / False Positive
+description: Report a bug or heuristic false positive in an OAS<< validation rule
+labels: ["kind/bug"]
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Rule ID / Name
+      placeholder: "e.g., STR-001 / collectionsMustUsePluralNouns"
+    validations:
+      required: true
+  - type: textarea
+    id: reproducer
+    attributes:
+      label: Minimal OpenAPI YAML Reproducer
+      description: Paste a minimal 10-25 line OpenAPI YAML snippet reproducing the issue.
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Behavior
+    validations:
+      required: true
