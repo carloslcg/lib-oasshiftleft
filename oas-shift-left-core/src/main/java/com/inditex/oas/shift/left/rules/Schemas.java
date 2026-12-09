@@ -39,4 +39,22 @@ final class Schemas {
         var types = schema.getTypes();
         return types != null && types.contains(expectedType);
     }
+
+    /**
+     * Returns true if the schema represents a collection response: either a root {@code array}
+     * schema or an Inditex wrapped object schema containing a {@code data} array property.
+     */
+    static boolean isCollectionSchema(Schema<?> schema) {
+        if (schema == null) {
+            return false;
+        }
+        if (hasType(schema, "array")) {
+            return true;
+        }
+        if (schema.getProperties() == null) {
+            return false;
+        }
+        var dataProp = (Schema<?>) schema.getProperties().get("data");
+        return hasType(dataProp, "array");
+    }
 }

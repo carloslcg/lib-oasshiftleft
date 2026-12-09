@@ -140,6 +140,76 @@ class PaginationRulesTest {
                 .hasSize(1);
     }
 
+    @Test
+    void shouldRecognizeInditexWrappedDataCollectionAndNestedPaginationMetadata() {
+        var wrappedSchema =
+                new ObjectSchema()
+                        .addProperty("data", new ArraySchema().items(new ObjectSchema()))
+                        .addProperty(
+                                "pagination",
+                                new ObjectSchema()
+                                        .addProperty("limit", new Schema<>().type("integer"))
+                                        .addProperty("offset", new Schema<>().type("integer"))
+                                        .addProperty("total", new Schema<>().type("integer")));
+
+        var unpaginatedOp =
+                new Operation()
+                        .responses(
+                                new ApiResponses()
+                                        .addApiResponse(
+                                                "200",
+                                                new ApiResponse()
+                                                        .content(
+                                                                new Content()
+                                                                        .addMediaType(
+                                                                                "application/json",
+                                                                                new MediaType()
+                                                                                        .schema(
+                                                                                                wrappedSchema)))));
+        var unpaginatedSpec =
+                new OpenAPI()
+                        .paths(
+                                new Paths()
+                                        .addPathItem(
+                                                "/v1/product", new PathItem().get(unpaginatedOp)));
+
+        var violations =
+                OasShiftLeft.from(unpaginatedSpec)
+                        .collectionsMustUsePluralNouns()
+                        .collectionsSupportPagination()
+                        .getViolations();
+        assertThat(violations)
+                .extracting("ruleName")
+                .containsExactlyInAnyOrder(
+                        "collectionsMustUsePluralNouns", "collectionsSupportPagination");
+
+        var paginatedOp =
+                new Operation()
+                        .addParametersItem(
+                                new QueryParameter()
+                                        .name("limit")
+                                        .schema(new Schema<>().type("integer")))
+                        .addParametersItem(
+                                new QueryParameter()
+                                        .name("offset")
+                                        .schema(new Schema<>().type("integer")))
+                        .responses(unpaginatedOp.getResponses());
+        var paginatedSpec =
+                new OpenAPI()
+                        .paths(
+                                new Paths()
+                                        .addPathItem(
+                                                "/v1/products", new PathItem().get(paginatedOp)));
+
+        assertThat(
+                        OasShiftLeft.from(paginatedSpec)
+                                .collectionsMustUsePluralNouns()
+                                .collectionsSupportPagination()
+                                .offsetPaginationIncludesTotal()
+                                .getViolations())
+                .isEmpty();
+    }
+
     private OpenAPI createPaginatedSpec(String paramName, List<String> responseProperties) {
         var openApi = new OpenAPI();
         var paths = new Paths();

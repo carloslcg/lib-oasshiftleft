@@ -60,6 +60,51 @@ class OasParserTest {
     }
 
     @Test
+    void parseDefault_shouldDiscoverInditexOpenApiRestYmlAndResolveJfrogErrorSchemasOffline(
+            @TempDir Path tempDir) throws Exception {
+        var emptyLoader = new URLClassLoader(new URL[0], null);
+        var apiDir = Files.createDirectories(tempDir.resolve("apis/catalog/rest"));
+        Files.writeString(
+                apiDir.resolve("openapi-rest.yml"),
+                """
+                openapi: 3.0.3
+                x-itx-generator: api-design-skill
+                info:
+                  title: Catalog Inditex API
+                  version: 1.0.0
+                paths:
+                  /products:
+                    get:
+                      responses:
+                        '400':
+                          description: Bad Request
+                          content:
+                            application/problem+json:
+                              schema:
+                                $ref: "https://inditex.jfrog.io/artifactory/apischemas-public/apidsg/rest/default-error-utils/0.1.1/schemas/errors.yml#/BadRequest400"
+                """);
+
+        try (var loader = new URLClassLoader(new URL[] {apiDir.toUri().toURL()}, emptyLoader)) {
+            var spec = OasParser.parseDefault(tempDir, emptyLoader, true);
+            assertThat(spec.getInfo().getTitle()).isEqualTo("Catalog Inditex API");
+            var errSchema =
+                    spec.getPaths()
+                            .get("/products")
+                            .getGet()
+                            .getResponses()
+                            .get("400")
+                            .getContent()
+                            .get("application/problem+json")
+                            .getSchema();
+            assertThat(errSchema).isNotNull();
+            assertThat(errSchema.getProperties()).containsKeys("status", "title", "detail");
+
+            var fromClasspath = OasParser.parseDefault(tempDir.resolve("empty"), loader, true);
+            assertThat(fromClasspath.getInfo().getTitle()).isEqualTo("Catalog Inditex API");
+        }
+    }
+
+    @Test
     void fromDefault_whenNoDefaultSpecExists_shouldThrowHelpfulException() {
         assertThatThrownBy(OasShiftLeft::fromDefault)
                 .isInstanceOf(OasParseException.class)

@@ -100,22 +100,22 @@ public final class SecurityRules {
         }
 
         private boolean hasAuthentication(Operation operation, OpenAPI spec) {
+            var hasGlobalSecurity =
+                    spec.getSecurity() != null
+                            && !spec.getSecurity().isEmpty()
+                            && !spec.getSecurity().stream().allMatch(SecurityRequirement::isEmpty);
+
             // Check operation-level security
             if (operation.getSecurity() != null) {
-                // Empty array [] means explicitly no auth required
                 if (operation.getSecurity().isEmpty()) {
-                    return true; // Explicitly marked as public
+                    // Overriding global security with security: [] is disallowed unless waived
+                    return !hasGlobalSecurity;
                 }
                 // Has security requirements
                 return !operation.getSecurity().stream().allMatch(SecurityRequirement::isEmpty);
             }
 
-            // Check global security
-            if (spec.getSecurity() != null && !spec.getSecurity().isEmpty()) {
-                return true;
-            }
-
-            return false;
+            return hasGlobalSecurity;
         }
 
         @Override

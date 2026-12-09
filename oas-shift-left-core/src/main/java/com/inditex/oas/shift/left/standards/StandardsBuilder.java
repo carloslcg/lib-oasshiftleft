@@ -70,6 +70,14 @@ public final class StandardsBuilder {
         return register(new VersioningRules.PathsMustIncludeVersionRule());
     }
 
+    /**
+     * Rule: Paths must include an API version prefix (or allow version segment in {@code
+     * servers[].url} when {@code allowServerVersion} is {@code true}).
+     */
+    public StandardsBuilder pathsMustIncludeVersion(boolean allowServerVersion) {
+        return register(new VersioningRules.PathsMustIncludeVersionRule(allowServerVersion));
+    }
+
     /** Alias for {@link #pathsMustIncludeVersion()}. */
     public StandardsBuilder checkVersioning() {
         return pathsMustIncludeVersion();

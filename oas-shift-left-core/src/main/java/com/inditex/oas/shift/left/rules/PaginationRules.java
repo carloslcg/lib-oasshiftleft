@@ -108,8 +108,7 @@ public final class PaginationRules {
                 return false;
             }
 
-            // Check if schema is array type
-            return Schemas.hasType(jsonContent.getSchema(), "array");
+            return Schemas.isCollectionSchema(jsonContent.getSchema());
         }
 
         private boolean isPaginationParam(Parameter param, String expectedName) {
@@ -259,7 +258,7 @@ public final class PaginationRules {
             }
 
             var props = schema.getProperties();
-            if (props == null || !props.containsKey("nextCursor")) {
+            if (!hasMetadataProperty(props, "nextCursor")) {
                 violations.add(
                         new Violation(
                                 name(),
@@ -326,8 +325,7 @@ public final class PaginationRules {
 
             var props = schema.getProperties();
             var hasTotal =
-                    props != null
-                            && (props.containsKey("total") || props.containsKey("totalCount"));
+                    hasMetadataProperty(props, "total") || hasMetadataProperty(props, "totalCount");
 
             if (!hasTotal) {
                 violations.add(
@@ -355,6 +353,19 @@ public final class PaginationRules {
         public RequirementLevel level() {
             return RequirementLevel.SHOULD;
         }
+    }
+
+    private static boolean hasMetadataProperty(java.util.Map<String, Schema> props, String key) {
+        if (props == null) {
+            return false;
+        }
+        if (props.containsKey(key)) {
+            return true;
+        }
+        var paginationProp = props.get("pagination");
+        return paginationProp != null
+                && paginationProp.getProperties() != null
+                && paginationProp.getProperties().containsKey(key);
     }
 
     private static boolean hasQueryParam(Operation operation, String name) {

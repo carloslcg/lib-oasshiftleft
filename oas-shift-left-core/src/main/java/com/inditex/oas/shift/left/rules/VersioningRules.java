@@ -23,12 +23,28 @@ public final class VersioningRules {
     public static final class PathsMustIncludeVersionRule implements ValidationRule {
 
         private static final Pattern VERSION_PATTERN = Pattern.compile("^/v\\d+/");
+        private static final Pattern SERVER_VERSION_PATTERN = Pattern.compile("/v\\d+(/|$)");
+
+        private final boolean allowServerVersion;
+
+        public PathsMustIncludeVersionRule() {
+            this(false);
+        }
+
+        public PathsMustIncludeVersionRule(boolean allowServerVersion) {
+            this.allowServerVersion = allowServerVersion;
+        }
 
         @Override
         public List<Violation> validate(OpenAPI spec) {
             var violations = new ArrayList<Violation>();
 
             if (spec.getPaths() == null) {
+                return violations;
+            }
+
+            if ((allowServerVersion || hasInditexGeneratorExtension(spec))
+                    && hasVersionInServers(spec)) {
                 return violations;
             }
 
@@ -39,6 +55,21 @@ public final class VersioningRules {
             }
 
             return violations;
+        }
+
+        private boolean hasInditexGeneratorExtension(OpenAPI spec) {
+            return spec.getExtensions() != null
+                    && spec.getExtensions().containsKey("x-itx-generator");
+        }
+
+        private boolean hasVersionInServers(OpenAPI spec) {
+            if (spec.getServers() == null || spec.getServers().isEmpty()) {
+                return false;
+            }
+            return spec.getServers().stream()
+                    .map(s -> s.getUrl())
+                    .filter(Objects::nonNull)
+                    .anyMatch(url -> SERVER_VERSION_PATTERN.matcher(url).find());
         }
 
         private boolean hasVersionInPath(String path) {
