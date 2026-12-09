@@ -1,0 +1,19 @@
+code/oas-shift-left-junit/src/main/java/com/inditex/oas/shift/left/junit/package-info.java
+  s_21ce5620e21e15::t_bd4b04d144bea6 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "08cb8201d57e14fcdf9e901a802f0bd77b23b45e",
+  "prompts": {},
+  "sessions": {
+    "s_21ce5620e21e15": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da6001d82ffeYfgFP3M9KCAQG6",
+        "model": "gemini-4-neon"
+      },
+      "human_author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
