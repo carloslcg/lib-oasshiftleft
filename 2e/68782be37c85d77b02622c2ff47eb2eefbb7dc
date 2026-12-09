@@ -1,0 +1,24 @@
+.github/workflows/maven-build.yml
+  h_15058bfea153ec 51-57
+CONTRIBUTING.md
+  h_15058bfea153ec 48,50
+code/oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/standards/RuleExecutor.java
+  h_15058bfea153ec 1,11,21,37,66
+code/oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/standards/StandardsBuilder.java
+  h_15058bfea153ec 1432-1447
+code/oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/standards/ValidationContext.java
+  h_15058bfea153ec 9
+code/oas-shift-left-junit/src/main/java/com/inditex/oas/shift/left/junit/OasShiftLeftExtension.java
+  h_15058bfea153ec 120-121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2e68782be37c85d77b02622c2ff47eb2eefbb7dc",
+  "prompts": {},
+  "humans": {
+    "h_15058bfea153ec": {
+      "author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
