@@ -1,0 +1,270 @@
+BadRequest400:
+  type: object
+  description: Standard Inditex RFC 9457 400 Bad Request error response
+  additionalProperties: false
+  required:
+    - status
+    - title
+    - detail
+  properties:
+    type:
+      type: string
+      maxLength: 256
+      description: Problem type URI or code
+      example: "GENERIC.BAD_REQUEST"
+    title:
+      type: string
+      maxLength: 128
+      description: Short human-readable summary of the problem
+      example: "Bad Request"
+    status:
+      type: integer
+      minimum: 400
+      maximum: 599
+      description: HTTP status code
+      example: 400
+    detail:
+      type: string
+      maxLength: 512
+      description: Human-readable explanation of the error
+      example: "The request parameters are invalid."
+    errors:
+      type: array
+      maxItems: 100
+      description: Field-level validation error details
+      items:
+        type: object
+        additionalProperties: false
+        properties:
+          field:
+            type: string
+            maxLength: 128
+            description: Invalid field name
+            example: "email"
+          message:
+            type: string
+            maxLength: 256
+            description: Field validation message
+            example: "Must be a valid email address"
+          code:
+            type: string
+            maxLength: 64
+            description: Machine-readable validation error code
+            example: "INVALID_FORMAT"
+
+Unauthorized401:
+  type: object
+  description: Standard Inditex RFC 9457 401 Unauthorized error response
+  additionalProperties: false
+  required:
+    - status
+    - title
+    - detail
+  properties:
+    type:
+      type: string
+      maxLength: 256
+      description: Problem type URI or code
+      example: "GENERIC.UNAUTHORIZED"
+    title:
+      type: string
+      maxLength: 128
+      description: Short human-readable summary of the problem
+      example: "Unauthorized"
+    status:
+      type: integer
+      minimum: 400
+      maximum: 599
+      description: HTTP status code
+      example: 401
+    detail:
+      type: string
+      maxLength: 512
+      description: Human-readable explanation of the error
+      example: "Authentication credentials are missing or invalid."
+
+Forbidden403:
+  type: object
+  description: Standard Inditex RFC 9457 403 Forbidden error response
+  additionalProperties: false
+  required:
+    - status
+    - title
+    - detail
+  properties:
+    type:
+      type: string
+      maxLength: 256
+      description: Problem type URI or code
+      example: "GENERIC.FORBIDDEN"
+    title:
+      type: string
+      maxLength: 128
+      description: Short human-readable summary of the problem
+      example: "Forbidden"
+    status:
+      type: integer
+      minimum: 400
+      maximum: 599
+      description: HTTP status code
+      example: 403
+    detail:
+      type: string
+      maxLength: 512
+      description: Human-readable explanation of the error
+      example: "You do not have permission to access this resource."
+
+NotFound404:
+  type: object
+  description: Standard Inditex RFC 9457 404 Not Found error response
+  additionalProperties: false
+  required:
+    - status
+    - title
+    - detail
+  properties:
+    type:
+      type: string
+      maxLength: 256
+      description: Problem type URI or code
+      example: "GENERIC.NOT_FOUND"
+    title:
+      type: string
+      maxLength: 128
+      description: Short human-readable summary of the problem
+      example: "Not Found"
+    status:
+      type: integer
+      minimum: 400
+      maximum: 599
+      description: HTTP status code
+      example: 404
+    detail:
+      type: string
+      maxLength: 512
+      description: Human-readable explanation of the error
+      example: "The requested resource was not found."
+
+Conflict409:
+  type: object
+  description: Standard Inditex RFC 9457 409 Conflict error response
+  additionalProperties: false
+  required:
+    - status
+    - title
+    - detail
+  properties:
+    type:
+      type: string
+      maxLength: 256
+      description: Problem type URI or code
+      example: "GENERIC.CONFLICT"
+    title:
+      type: string
+      maxLength: 128
+      description: Short human-readable summary of the problem
+      example: "Conflict"
+    status:
+      type: integer
+      minimum: 400
+      maximum: 599
+      description: HTTP status code
+      example: 409
+    detail:
+      type: string
+      maxLength: 512
+      description: Human-readable explanation of the error
+      example: "The request conflicts with the current state of the resource."
+
+InternalServerError500:
+  type: object
+  description: Standard Inditex RFC 9457 500 Internal Server Error response
+  additionalProperties: false
+  required:
+    - status
+    - title
+    - detail
+  properties:
+    type:
+      type: string
+      maxLength: 256
+      description: Problem type URI or code
+      example: "GENERIC.INTERNAL_SERVER_ERROR"
+    title:
+      type: string
+      maxLength: 128
+      description: Short human-readable summary of the problem
+      example: "Internal Server Error"
+    status:
+      type: integer
+      minimum: 400
+      maximum: 599
+      description: HTTP status code
+      example: 500
+    detail:
+      type: string
+      maxLength: 512
+      description: Human-readable explanation of the error
+      example: "An unexpected internal error occurred."
+
+ServiceUnavailable503:
+  type: object
+  description: Standard Inditex RFC 9457 503 Service Unavailable response
+  additionalProperties: false
+  required:
+    - status
+    - title
+    - detail
+  properties:
+    type:
+      type: string
+      maxLength: 256
+      description: Problem type URI or code
+      example: "GENERIC.SERVICE_UNAVAILABLE"
+    title:
+      type: string
+      maxLength: 128
+      description: Short human-readable summary of the problem
+      example: "Service Unavailable"
+    status:
+      type: integer
+      minimum: 400
+      maximum: 599
+      description: HTTP status code
+      example: 503
+    detail:
+      type: string
+      maxLength: 512
+      description: Human-readable explanation of the error
+      example: "The service is temporarily unavailable."
+
+GatewayTimeout504:
+  type: object
+  description: Standard Inditex RFC 9457 504 Gateway Timeout response
+  additionalProperties: false
+  required:
+    - status
+    - title
+    - detail
+  properties:
+    type:
+      type: string
+      maxLength: 256
+      description: Problem type URI or code
+      example: "GENERIC.GATEWAY_TIMEOUT"
+    title:
+      type: string
+      maxLength: 128
+      description: Short human-readable summary of the problem
+      example: "Gateway Timeout"
+    status:
+      type: integer
+      minimum: 400
+      maximum: 599
+      description: HTTP status code
+      example: 504
+    detail:
+      type: string
+      maxLength: 512
+      description: Human-readable explanation of the error
+      example: "Upstream service timed out."

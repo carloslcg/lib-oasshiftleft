@@ -6,13 +6,13 @@
 
 ## 1. Reporting a Bug or Heuristic False Positive
 
-If a rule flags a legitimate API pattern (especially one of the 7 Heuristic rules in `ApiConvention.INDITEX`), open a GitHub Issue including:
+If a rule flags a legitimate API pattern, open a GitHub Issue including:
 
 1. **Rule name / ID** (e.g., `STR-001` / `collectionsMustUsePluralNouns`).
 2. **Minimal OpenAPI YAML reproducer** (10–25 lines demonstrating the false positive or bug).
 3. **Actual vs. expected behavior** (copy-paste the violation output if helpful).
 
-*(Need an immediate unblock while an issue is reviewed? Add a PR-reviewed waiver via `.except("/v1/path").withJustification("...")` — see [docs/GUIDE.md](docs/GUIDE.md#waivers-heuristic-rules--wildcard-matching).)*
+*(Need an immediate unblock while an issue is reviewed? Add a PR-reviewed waiver via `.except("/v1/path").withJustification("...")` — see [docs/GUIDE.md](docs/GUIDE.md#waivers-rule-deduplication--wildcard-matching).)*
 
 ---
 
@@ -21,7 +21,7 @@ If a rule flags a legitimate API pattern (especially one of the 7 Heuristic rule
 1. **Reproduce or Specify First (Strict TDD)**
    - Add a minimal YAML fixture under `oas-shift-left-core/src/test/resources/fixtures/` and write a failing JUnit test reproducing the target rule behavior.
 2. **Implement the Rule & Expose on `StandardsBuilder`**
-   - Implement `ValidationRule` (choosing accurate `RequirementLevel`: `MUST`, `SHOULD`, or `MAY`) in `oas-shift-left-core/src/main/java/inditex/oasleft/rules/`.
+   - Implement `ValidationRule` (choosing accurate `RequirementLevel`: `MUST`, `SHOULD`, or `MAY`) in `oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/`.
    - Register the rule via `register(...)` on `StandardsBuilder` so it returns `StandardsBuilder` directly for flat chaining and rule-scoped `.except(...)`.
 3. **Decide Convention Membership**
    - Decide whether the rule should be opt-in or part of `useInditexConvention()` / `useManifestoConvention()` (and, if applicable, a `@ValidateOas` category flag in `OasShiftLeftExtension`).
@@ -39,24 +39,25 @@ If a rule flags a legitimate API pattern (especially one of the 7 Heuristic rule
 ## 3. Codebase & Engine Map
 
 ```text
+oas-shift-left-bom/                   # Maven Bill of Materials (pom)
 oas-shift-left-core/
-├── inditex.oasleft.parser      # OasParser (Swagger Parser v3, TCCL + URL.toExternalForm() $ref resolution)
-├── inditex.oasleft.standards   # OasShiftLeft, StandardsBuilder, ApiConvention, ValidationContext, ValidationScore
-├── inditex.oasleft.rules       # 81 ValidationRule / CompatibilityRule implementations + RequirementLevel
-├── inditex.oasleft.engine      # RuleExecutor (parallel single-pass evaluation, level tagging, waiver filtering)
-└── inditex.oasleft.violations  # Violation record, deterministic ViolationFormatter, OasValidationException (AssertionError)
+├── com.inditex.oas.shift.left.parser      # OasParser (Swagger Parser v3, openapi-rest.yml discovery, offline JFrog error schema mapping)
+├── com.inditex.oas.shift.left.standards   # OasShiftLeft, StandardsBuilder, ApiConvention, ValidationContext, ValidationScore
+├── com.inditex.oas.shift.left.rules       # 90 ValidationRule / CompatibilityRule implementations + RequirementLevel
+├── com.inditex.oas.shift.left.engine      # RuleExecutor (parallel single-pass evaluation, level tagging, waiver filtering)
+└── com.inditex.oas.shift.left.violations  # Violation record, deterministic ViolationFormatter, OasValidationException (AssertionError)
 
 oas-shift-left-junit/
-└── inditex.oasleft.junit       # @ValidateOas (@Test meta-annotation) + OasShiftLeftExtension (lifecycle & ParameterResolver)
+└── com.inditex.oas.shift.left.junit       # @ValidateOas (@Test meta-annotation) + OasShiftLeftExtension (lifecycle & ParameterResolver)
 
-oas-shift-left-examples/        # Runnable compliant (A+) and violating (D) specs — ./mvnw test -pl oas-shift-left-examples
+oas-shift-left-examples/                   # Runnable compliant (A+) and violating (D) specs — ./mvnw test -pl oas-shift-left-examples
 ```
 
 ---
 
 ## 4. Code & Build Standards
 
-- **Runtime & Toolchain**: Java 25, JUnit Jupiter `6.1.3`, Maven `3.9+` (use the included `./mvnw`).
+- **Runtime & Toolchain**: Java 21+ bytecode target (tested on Java 21 & 25), JUnit Jupiter `5.14.5` (compatible with JUnit 5 & 6), Maven `3.9+` (use the included `./mvnw`).
 - **Formatting**: Google Java Format (**AOSP style**) enforced by Spotless (`./mvnw spotless:apply`).
 - **Coverage Gates**: JaCoCo enforces **>95% instruction coverage** and **>80% branch coverage** globally in `./mvnw verify`.
 - **Modern Java Style**:
@@ -67,14 +68,3 @@ oas-shift-left-examples/        # Runnable compliant (A+) and violating (D) spec
 - **Bare Minimum Maven POMs**:
   - Define all dependency and plugin versions centrally in root [`pom.xml`](pom.xml) `<properties>` and `<dependencyManagement>`.
   - Never add `<version>` tags to child module POMs; use `${project.version}` for sibling module dependencies.
-
----
-
-## 5. High-Impact Ways to Help
-
-*(Starting points — check GitHub Issues for live priorities.)*
-
-- **Stable `1.0.0` & BOM Publishing**: Add `oas-shift-left-bom` and internal Maven `<distributionManagement>` so consuming services don't rely on `1.0-SNAPSHOT` / `./mvnw install`.
-- **Platform Compatibility Feedback**: Open or upvote a GitHub Issue if your team needs `Java 21 LTS` or `JUnit 5` support alongside Java 25 / JUnit 6.
-- **OpenAPI 3.1 Deepening**: Expand rule coverage for OpenAPI 3.1 JSON Schema features (`jsonSchemaDialect`, nullable type arrays).
-- **CI Reporting Formats**: Add SARIF export alongside `ViolationFormatter.formatJson(score)` for GitHub Code Scanning.

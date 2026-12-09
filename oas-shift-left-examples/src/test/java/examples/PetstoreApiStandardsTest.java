@@ -1,10 +1,10 @@
 package examples;
 
-import inditex.oasleft.rules.RequirementLevel;
-import inditex.oasleft.standards.ApiConvention;
-import inditex.oasleft.standards.OasShiftLeft;
-import inditex.oasleft.standards.ValidationScore;
-import inditex.oasleft.violations.Violation;
+import com.inditex.oas.shift.left.rules.RequirementLevel;
+import com.inditex.oas.shift.left.standards.ApiConvention;
+import com.inditex.oas.shift.left.standards.OasShiftLeft;
+import com.inditex.oas.shift.left.standards.ValidationScore;
+import com.inditex.oas.shift.left.violations.Violation;
 import java.util.List;
 import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.Test;

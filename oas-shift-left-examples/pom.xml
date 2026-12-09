@@ -6,9 +6,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>inditex.oasleft</groupId>
+        <groupId>com.inditex.oas.shift.left</groupId>
         <artifactId>oas-shift-left-parent</artifactId>
-        <version>1.0-SNAPSHOT</version>
+        <version>1.0.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>oas-shift-left-examples</artifactId>
@@ -16,17 +16,22 @@
     <name>OAS&lt;&lt; Examples</name>
     <description>Usage examples and sample tests for OAS&lt;&lt;</description>
 
+    <properties>
+        <automatic.module.name>com.inditex.oas.shift.left.examples</automatic.module.name>
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+
     <dependencies>
         <!-- Core Module -->
         <dependency>
-            <groupId>inditex.oasleft</groupId>
+            <groupId>com.inditex.oas.shift.left</groupId>
             <artifactId>oas-shift-left-core</artifactId>
             <scope>test</scope>
         </dependency>
 
         <!-- JUnit Extension -->
         <dependency>
-            <groupId>inditex.oasleft</groupId>
+            <groupId>com.inditex.oas.shift.left</groupId>
             <artifactId>oas-shift-left-junit</artifactId>
             <scope>test</scope>
         </dependency>

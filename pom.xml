@@ -5,29 +5,55 @@
          http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>inditex.oasleft</groupId>
+    <groupId>com.inditex.oas.shift.left</groupId>
     <artifactId>oas-shift-left-parent</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>OAS&lt;&lt; Parent</name>
     <description>Parent POM for OAS&lt;&lt; (OpenAPI Shift-Left) validation framework</description>
 
     <modules>
+        <module>oas-shift-left-bom</module>
         <module>oas-shift-left-core</module>
         <module>oas-shift-left-junit</module>
         <module>oas-shift-left-examples</module>
     </modules>
 
+    <scm>
+        <connection>scm:git:https://github.com/inditex/lib-oasshiftleft.git</connection>
+        <developerConnection>scm:git:https://github.com/inditex/lib-oasshiftleft.git</developerConnection>
+        <url>https://github.com/inditex/lib-oasshiftleft</url>
+        <tag>HEAD</tag>
+    </scm>
+
+    <distributionManagement>
+        <repository>
+            <id>inditex-artifacts</id>
+            <name>Inditex Maven Repository</name>
+            <url>https://inditex.jfrog.io/artifactory/maven-release-local</url>
+        </repository>
+        <snapshotRepository>
+            <id>inditex-artifacts</id>
+            <name>Inditex Maven Repository</name>
+            <url>https://inditex.jfrog.io/artifactory/maven-snapshot-local</url>
+        </snapshotRepository>
+        <site />
+    </distributionManagement>
+
     <properties>
-        <maven.compiler.release>25</maven.compiler.release>
+        <maven.compiler.release>21</maven.compiler.release>
         <maven.minor.version>3.9.0</maven.minor.version>
-        <tagNameFormat>v@{project.version}</tagNameFormat>
+        <tagNameFormat>@{project.version}</tagNameFormat>
         <preparationGoals>clean compile test-compile</preparationGoals>
+        <release.strategy.multibaseline>false</release.strategy.multibaseline>
+        <release.strategy.createSyncPR>false</release.strategy.createSyncPR>
+        <project.scm.id>inditex-scm-github</project.scm.id>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <automatic.module.name>com.inditex.oas.shift.left</automatic.module.name>
 
         <!-- Dependency Versions -->
-        <junit.version>6.1.3</junit.version>
+        <junit.version>5.14.5</junit.version>
         <assertj.version>3.27.7</assertj.version>
         <swagger-parser.version>2.1.49</swagger-parser.version>
         <jackson-bom.version>2.23.0</jackson-bom.version>
@@ -36,6 +62,12 @@
         <!-- Plugin Versions -->
         <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+        <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
+        <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
+        <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
+        <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
+        <maven-release-strategies.version>0.8.1</maven-release-strategies.version>
+        <maven-release-semver-policy.version>3.3.1</maven-release-semver-policy.version>
         <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
         <maven-failsafe-plugin.version>3.6.1</maven-failsafe-plugin.version>
         <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
@@ -48,12 +80,12 @@
         <dependencies>
             <!-- Internal Modules -->
             <dependency>
-                <groupId>inditex.oasleft</groupId>
+                <groupId>com.inditex.oas.shift.left</groupId>
                 <artifactId>oas-shift-left-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>inditex.oasleft</groupId>
+                <groupId>com.inditex.oas.shift.left</groupId>
                 <artifactId>oas-shift-left-junit</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -79,7 +111,14 @@
                 <version>${snakeyaml.version}</version>
             </dependency>
 
-            <!-- JUnit API (explicit for extension module) -->
+            <!-- JUnit BOM & API -->
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>${junit.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>org.junit.jupiter</groupId>
                 <artifactId>junit-jupiter-api</artifactId>
@@ -247,6 +286,29 @@
                     <version>${maven-compiler-plugin.version}</version>
                 </plugin>
                 <plugin>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>${maven-jar-plugin.version}</version>
+                    <configuration>
+                        <archive>
+                            <manifestEntries>
+                                <Automatic-Module-Name>${automatic.module.name}</Automatic-Module-Name>
+                            </manifestEntries>
+                        </archive>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <artifactId>maven-source-plugin</artifactId>
+                    <version>${maven-source-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <artifactId>maven-javadoc-plugin</artifactId>
+                    <version>${maven-javadoc-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <artifactId>maven-release-plugin</artifactId>
+                    <version>${maven-release-plugin.version}</version>
+                </plugin>
+                <plugin>
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>${maven-surefire-plugin.version}</version>
                 </plugin>
@@ -262,4 +324,63 @@
             </plugins>
         </pluginManagement>
     </build>
+
+    <profiles>
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>attach-sources</id>
+                                <goals>
+                                    <goal>jar-no-fork</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <configuration>
+                            <doclint>none</doclint>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>attach-javadocs</id>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <artifactId>maven-release-plugin</artifactId>
+                        <dependencies>
+                            <dependency>
+                                <groupId>com.inditex.maven.release</groupId>
+                                <artifactId>maven-release-strategies</artifactId>
+                                <version>${maven-release-strategies.version}</version>
+                            </dependency>
+                            <dependency>
+                                <groupId>org.apache.maven.release</groupId>
+                                <artifactId>maven-release-semver-policy</artifactId>
+                                <version>${maven-release-semver-policy.version}</version>
+                            </dependency>
+                        </dependencies>
+                        <configuration>
+                            <arguments>-DskipEnforceSnapshots -DskipITs -DskipTests -DskipUTs</arguments>
+                            <goals>deploy</goals>
+                            <projectVersionPolicyId>SemVerVersionPolicy</projectVersionPolicyId>
+                            <releaseStrategyId>GithubReleaseStrategy</releaseStrategyId>
+                            <scmReleaseCommitComment>@{prefix} Prepare release @{releaseLabel}</scmReleaseCommitComment>
+                            <scmDevelopmentCommitComment>@{prefix} Prepare for next development iteration</scmDevelopmentCommitComment>
+                            <tagNameFormat>@{project.version}</tagNameFormat>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
