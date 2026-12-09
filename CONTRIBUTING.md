@@ -57,7 +57,7 @@ code/
 
 ## 4. Code & Build Standards
 
-- **Runtime & Toolchain**: Java 21+ bytecode target (tested on Java 21 & 25), JUnit Jupiter `5.14.5` (compatible with JUnit 5 & 6), Maven `3.9+` (use the included `code/mvnw`).
+- **Runtime & Toolchain**: Java 17+ bytecode target (tested on Java 17, 21 & 25), JUnit Jupiter `5.14.5` (compatible with JUnit 5 & 6), Maven `3.9+` (use the included `code/mvnw`).
 - **Formatting**: Google Java Format (**AOSP style**) enforced by Spotless (`cd code && ./mvnw spotless:apply`).
 - **Coverage Gates**: JaCoCo enforces **>95% instruction coverage** and **>80% branch coverage** globally in `cd code && ./mvnw verify`.
 - **Modern Java Style**:
