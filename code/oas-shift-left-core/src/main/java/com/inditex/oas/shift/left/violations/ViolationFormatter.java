@@ -1,5 +1,6 @@
 package com.inditex.oas.shift.left.violations;
 
+import com.inditex.oas.shift.left.rules.RequirementLevel;
 import com.inditex.oas.shift.left.standards.ValidationScore;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -146,6 +147,117 @@ public final class ViolationFormatter {
     /** Format a {@link ValidationScore} (including score, grade, and violations) as JSON. */
     public static String formatJson(ValidationScore score) {
         return formatJson(score.violations(), score);
+    }
+
+    /** Format violations as a SARIF 2.1.0 JSON report for GitHub Code Scanning. */
+    public static String formatSarif(List<Violation> violations) {
+        return formatSarif(violations, "openapi.yml");
+    }
+
+    /** Format a {@link ValidationScore} as a SARIF 2.1.0 JSON report for GitHub Code Scanning. */
+    public static String formatSarif(ValidationScore score) {
+        return formatSarif(score.violations(), "openapi.yml");
+    }
+
+    /** Format a {@link ValidationScore} as a SARIF 2.1.0 JSON report with explicit spec URI. */
+    public static String formatSarif(ValidationScore score, String specUri) {
+        return formatSarif(score.violations(), specUri);
+    }
+
+    /** Format violations as a SARIF 2.1.0 JSON report with explicit spec artifact URI. */
+    public static String formatSarif(List<Violation> violations, String specUri) {
+        var sorted = violations.stream().sorted(VIOLATION_ORDER).toList();
+        var artifactUri = (specUri == null || specUri.isBlank()) ? "openapi.yml" : specUri;
+        var rulesById = new LinkedHashMap<String, Violation>();
+        for (var v : sorted) {
+            rulesById.putIfAbsent(v.ruleName(), v);
+        }
+
+        var sb = new StringBuilder();
+        sb.append("{\n");
+        sb.append("  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n");
+        sb.append("  \"version\": \"2.1.0\",\n");
+        sb.append("  \"runs\": [\n");
+        sb.append("    {\n");
+        sb.append("      \"tool\": {\n");
+        sb.append("        \"driver\": {\n");
+        sb.append("          \"name\": \"OAS<< (oas-shift-left)\",\n");
+        sb.append("          \"rules\": [");
+        if (!rulesById.isEmpty()) {
+            sb.append("\n");
+            var idx = 0;
+            for (var entry : rulesById.entrySet()) {
+                var ruleSample = entry.getValue();
+                sb.append("            {\n");
+                sb.append("              \"id\": ")
+                        .append(jsonString(entry.getKey()))
+                        .append(",\n");
+                sb.append("              \"shortDescription\": { \"text\": ")
+                        .append(jsonString(ruleSample.ruleDescription()))
+                        .append(" },\n");
+                sb.append("              \"defaultConfiguration\": { \"level\": ")
+                        .append(jsonString(sarifLevel(ruleSample.level())))
+                        .append(" }\n");
+                sb.append(++idx < rulesById.size() ? "            },\n" : "            }\n");
+            }
+            sb.append("          ");
+        }
+        sb.append("]\n");
+        sb.append("        }\n");
+        sb.append("      },\n");
+        sb.append("      \"results\": [");
+        if (!sorted.isEmpty()) {
+            sb.append("\n");
+            for (var i = 0; i < sorted.size(); i++) {
+                var v = sorted.get(i);
+                var message =
+                        v.suggestion() != null && !v.suggestion().isBlank()
+                                ? v.ruleDescription() + " — " + v.suggestion()
+                                : v.ruleDescription();
+                sb.append("        {\n");
+                sb.append("          \"ruleId\": ").append(jsonString(v.ruleName())).append(",\n");
+                sb.append("          \"level\": ")
+                        .append(jsonString(sarifLevel(v.level())))
+                        .append(",\n");
+                sb.append("          \"message\": { \"text\": ")
+                        .append(jsonString(message))
+                        .append(" },\n");
+                sb.append("          \"locations\": [\n");
+                sb.append("            {\n");
+                sb.append("              \"physicalLocation\": {\n");
+                sb.append("                \"artifactLocation\": { \"uri\": ")
+                        .append(jsonString(artifactUri))
+                        .append(" }");
+                if (v.lineNumber() != null && v.lineNumber() > 0) {
+                    sb.append(",\n                \"region\": { \"startLine\": ")
+                            .append(v.lineNumber())
+                            .append(" }\n");
+                } else {
+                    sb.append("\n");
+                }
+                sb.append("              },\n");
+                sb.append("              \"logicalLocations\": [{ \"fullyQualifiedName\": ")
+                        .append(jsonString(v.location()))
+                        .append(" }]\n");
+                sb.append("            }\n");
+                sb.append("          ]\n");
+                sb.append(i < sorted.size() - 1 ? "        },\n" : "        }\n");
+            }
+            sb.append("      ");
+        }
+        sb.append("]\n");
+        sb.append("    }\n");
+        sb.append("  ]\n");
+        sb.append("}");
+        return sb.toString();
+    }
+
+    private static String sarifLevel(RequirementLevel level) {
+        return switch (level) {
+            case MUST -> "error";
+            case SHOULD -> "warning";
+            case MAY -> "note";
+        };
     }
 
     private static String formatJson(List<Violation> violations, ValidationScore score) {
