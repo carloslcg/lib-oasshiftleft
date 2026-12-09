@@ -45,10 +45,9 @@ code/
 ├── oas-shift-left-bom/                    # Maven Bill of Materials (pom)
 ├── oas-shift-left-core/
 │   ├── com.inditex.oas.shift.left.parser      # OasParser (Swagger Parser v3, openapi-rest.yml discovery, offline JFrog error schema mapping)
-│   ├── com.inditex.oas.shift.left.standards   # OasShiftLeft, StandardsBuilder, ApiConvention, ValidationContext, ValidationScore
+│   ├── com.inditex.oas.shift.left.standards   # OasShiftLeft, StandardsBuilder, ApiConvention, ValidationScore (+ package-private RuleExecutor & ValidationContext)
 │   ├── com.inditex.oas.shift.left.rules       # 90 ValidationRule / CompatibilityRule implementations + RequirementLevel
-│   ├── com.inditex.oas.shift.left.engine      # RuleExecutor (parallel single-pass evaluation, level tagging, waiver filtering)
-│   └── com.inditex.oas.shift.left.violations  # Violation record, deterministic ViolationFormatter, OasValidationException (AssertionError)
+│   └── com.inditex.oas.shift.left.violations  # Violation record, deterministic ViolationFormatter (text/JSON/SARIF), OasValidationException (AssertionError)
 ├── oas-shift-left-junit/
 │   └── com.inditex.oas.shift.left.junit       # @ValidateOas (@Test meta-annotation) + OasShiftLeftExtension (lifecycle & ParameterResolver)
 └── oas-shift-left-examples/               # Runnable compliant (A+) and violating (D) specs — ./mvnw test -pl oas-shift-left-examples
