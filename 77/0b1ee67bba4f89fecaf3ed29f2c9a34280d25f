@@ -1,0 +1,27 @@
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/parser/OasParser.java
+  s_21ce5620e21e15::t_47f00db1666d7d 7-8,11,13,18-25,29,33-47,79-99,154-155,165-166,194-212,215-217,230-245,253-261
+oas-shift-left-core/src/main/java/com/inditex/oas/shift/left/rules/PaginationRules.java
+  s_21ce5620e21e15::t_1bb8f5c9e557e0 111,261,328,358-370
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/parser/OasParserTest.java
+  s_21ce5620e21e15::t_c84c6a9bacfb44 62-106
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/rules/PaginationRulesTest.java
+  s_21ce5620e21e15::t_732d0e83abf65b 143-212
+oas-shift-left-core/src/test/java/com/inditex/oas/shift/left/standards/structural/VersioningRulesTest.java
+  s_21ce5620e21e15::t_257dbde0f10892 98-109
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "770b1ee67bba4f89fecaf3ed29f2c9a34280d25f",
+  "prompts": {},
+  "sessions": {
+    "s_21ce5620e21e15": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da6001d82ffeYfgFP3M9KCAQG6",
+        "model": "gemini-4-argon"
+      },
+      "human_author": "Carlos Luis Chacin Galue <carloslcg@inditex.com>"
+    }
+  }
+}
